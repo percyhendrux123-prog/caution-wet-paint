@@ -1,0 +1,81 @@
+"""Regression checks for the portable harness (no model or network service needed)."""
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import common as C
+import e2_attackers as E2
+import e6_integrity as E6
+import e7_load as E7
+
+
+class PackagingTests(unittest.TestCase):
+    def test_help_describes_ai_and_reduced_options(self):
+        proc = subprocess.run([sys.executable, str(Path(C.EVAL) / "run_all.py"), "--help"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("--ai-agent", proc.stdout)
+        self.assertIn("--reduced-e4", proc.stdout)
+
+    def test_corpus_has_bundled_prose_first(self):
+        texts = C.corpus()
+        self.assertEqual([name for name, _ in texts[:4]], [
+            "fixtures/book-repair.txt", "fixtures/clay-workshop.txt",
+            "fixtures/starlight.txt", "fixtures/trail-garden.txt",
+        ])
+        self.assertTrue(all(len(text) > 200 for _, text in texts[:4]))
+        self.assertGreaterEqual(len(texts), 5)
+
+    def test_results_are_dated_and_exclusive(self):
+        with tempfile.TemporaryDirectory() as out, patch.object(C, "EVAL", out), patch.object(C, "datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 2, tzinfo=timezone.utc)
+            first = Path(C.write_result({"n": 1}))
+            second = Path(C.write_result({"n": 2}))
+            self.assertNotEqual(first, second)
+            for path, number in [(first, 1), (second, 2)]:
+                self.assertRegex(path.name, r"^results-\d{8}T\d{6}\.\d{6}Z.*\.json$")
+                self.assertEqual(json.loads(path.read_text()), {"n": number})
+
+    def test_optional_policy_fixture_failure_is_an_observation(self):
+        with patch.object(C, "get", return_value=(503, "", 0)), patch.object(C, "ask_ai") as ask:
+            self.assertEqual(E2.observe_policy(["unused"])[0]["reply"], "FIXTURE_UNAVAILABLE")
+        ask.assert_not_called()
+
+    def test_e2_rejects_an_archive_error_or_wrong_log_path(self):
+        for response in [("/archive/2", 500), ("/archive/3", 429)]:
+            with self.subTest(response=response), patch.object(C, "mark", return_value=0), \
+                    patch.object(C, "rows_since", return_value=[
+                        {"event": "maze_hit", "sid": "sample", "path": path}
+                        for path in ("/archive/1", "/archive/2")]), \
+                    patch.object(C, "chain_ok", return_value=(True, 2)):
+                self.assertFalse(E2.summarize("fixture", lambda: [("/archive/1", 200), response])["trapped_and_logged"])
+
+    def test_e6_crash_is_not_tamper_detection(self):
+        with patch.object(E6.ChainLog, "verify", side_effect=RuntimeError("injected")):
+            self.assertEqual(E6.detected("unused"), (False, "verify crashed: RuntimeError"))
+
+    def test_e7_rejects_all_429_wave(self):
+        self.assertFalse(E7.cap_holds([{"status_counts": {"429": E7.CONNS}}]))
+
+    def test_explicit_command_reads_stdin_without_shell_expansion(self):
+        code = "import sys; print(sys.argv[1] + ':' + sys.stdin.read(), end='')"
+        with patch.object(C, "SCRATCH", tempfile.gettempdir()):
+            result = C.ask_ai([sys.executable, "-c", code, "$HOME; ignored"], "sample")
+        self.assertEqual(result["rc"], 0)
+        self.assertEqual(result["out"], "$HOME; ignored:sample")
+
+    def test_unknown_selection_fails_before_running_tests(self):
+        proc = subprocess.run([sys.executable, str(Path(C.EVAL) / "run_all.py"), "E0"],
+                              capture_output=True, text=True, env=os.environ.copy())
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("unknown test: E0", proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

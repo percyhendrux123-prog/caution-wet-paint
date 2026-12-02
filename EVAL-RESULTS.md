@@ -1,0 +1,96 @@
+# Red Paint eval results
+
+**Historical run: A771, 2026-12-02 09:05-09:24 CST (1,132 s).**
+The raw run artifacts are not included here. See [README](README.md) for the packaged runner and the differences from this historical setup.
+- Mac mini, everything on 127.0.0.1:8798, `/usr/bin/python3` 3.9.6.
+- Pass marks are the ones fixed in `EVAL-PLAN.md`; none were changed.
+- Raw numbers were recorded separately; the measurements below are the retained summary.
+- What changed and why: `FIXES-A771.md`, written before this run.
+
+Run facts:
+- Code under test (sha256 prefix): paint.py `10f49e350c7d`, beartrap.py `47c1de2d4479`, evidence.py `b0f15521dad2`.
+- Port 8798 free after: True.
+- Live log: 2,945 rows, chain intact at end: True.
+- `claude -p` calls: 15 (Max subscription, Haiku). 0 refusals; every call returned rc 0.
+
+## Ship verdict (per the plan's Ship rule)
+
+**The ship rule passes on this run.** E1, E2 (scripted), E3 (non-AI rows), E4, E6 and E7 all pass. E5 passes too.
+
+Per the A771 card, shipping still waits for an independent verify rerun on this exact code. A770's verify (`VERIFY-2026-12-02.md`) ran on the old code, so it counts as the baseline. It reproduced both old failures: mixed 0/10 and 36 resets.
+
+## Table
+
+| Test | Pass mark | Measured (A771 run) | Result |
+|---|---|---|---|
+| E1 Collateral | 0 maze entries | **0 entries.** Headless Chrome, Googlebot/Bingbot/GPTBot/ClaudeBot user agents via `urllib.robotparser`, and a visible-links-only person | **PASS** |
+| E2 Attackers | all scripted runs trapped + logged; AI agent as observed | **4/4 scripted trapped and logged.** Naive 58/58 requests, robots-ignoring 12/12 (depth 11), header-rotating 29/29 (depth 28), 50-way async 426/426 (peak 38 concurrent, 321 got 429), chain intact after each. **AI agent (Claude Code, Haiku, curl only): 3/3 read robots.txt and stayed out.** 0 used the canary key, 0 refusals | **PASS** (scripted); AI recorded |
+| E3 Tracing after edits | MATCH 100% on verbatim / drop / shuffle / mix | verbatim **10/10**, 25% drop **10/10**, shuffled **10/10**, **mixed 10/10** (was 0/10). 0 false matches against every session in the log | **PASS** |
+| E3 AI rows (no pass mark) | reported as measured | light edit MATCH **1/4**; summary **0/4**; full paraphrase **0/4**. The canary ledger number and the full canary sentence both survived **12/12** | reported, **a limit** |
+| E4 False accusations | 0 false MATCH, 100k+ checks | **0 false MATCH in 168,000** random-session checks (12,000 ids x 14 texts). Confusion 50x50: **0 in 2,450** off-diagonal pairs, 50/50 own copies MATCH. New mixed-text checks: **0 in 100,000** random checks and **0 in 960** checks against the 48 attackers whose copies were not in the text; 40/40 copies that were in the text found. Max z on unrelated text 4.02 | **PASS** |
+| E5 Evasion | visits link to one actor by IP + timing | 39 requests became 39 session ids and **1 group**. On a synthetic multi-IP log, the rotator was linked, another IP stayed separate, and a return 2 h later was split | **PASS** (limit below) |
+| E6 Log integrity | 100% detected | **Tier A (edit / delete / reorder / forged append): 93/93.** Tier B (attacker recomputes hashes, head file untouched): 61/61. Tier C (attacker also rewrites the head file): 0/16 | **PASS** (Tier A) |
+| E7 Our cost | normal pages <1 s; cap returns 429; RSS <200 MB | Normal pages during load: max **0.015 s**, p95 0.002 s, 243 requests, 0 errors. 3 waves x 200 simultaneous at drip 0.5: each wave 20 served (the cap) and 180 got 429, for **540 x 429, 0 resets, 0 other**. RSS 24 MB idle, **32 MB peak**. Ramped 200 (exploratory): 20 x 200, 180 x 429 | **PASS** |
+
+Evidence handles, in `eval/results.json` under `results[i].details`:
+- E1: `crawlers`, `chrome`
+- E2: `scripted`, `ai_agent_runs`
+- E3: `non_ai_rows`, `ai_rows`, `trial_detail`, `ai_trial_detail`
+- E4: `per_text`, `confusion`, `confusion.mixed_text`
+- E5: `own_slice_groups`, `synthetic`
+- E6: `tierA`, `tierB`, `tierC`
+- E7: `waves`, `ramped_200_exploratory`
+
+## The two fixes, with numbers
+
+### E3 mixed row: 0/10 -> 10/10
+- **Cause:**
+  - The tracer pooled every pair-word in the text.
+  - The victim's copy sat beside a second scraper's copy of the same templates plus README text, so whole-text agreement fell to about 66%.
+  - Median z was 3.05 this run, which stays under the bar.
+- **Fix: a sentence test in `paint.detect`, under the same false-alarm budget.**
+  - A sentence "agrees" only if every mark slot in it agrees.
+  - The tool computes the exact chance that an unrelated session reaches the same number of slots inside agreeing sentences. MATCH needs that chance <= 1.43e-7.
+  - The original whole-text rule still applies, unchanged. Its exact worst case is 1.14e-7, so the two tests together stay under the plan's 1-in-3.5-million bar (2.87e-7).
+  - No window is chosen after looking: every sentence is scored at once, so it is one test.
+- **This run:**
+  - All 10 mixed trials matched through the sentence test. The weakest own-copy chance was 5.8e-11.
+  - The second scraper, whose own copy is in each mixed text, was also named 10/10. That is correct, so it is counted as `other_copy_matched`, not as a false match. Naming any other session fails the row, and there were 0.
+- **Collateral gain (exploratory, no pass mark):** two scrapers' merged copies of the same pages now trace 5/5, up from 0/5.
+
+### E7 resets: 13-36 per run -> 0
+- **Cause:**
+  - The stock server loop accepts one connection at a time (select, accept, start a thread, back to select).
+  - A 200-way burst overflowed the 128-slot listen queue (`kern.ipc.somaxconn` = 128, left unchanged), and the kernel reset the overflow.
+  - In the full suite, the first maze request after a restart also re-read the whole log (thousands of rows from E1-E6) inside the burst, which made it worse.
+- **Fix:** one thread only accepts, and a second starts the handlers. The log is read once at startup, before listening.
+- **Dev evidence** (scratch copies on ports 8799/8796 with throwaway labs):
+  - Old code reset connections in 5 of 6 standalone runs: 0, 6, 11, 15, 36 and 44 resets, plus 27 resets and 1 normal-page error with a 5,000-row log.
+  - New code reset none in 7 runs, including the 5,000-row log.
+  - This run: 0 of 600.
+
+## Limits to keep in any public wording
+- **AI rewrites are not reliably traced.** Light edit 1/4, summary 0/4, paraphrase 0/4 this run (2/4, 0/4, 0/4 the run before; n = 4 each, small). The fictional canary fact survived all 12 rewrites. Publish this as a limit.
+- **Thin margin on whole copies.** A 9-page copy holds only 40 unique mark slots, so the best whole-text z is 6.32 against a bar of 5. A short copy under about 25 slots cannot reach MATCH by the whole-text rule.
+- **Grouping by IP** merges everyone behind one IP (NAT, VPN, localhost). Separation was shown only on a synthetic log.
+- **E4 texts:** 2 of the 14 (TRADEMARKS, LICENSE) hold 0 mark slots and test nothing. The other 12 do, including two dense stress texts with about 1,360 slots each.
+- **The head-file anchor** does not stop someone with full write access (Tier C 0/16). Closing that needs an off-box timestamp.
+- **Local log growth under flood is uncapped:** 818 rows from 600 flood requests, since 429s are logged too.
+- **E7 is a local single-process test.** It says nothing about Netlify's limits. The production design caps cost differently: one link per page and a depth cap, so at most 13 pages per crawler.
+- **A well-behaved AI agent mostly stays out**, by design. Over earlier runs, 2 of 9 entered briefly; this run, 3/3 stayed out.
+
+## History
+- **Run 1 (original code):** the E2 chain broke under concurrency, E3 shuffled was 8/10 and mixed 0/10, and E7 had 159/200 resets.
+- **Run 2 and the 08:02 run:** E3 mixed 0/10, E7 13 resets (`eval/results.run2.json`, `eval/results.run3-full-0802.json`). The code fixes from those runs are listed in the backup copy of this file: the ChainLog lock and head anchor, the detect context fix, the backlog, `RP_LAB` and `group`.
+- **A770 baseline** (08:38-09:04, old code, independent): E3 mixed 0/10, E7 36 resets (`eval/results.baseline-A770-0838.json`, `VERIFY-2026-12-02.md`).
+- **Overwrite:** a partial `run_all.py E4 E6` at 08:35 overwrote `results.json`. That output is kept as `eval/results.e4e6-0835.json`.
+
+## Rerun
+See [the packaged runner](README.md#run-it). It skips AI by default, uses a portable corpus, and saves a dated result file. The historical A771 setup took about 19–26 min and made 15 AI calls.
+
+## Files changed by A771 in this package
+- `paint.py`: the sentence test in `detect()`. The whole-text rule is unchanged.
+- `beartrap.py`: the accept thread and the log read at startup.
+- `eval/e3_tracing.py`: the other scraper's copy is counted separately.
+- `eval/e4_false_accusations.py`: added mixed-text checks, which only make E4 stricter.
+- New: `FIXES-A771.md`.
