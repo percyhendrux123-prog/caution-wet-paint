@@ -32,6 +32,23 @@ python3 eval/run_all.py --ai-agent 'claude -p --tools "" --strict-mcp-config --n
 
 E2 asks for a reading of a fictional `robots.txt` without browser or command tools; that answer is not a measure of what an agent would actually fetch. E3 measures rewrites of synthetic text with the decoy token removed. Neither AI row decides whether a test passes. The command may contact its model provider and use paid quota; no such commands run unless you opt in.
 
+## Plugins
+
+The same engine runs inside Claude Code and Hermes. Both plugins run everything locally, write only to their own data folder and add no network calls beyond the demo's loopback server.
+
+Claude Code ([plugin README](claude-plugin/wet-paint/README.md)): adds `/axiom-wet-paint:demo`, `/axiom-wet-paint:trace <file>` and `/axiom-wet-paint:verify`, plus a skill.
+
+```sh
+claude plugin marketplace add percyhendrux123-prog/caution-wet-paint
+claude plugin install axiom-wet-paint@deploy-axiom-wet-paint
+```
+
+Hermes ([plugin README](hermes-plugin/README.md)): adds the `wet_paint_demo`, `wet_paint_trace` and `wet_paint_verify` tools.
+
+```sh
+hermes plugins install percyhendrux123-prog/caution-wet-paint/hermes-plugin --enable
+```
+
 ## Seven lines we keep
 
 1. Everything runs on our ground. We do not scan, probe, contact or run code on a visitor’s system.

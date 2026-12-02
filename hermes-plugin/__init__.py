@@ -1,0 +1,83 @@
+"""Caution: Wet Paint for Hermes: three tools that run the bundled engine locally.
+
+The engine in engine/ is a byte copy of the repository root. Work files go to this plugin's
+data folder, never into the plugin directory.
+"""
+import json
+import logging
+import os
+
+from .scripts import wetpaint
+
+log = logging.getLogger(__name__)
+TOOLSET = "wet_paint"
+LAB_PROP = {"type": "string", "description": "Optional lab folder holding paint.key and evidence.jsonl. Default: the demo's lab."}
+
+DEMO = {
+    "name": "wet_paint_demo",
+    "description": ("Run the Caution: Wet Paint demo locally: scripted visitors on 127.0.0.1:8797 (a crawler that "
+                    "obeys robots.txt, a person, a scraper that ignores it), a lightly edited copy of the scraper's "
+                    "pages, a trace and a log-chain check. Takes about 10 to 20 seconds. Nothing is sent anywhere."),
+    "parameters": {"type": "object", "properties": {}},
+}
+TRACE = {
+    "name": "wet_paint_trace",
+    "description": ("Trace a suspect text file against the Caution: Wet Paint log. A MATCH points to the copy served "
+                    "to a session, not to a person. Heavy edits, summaries or paraphrases can erase the marks."),
+    "parameters": {"type": "object", "properties": {
+        "path": {"type": "string", "description": "Path to the suspect text file."}, "lab": LAB_PROP},
+        "required": ["path"]},
+}
+VERIFY = {
+    "name": "wet_paint_verify",
+    "description": ("Check the Caution: Wet Paint log's hash chain and end record. (True, N) = N rows checked out. "
+                    "Tamper-evident in the tested cases, not immutable."),
+    "parameters": {"type": "object", "properties": {"lab": LAB_PROP}},
+}
+
+
+def _home():
+    try:
+        from plugins.plugin_storage import plugin_data_dir
+        return str(plugin_data_dir("wet-paint"))
+    except Exception:
+        try:
+            from hermes_constants import get_hermes_home
+            base = str(get_hermes_home())
+        except Exception:
+            base = os.path.join(os.path.expanduser("~"), ".hermes")
+        return os.path.join(base, "plugin-data", "wet-paint")
+
+
+def _result(rc, out):
+    return json.dumps({"ok": rc == 0, "exit_code": rc, "output": out})
+
+
+def _demo(args, **kwargs):
+    try:
+        return _result(*wetpaint.demo(_home()))
+    except Exception as exc:
+        return _result(1, f"wet_paint_demo failed: {type(exc).__name__}: {exc}")
+
+
+def _trace(args, **kwargs):
+    try:
+        path = (args or {}).get("path")
+        if not path:
+            return _result(2, "path is required")
+        return _result(*wetpaint.trace(path, _home(), (args or {}).get("lab")))
+    except Exception as exc:
+        return _result(1, f"wet_paint_trace failed: {type(exc).__name__}: {exc}")
+
+
+def _verify(args, **kwargs):
+    try:
+        return _result(*wetpaint.verify(_home(), (args or {}).get("lab")))
+    except Exception as exc:
+        return _result(1, f"wet_paint_verify failed: {type(exc).__name__}: {exc}")
+
+
+def register(ctx):
+    for schema, handler in ((DEMO, _demo), (TRACE, _trace), (VERIFY, _verify)):
+        ctx.register_tool(name=schema["name"], toolset=TOOLSET, schema=schema, handler=handler,
+                          description=schema["description"])
