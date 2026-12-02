@@ -104,13 +104,13 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(t.returncode, 0)
         first = t.stdout.splitlines()[0]
         self.assertIn("'verdict': 'MATCH'", first)
-        u = run("trace", os.path.join(lab, "unrelated.txt"), "--lab", lab)
+        u = run("trace", os.path.join(lab, "unrelated.txt"), "--lab", lab, "--home", self.home)
         self.assertNotIn("'MATCH'", u.stdout)
         # an edited log row is caught
         rows = open(os.path.join(lab, "evidence.jsonl")).read().splitlines()
         rows[2] = re.sub(r'"path": "[^"]*"', '"path": "/edited"', rows[2], count=1)
         open(os.path.join(lab, "evidence.jsonl"), "w").write("\n".join(rows) + "\n")
-        self.assertTrue(run("verify", "--lab", lab).stdout.startswith("(False,"))
+        self.assertTrue(run("verify", "--lab", lab, "--home", self.home).stdout.startswith("(False,"))
         self.assertEqual(tree(PLUGIN), before, "the runner wrote into the plugin folder")
 
 
