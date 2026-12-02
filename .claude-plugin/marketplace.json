@@ -1,0 +1,17 @@
+{
+  "name": "deploy-axiom-wet-paint",
+  "owner": {
+    "name": "Deploy Axiom",
+    "email": "axiom@deployaxiom.com"
+  },
+  "metadata": {
+    "description": "Caution: Wet Paint for Claude Code, from Deploy Axiom."
+  },
+  "plugins": [
+    {
+      "name": "axiom-wet-paint",
+      "source": "./claude-plugin/wet-paint",
+      "description": "Runs the Caution: Wet Paint demo, traces a suspect copy against the log, and checks the log chain. Local only."
+    }
+  ]
+}

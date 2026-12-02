@@ -1,0 +1,118 @@
+"""Checks for the Claude Code plugin (kept outside the plugin folder so they don't ship).
+
+Run from the repository root:  python3 -m unittest discover -s claude-plugin/tests
+"""
+import filecmp
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PLUGIN = os.path.join(ROOT, "claude-plugin", "wet-paint")
+HERMES = os.path.join(ROOT, "hermes-plugin")
+RUNNER = os.path.join(PLUGIN, "scripts", "wetpaint.py")
+ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py")
+
+
+def tree(path):
+    out = []
+    for d, dirs, files in os.walk(path):
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
+        out += [os.path.relpath(os.path.join(d, f), path) for f in files]
+    return sorted(out)
+
+
+def run(*args):
+    return subprocess.run([sys.executable, RUNNER, *args], capture_output=True, text=True, timeout=240)
+
+
+class Layout(unittest.TestCase):
+    def test_engine_copies_match_repository_root(self):
+        for base in (os.path.join(PLUGIN, "engine"), os.path.join(HERMES, "engine")):
+            for name in ENGINE_FILES:
+                with self.subTest(base=base, name=name):
+                    self.assertTrue(filecmp.cmp(os.path.join(ROOT, name), os.path.join(base, name), shallow=False),
+                                    f"{name} drifted from the repository root; recopy it")
+
+    def test_runner_is_the_same_in_both_plugins(self):
+        self.assertTrue(filecmp.cmp(RUNNER, os.path.join(HERMES, "scripts", "wetpaint.py"), shallow=False))
+
+    def test_manifest_and_marketplace(self):
+        m = json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))
+        self.assertEqual(m["name"], "axiom-wet-paint")
+        self.assertEqual(m["displayName"], "Deploy Axiom Caution: Wet Paint")
+        self.assertEqual(m["version"], "0.1.0")
+        self.assertEqual(m["license"], "MIT")
+        icon = os.path.join(PLUGIN, m["icon"])
+        with open(icon, "rb") as f:
+            head = f.read(24)
+        self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", head[16:24]), (1024, 1024))
+        mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+        self.assertEqual(mk["plugins"][0]["name"], m["name"])
+        self.assertEqual(os.path.normpath(os.path.join(ROOT, mk["plugins"][0]["source"])), PLUGIN)
+        for f in ("README.md", "LICENSE", "PRIVACY.md"):
+            self.assertTrue(os.path.isfile(os.path.join(PLUGIN, f)), f)
+
+    def test_commands_call_the_bundled_runner(self):
+        for name in ("demo", "trace", "verify"):
+            text = open(os.path.join(PLUGIN, "commands", name + ".md")).read()
+            with self.subTest(name=name):
+                self.assertIn('"${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" ' + name, text)
+                self.assertIn('--home "${CLAUDE_PLUGIN_DATA}"', text)
+                self.assertRegex(text, r"(?m)^description: .+")
+
+    def test_runner_makes_no_outside_network_calls(self):
+        src = open(RUNNER).read()
+        for word in ("urllib", "socket", "http.client", "requests"):
+            self.assertNotIn(word, src)
+
+
+class EndToEnd(unittest.TestCase):
+    def setUp(self):
+        base = os.environ.get("TMPDIR") or tempfile.gettempdir()
+        self.home = os.path.realpath(tempfile.mkdtemp(prefix="wp-test-", dir=base))
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_no_lab_is_a_clear_error(self):
+        p = run("verify", "--home", self.home)
+        self.assertEqual(p.returncode, 2)
+        self.assertIn("Run the demo first", p.stdout)
+        p = run("trace", os.path.join(self.home, "missing.txt"), "--home", self.home)
+        self.assertEqual(p.returncode, 2)
+
+    def test_demo_trace_verify_and_plugin_folder_untouched(self):
+        before = tree(PLUGIN)
+        p = run("demo", "--home", self.home)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("chain: (True,", p.stdout)
+        self.assertIn("polite bot or person entered maze: False", p.stdout)
+        self.assertIn("tampered copy verify: (False,", p.stdout)
+        lab = os.path.join(self.home, "engine", "lab")
+        v = run("verify", "--home", self.home)
+        self.assertEqual(v.returncode, 0)
+        self.assertTrue(v.stdout.startswith("(True,"), v.stdout)
+        t = run("trace", os.path.join(lab, "suspect.txt"), "--home", self.home)
+        self.assertEqual(t.returncode, 0)
+        first = t.stdout.splitlines()[0]
+        self.assertIn("'verdict': 'MATCH'", first)
+        u = run("trace", os.path.join(lab, "unrelated.txt"), "--lab", lab)
+        self.assertNotIn("'MATCH'", u.stdout)
+        # an edited log row is caught
+        rows = open(os.path.join(lab, "evidence.jsonl")).read().splitlines()
+        rows[2] = re.sub(r'"path": "[^"]*"', '"path": "/edited"', rows[2], count=1)
+        open(os.path.join(lab, "evidence.jsonl"), "w").write("\n".join(rows) + "\n")
+        self.assertTrue(run("verify", "--lab", lab).stdout.startswith("(False,"))
+        self.assertEqual(tree(PLUGIN), before, "the runner wrote into the plugin folder")
+
+
+if __name__ == "__main__":
+    unittest.main()
