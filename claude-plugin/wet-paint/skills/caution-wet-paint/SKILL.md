@@ -1,6 +1,6 @@
 ---
 name: caution-wet-paint
-description: Use when the user asks about Caution: Wet Paint, tracing copied decoy text, marked copies, canary facts, or checking a tamper-evident log. Explains what it does and its limits, and runs the local demo, trace or log check.
+description: "Use when the user asks about Caution: Wet Paint, tracing copied decoy text, marked copies, canary facts, or checking a tamper-evident log. Explains what it does and its limits, and runs the local demo, trace or log check."
 ---
 
 # Caution: Wet Paint

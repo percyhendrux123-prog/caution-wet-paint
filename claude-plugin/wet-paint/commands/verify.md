@@ -1,5 +1,5 @@
 ---
-description: Check the Caution: Wet Paint log chain for edits
+description: "Check the Caution: Wet Paint log chain for edits"
 allowed-tools: Bash(python3:*)
 ---
 

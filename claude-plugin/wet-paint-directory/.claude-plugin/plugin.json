@@ -1,0 +1,24 @@
+{
+  "name": "axiom-wet-paint-guide",
+  "displayName": "Deploy Axiom Caution: Wet Paint (Guide)",
+  "version": "0.1.0",
+  "description": "Explains Caution: Wet Paint, a local prototype that marks each served copy of decoy text, traces a suspect copy back to the session it was served to, and checks a log chain for edits. Read-only guide; the runnable demo lives in the GitHub repository.",
+  "author": {
+    "name": "Deploy Axiom",
+    "email": "axiom@deployaxiom.com"
+  },
+  "homepage": "https://github.com/percyhendrux123-prog/caution-wet-paint",
+  "repository": "https://github.com/percyhendrux123-prog/caution-wet-paint",
+  "license": "MIT",
+  "keywords": [
+    "canary",
+    "decoy",
+    "tracing",
+    "watermark",
+    "logging",
+    "robots-txt"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://github.com/percyhendrux123-prog/caution-wet-paint/blob/main/claude-plugin/wet-paint-directory/PRIVACY.md",
+  "supportUrl": "https://github.com/percyhendrux123-prog/caution-wet-paint/issues"
+}

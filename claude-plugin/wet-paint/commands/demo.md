@@ -1,5 +1,5 @@
 ---
-description: Run the Caution: Wet Paint demo locally: fake visitors, a marked copy, a trace and a log check
+description: "Run the Caution: Wet Paint demo locally: fake visitors, a marked copy, a trace and a log check"
 allowed-tools: Bash(python3:*)
 ---
 

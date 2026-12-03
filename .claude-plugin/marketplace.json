@@ -12,6 +12,11 @@
       "name": "axiom-wet-paint",
       "source": "./claude-plugin/wet-paint",
       "description": "Runs the Caution: Wet Paint demo, traces a suspect copy against the log, and checks the log chain. Local only."
+    },
+    {
+      "name": "axiom-wet-paint-guide",
+      "source": "./claude-plugin/wet-paint-directory",
+      "description": "Read-only guide to Caution: Wet Paint: explains what it does, how to read its results and its limits. Ships no code."
     }
   ]
 }
