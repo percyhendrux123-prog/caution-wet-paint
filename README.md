@@ -2,6 +2,13 @@
 
 Posted warning. Marked copies. A record nobody can quietly edit.
 
+[![Red Paint evals](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/workflows/evals.yml/badge.svg)](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/workflows/evals.yml)
+
+- **What it does:** posts a crawl rule, serves any visitor that ignores it a decoy copy marked for that session, and keeps a hash-linked log that shows if anyone edits it.
+- **Why it matters:** if the decoy text turns up somewhere else, you can show which served copy it came from and that your log wasn't changed afterward.
+- **Run it:** `python3 run_demo.py` (Python 3.9+, standard library, no account or model).
+- **Tests:** CI runs the plugin tests, the demo and the push evals on every push, plus a daily scheduled run. Ships as a plugin for both Claude Code and Hermes.
+
 Caution: Wet Paint is a local prototype for tracing copies of decoy text. The demo posts a crawl rule in `robots.txt`. A visitor that follows the hidden link into the decoy archive receives a copy marked for that session by word choices and a fictional canary fact. The demo can also recognize a fake token if it is sent back to the local endpoint; the token grants no access.
 
 The log links each entry to the previous one and keeps a separate record of the expected end. A verifier detects changes to the log if that record is intact. A trace points to the **copy served to a session**, not to a person. An evidence pack is a local draft, not a report sent anywhere.
