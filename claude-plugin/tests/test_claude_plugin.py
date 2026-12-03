@@ -14,6 +14,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGIN = os.path.join(ROOT, "claude-plugin", "wet-paint")
+GUIDE = os.path.join(ROOT, "claude-plugin", "wet-paint-directory")
 HERMES = os.path.join(ROOT, "hermes-plugin")
 RUNNER = os.path.join(PLUGIN, "scripts", "wetpaint.py")
 ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py")
@@ -71,6 +72,61 @@ class Layout(unittest.TestCase):
         src = open(RUNNER).read()
         for word in ("urllib", "socket", "http.client", "requests"):
             self.assertNotIn(word, src)
+
+
+class FrontmatterQuoting(unittest.TestCase):
+    def test_descriptions_with_colons_are_quoted(self):
+        for base in (PLUGIN, GUIDE):
+            for path in tree(base):
+                if not path.endswith(".md") or not (path.startswith("commands") or path.startswith("skills")):
+                    continue
+                text = open(os.path.join(base, path)).read()
+                head = text.split("---", 2)[1]
+                for line in head.splitlines():
+                    key, _, value = line.partition(": ")
+                    with self.subTest(base=os.path.basename(base), path=path, key=key):
+                        if key in ("description", "argument-hint") and ": " in value:
+                            self.assertRegex(value, r'^".*"$', "quote frontmatter values that contain a colon")
+
+
+class GuideEdition(unittest.TestCase):
+    """The directory edition ships only what an unverified organization may list."""
+    ALLOWED = (".md", ".json", ".png", "LICENSE")
+
+    def test_only_markdown_json_images_and_license(self):
+        files = tree(GUIDE)
+        self.assertIn(os.path.join(".claude-plugin", "plugin.json"), files)
+        self.assertIn(os.path.join("skills", "caution-wet-paint", "SKILL.md"), files)
+        for f in ("README.md", "LICENSE", "PRIVACY.md", os.path.join(".claude-plugin", "icon.png")):
+            self.assertIn(f, files)
+        for f in files:
+            with self.subTest(f=f):
+                self.assertTrue(f.endswith(self.ALLOWED), f)
+                with open(os.path.join(GUIDE, f), "rb") as fh:
+                    self.assertFalse(fh.read(2) == b"#!", f)
+
+    def test_no_pre_approved_tools_hooks_or_servers(self):
+        for f in tree(GUIDE):
+            if f.endswith(".md"):
+                text = open(os.path.join(GUIDE, f)).read()
+                with self.subTest(f=f):
+                    self.assertNotRegex(text, r"(?m)^allowed-?[tT]ools")
+                    self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
+                    self.assertNotIn("curl ", text)
+                    self.assertNotIn("| sh", text)
+        m = json.load(open(os.path.join(GUIDE, ".claude-plugin", "plugin.json")))
+        for k in ("hooks", "mcpServers", "lspServers", "commands", "agents"):
+            self.assertNotIn(k, m)
+        self.assertEqual(m["name"], "axiom-wet-paint-guide")
+        mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+        guide = [p for p in mk["plugins"] if p["name"] == m["name"]]
+        self.assertEqual(len(guide), 1)
+        self.assertEqual(os.path.normpath(os.path.join(ROOT, guide[0]["source"])), GUIDE)
+
+    def test_icon_matches_full_edition(self):
+        import filecmp
+        self.assertTrue(filecmp.cmp(os.path.join(PLUGIN, ".claude-plugin", "icon.png"),
+                                    os.path.join(GUIDE, ".claude-plugin", "icon.png"), shallow=False))
 
 
 class EndToEnd(unittest.TestCase):

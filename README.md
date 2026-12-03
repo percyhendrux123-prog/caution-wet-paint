@@ -43,6 +43,8 @@ claude plugin marketplace add percyhendrux123-prog/caution-wet-paint
 claude plugin install axiom-wet-paint@deploy-axiom-wet-paint
 ```
 
+Claude Code, guide edition ([plugin README](claude-plugin/wet-paint-directory/README.md)): a read-only `axiom-wet-paint-guide` plugin with no code and no pre-approved tools. It explains the project, reads results you already have and points back here for the runnable demo.
+
 Hermes ([plugin README](hermes-plugin/README.md)): adds the `wet_paint_demo`, `wet_paint_trace` and `wet_paint_verify` tools.
 
 ```sh
