@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example only; nothing installs it. Edit the three paths, then:
+     cp deploy/witness/com.wetpaint.witness.plist.example ~/Library/LaunchAgents/com.wetpaint.witness.plist
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.wetpaint.witness.plist
+     Remove: launchctl bootout gui/$(id -u)/com.wetpaint.witness -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.wetpaint.witness</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/ABSOLUTE/PATH/TO/cwp/evidence.py</string>
+    <string>witness</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>RP_LAB</key><string>/ABSOLUTE/PATH/TO/private/lab</string>
+  </dict>
+  <key>StartInterval</key><integer>900</integer>
+  <key>Umask</key><integer>63</integer>
+  <key>StandardOutPath</key><string>/ABSOLUTE/PATH/TO/private/lab/witness/launchd.log</string>
+  <key>StandardErrorPath</key><string>/ABSOLUTE/PATH/TO/private/lab/witness/launchd.log</string>
+</dict>
+</plist>

@@ -347,7 +347,8 @@ class T9NoKeyPathInHook(Base):
         for argv, env in launched:
             blob = json.dumps([argv, sorted(env.items())])
             self.assertNotIn('.key', blob)
-            self.assertFalse({'checkpoint', 'init-checkpoint-key', '--resume', '--witness', 'pack'} & set(argv))
+            self.assertFalse({'checkpoint', 'init-checkpoint-key', '--resume', '--witness', 'pack',
+                              'witness', 'witness-status', 'witness-verify'} & set(argv))
 
 
 class Fuzz(Base):
@@ -419,7 +420,7 @@ class Fuzz(Base):
                   ['a'], {'a': 1}, True, '/tmp/\u2028', '/tmp/ok']
         accepted = 0
         for _ in range(CASES):
-            tool = rng.choice(['demo', 'trace', 'verify', 'pack', 'checkpoint'])
+            tool = rng.choice(['demo', 'trace', 'verify', 'pack', 'checkpoint', 'witness'])
             args = rng.choice([None, 'str', [], 5]) if rng.random() < .05 else \
                 {rng.choice(pool): rng.choice(values) for _ in range(rng.randrange(4))}
             try:

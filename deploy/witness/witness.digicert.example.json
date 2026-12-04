@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "tsa": {
+    "url": "http://timestamp.digicert.com",
+    "ca_file": "/ABSOLUTE/PATH/TO/cwp/deploy/tsa/digicert-trusted-root-g4.pem",
+    "ca_sha256": "ce7d6b44f5d510391be98c8d76b18709400a30cd87659bfebe1c6f97ff5181ee"
+  },
+  "alert": {
+    "rows": 500,
+    "seconds": 86400
+  },
+  "openssl": "/opt/homebrew/opt/openssl@3/bin/openssl"
+}

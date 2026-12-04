@@ -1,4 +1,4 @@
-"""Inspect the local evidence ledger. No subcommand contacts the network."""
+"""Inspect the local evidence ledger. Only `witness`, when enabled by config, contacts the network."""
 import argparse
 from datetime import datetime
 import json
@@ -137,9 +137,25 @@ def main():
     export = sub.add_parser('checkpoint')
     export.add_argument('--local', required=True, type=Path, help='private signed checkpoint output')
     export.add_argument('--tip-out', required=True, type=Path, help='32-byte tip output, the only file to export')
+    for name, text in (('witness', 'witness the current tip (off unless <lab>/witness.json enables it)'),
+                       ('witness-status', 'unwitnessed-tail check and alerts; no network'),
+                       ('witness-verify', 'offline: check a stored receipt, then the chain against its tip')):
+        w = sub.add_parser(name, help=text)
+        w.add_argument('--config', type=Path, help='private witness config (default <lab>/witness.json)')
+        if name == 'witness-verify':
+            w.add_argument('dir', type=Path, help='a witness folder holding tip.bin, tip.tsq and tip.tsr')
     args = parser.parse_args()
     log = ChainLog(LOGP)
     keypath = LAB / 'checkpoint.key'
+    if args.cmd.startswith('witness'):
+        try:
+            import witness  # not shipped in the plugin engines; no hook can reach this command
+        except ImportError:
+            print(json.dumps({'state': 'witness_unavailable'}))
+            return 5
+        out, code = witness.main(args, LAB, log, keypath)
+        print(json.dumps(out))
+        return code
     try:
         witness = read_private(args.witness, 33) if getattr(args, 'witness', None) else None
         if args.cmd == 'verify':

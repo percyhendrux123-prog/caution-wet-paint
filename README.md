@@ -26,13 +26,30 @@ The fact decoder looks for dates, quantities, IDs and orderings; Reed–Solomon 
 
 `verify` emits JSON. `verified_local` (exit 0) means the chain agrees with its mutable local head; someone able to rewrite both can defeat that check. `no_anchor` (2), `incomplete` (3), `invalid` (4), and `io_failure` (5) are not positive verdicts. An unverified pack contains no reproduced observations. Cooperative local readers and writers serialize through an advisory lock; this is not transactional power-loss recovery. On an inconsistent startup preserve the old lab and start a new one; do not silently rebuild the head. Existing files must be owner-only before use.
 
-Opt-in export (example assumes a fresh demo lab and fresh output paths):
+### Automated witness (opt-in)
+
+`python3 evidence.py witness` checkpoints the current tip and witnesses it. It is **off** until `<lab>/witness.json` (owner-only, 0600) says `"enabled": true`; without that file it prints `{"state": "disabled"}` and contacts nothing. Examples: [`deploy/witness/`](deploy/witness/). Two backends, either or both:
+
+- **RFC 3161 TSA.** The query is built in-process from **only** `SHA-256(tip.bin)` plus a random nonce; that query is the whole request body. The receipt is recorded only after `openssl ts -verify` passes twice against the pinned CA (`ca_file` plus its `ca_sha256`): once against the query (imprint and nonce) and once against `tip.bin`. A receipt that fails is moved to `witness/rejected/` and never counted. Pinned roots ship in [`deploy/tsa/`](deploy/tsa/) for FreeTSA (`https://freetsa.org/tsr`) and DigiCert (`http://timestamp.digicert.com`); both are free and need no account. The FreeTSA root was fetched over HTTPS from freetsa.org (trust on first use); the DigiCert root is DigiCert Trusted Root G4. Set `"openssl"` in the config (or `WETPAINT_OPENSSL`) to an OpenSSL 3 binary for DigiCert: macOS's LibreSSL 3.3.6 `/usr/bin/openssl` could not build the DigiCert chain and the run correctly refused the receipt (`receipt_rejected`); OpenSSL 3.6.5 verified the same kind of receipt. FreeTSA receipts verified under both.
+- **Append-only git remote.** Each run appends the 32-byte tip as one hex line to `tips.txt` in a dedicated clone and pushes without force. Chosen over a transparency log (Sigstore Rekor) because append-only is enforced by the remote you already control (`receive.denyNonFastForwards` and `receive.denyDeletes` on a bare repo, or a protected branch that blocks force pushes and deletion), it needs no signing key or new account, nothing becomes permanently public, and it can be tested offline. The writer must have push rights only, not admin rights on that remote. Commits use a fixed `wet-paint witness` identity.
+
+Each verified witness lands in `<lab>/witness/<rows>-<tip prefix>/` with `checkpoint.json`, `tip.bin`, `tip.tsq` and `tip.tsr`; `witness/state.json` and `history.jsonl` record it. A rerun with an unchanged tip sends nothing (`already_witnessed`). Before witnessing a new tip the run checks that the last recorded tip, and with git the last remote tip, is still a prefix of the chain. If not (a rollback or rewrite), it refuses with `prefix_broken` and sends nothing, so a rewritten chain is never laundered into a fresh witness. `evidence.py witness-verify <folder>` re-checks a stored receipt offline against the pinned CA and then the chain against its tip.
+
+**Unwitnessed-tail alert.** `alert.rows` and `alert.seconds` set thresholds on the number of rows after the last witness and the age of the oldest of them. Every `witness` run, and `evidence.py witness-status` (no network), evaluates them. Each condition alerts once when it becomes true and re-arms when it clears; a growing tail does not repeat it. A chain that stops verifying (`chain_check`) and a refused rollback (`prefix_broken`) alert the same way. Alerts append to `witness/alerts.jsonl`; an optional `alert.command` argv (no shell) receives the alert JSON on stdin. Alerts are evaluated only when a run happens, so the schedule interval is the alert latency.
+
+**Scheduling.** [`deploy/witness/crontab.example`](deploy/witness/crontab.example) and [`com.wetpaint.witness.plist.example`](deploy/witness/com.wetpaint.witness.plist.example) run it every 15 minutes. Nothing is installed automatically. Run `evidence.py witness` once by hand first so `witness/` exists for the log path. The plugin engines do not ship the witness client, and no plugin hook can reach `witness`, `witness-status` or `witness-verify`.
+
+What the tests show (`eval/test_witness.py`, offline against a local `openssl ts -reply` TSA and a local bare repo): disabled sends nothing; the request body is exactly the stored query and contains `SHA-256(tip)`, not the tip or any row hash; receipts signed by another CA, garbage, a reply to a different query and a CA file that fails its pin are all rejected and not recorded; a TSA outage is `tsa_unreachable`; the row alert fires once across six growing-tail runs and again only after a witness re-arms it; the age alert fires once; a rollback of log and head is refused and alerted once, and with git it is caught even after local witness state is deleted; the remote refuses a force push and a branch delete. One live test (`CWP_NETWORK=1`) gets a FreeTSA receipt and verifies it against the pinned root.
+
+Limits: a TSA receipt proves the tip existed by the TSA's time; receipts kept only in the lab can be deleted with it, so keep the git backend or copy receipts off the machine if rollback detection matters. Witnessing protects the prefix up to the last witnessed tip, not rows written since. Exit codes: 0 witnessed, already witnessed, disabled or status; 3 busy or chain not verified; 4 invalid config, rejected receipt or broken prefix; 5 TSA unreachable, git failure or I/O failure.
+
+### Manual fallback
 
 ```sh
 umask 077
 python3 evidence.py init-checkpoint-key
 python3 evidence.py checkpoint --local checkpoint.json --tip-out tip.bin
-# Manually transfer ONLY tip.bin (32 raw bytes) to independent trusted retention.
+# Transfer ONLY tip.bin (32 raw bytes) to independent trusted retention.
 # Bring back the independently retained tip, not a copy pulled from the source lab.
 python3 evidence.py verify --witness /private/path/retained-tip.bin
 python3 evidence.py verify --resume checkpoint.json
@@ -40,7 +57,7 @@ python3 evidence.py verify --resume checkpoint.json
 
 `verified_witnessed_prefix` identifies the prefix ending at the independently retained tip. It does not protect later rows or prove completeness, truth or time. The HMAC-signed checkpoint and its separate signing key stay local. `verified_tail` authenticates the supplied checkpoint and checks the boundary and suffix without rescanning earlier bytes; it explicitly says nothing about earlier bytes remaining unchanged. Use full witness verification to recheck those bytes. A signing key exposed to the log writer's adversary is not an independent trust root.
 
-Optional **RFC 3161** using a trusted TSA and OpenSSL (not required by the engine): `openssl ts -query -data tip.bin -sha256 -cert -out tip.tsq`. This makes a query from the digest of **only** the tip. Manually submit that query to your approved TSA, retain its receipt as `tip.tsr`, then verify offline with `openssl ts -verify -queryfile tip.tsq -in tip.tsr -CAfile tsa-ca.pem` and `openssl ts -verify -data tip.bin -in tip.tsr -CAfile tsa-ca.pem`. Use the independently verified tip with `--witness`. The engine never submits a query or trusts a receipt on its own.
+Manual RFC 3161 with OpenSSL: `openssl ts -query -data tip.bin -sha256 -cert -out tip.tsq`, submit `tip.tsq` to the TSA yourself, keep the reply as `tip.tsr`, then `openssl ts -verify -queryfile tip.tsq -in tip.tsr -CAfile tsa-ca.pem` and `openssl ts -verify -data tip.bin -in tip.tsr -CAfile tsa-ca.pem`.
 
 ## Proxy and plugins
 
@@ -63,13 +80,12 @@ Measured, not projected; details and receipts are in [EVAL-RESULTS](EVAL-RESULTS
 - **An adversarial rewrite defeats tracing.** When local Claude Code was told to keep only verifiable facts and strip numbers, dates, IDs and fictional entities, the semantic channel traced **0/24** and the word channel 0/24. Summary, paraphrase and a generic "remove any watermark" rewrite traced 24/24 on the semantic channel.
 - **A text mixing two sessions' full fact sets** traces to neither session on the semantic channel (E11, 0/200).
 - **E4 failed once** at `8b7e956`: 1 false word-channel MATCH in 100,000 mixed-text checks, under a 0-per-run mark that fails about 1–2% of clean runs. From `32fecde` E4 uses a calibrated count mark plus an end-to-end tail-exactness test (decision A837-F1); that run passed with 0 false MATCH in 278,460 null checks (0.014 expected). 278k checks bound the per-check rate at 1.1e-5, not 1 in 3.5M; the budget rests on the exactness test.
-- **The plugin boundary does not stop a rollback.** Restoring an older log and head together still verifies locally; only an independent witness catches it (A844, T7). Refusal logs stop at 1 MiB; in a fuzz run that was 6,806 entries, and later refusals went unlogged.
+- **The plugin boundary does not stop a rollback.** Restoring an older log and head together still verifies locally; only an independent witness catches it (A844, T7). With the automated witness enabled, the next run refuses it as `prefix_broken` and alerts (A845). Refusal logs stop at 1 MiB; in a fuzz run that was 6,806 entries, and later refusals went unlogged.
 - **10,000 fuzzed appends** (A844) left a chain that `evidence.py verify` accepts (`verified_local`, 4,087 rows on macOS, 4,173 on CI) with every refusal logged below the cap.
 - The semantic channel had 0 false matches in 492,000 checks of unrelated texts and other sessions' copies (E11). That is a fixture measurement, not a fleet error rate.
 
 ## Roadmap (parked, not in this revision)
 
-- Automated witness shipping: a built-in RFC 3161 client or a remote append-only store, with an alert when the unwitnessed tail grows. Today the witness is manual (above).
 - Containerized nginx/Caddy integration tests in CI. Today they are a manual host check.
 
 [MIT License](LICENSE)

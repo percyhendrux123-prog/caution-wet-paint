@@ -1,0 +1,23 @@
+{
+  "enabled": true,
+  "tsa": {
+    "url": "https://freetsa.org/tsr",
+    "ca_file": "/ABSOLUTE/PATH/TO/cwp/deploy/tsa/freetsa-cacert.pem",
+    "ca_sha256": "2151b61137ffa86bf664691ba67e7da0b19f98c758e3d228d5d8ebf27e044438",
+    "timeout": 30
+  },
+  "git": {
+    "repo": "/ABSOLUTE/PATH/TO/dedicated-witness-clone",
+    "remote": "origin",
+    "branch": "witness"
+  },
+  "alert": {
+    "rows": 500,
+    "seconds": 86400,
+    "command": [
+      "/usr/bin/logger",
+      "-t",
+      "wet-paint-witness"
+    ]
+  }
+}

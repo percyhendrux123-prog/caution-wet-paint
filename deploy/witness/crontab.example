@@ -1,0 +1,4 @@
+# Example only; nothing installs it. Add with `crontab -e`.
+# Every 15 minutes: witness the current tip (no-op when the tip has not moved) and check the tail.
+# The run is off unless $RP_LAB/witness.json has "enabled": true.
+*/15 * * * * umask 077; RP_LAB=/ABSOLUTE/PATH/TO/private/lab /usr/bin/python3 /ABSOLUTE/PATH/TO/cwp/evidence.py witness >> /ABSOLUTE/PATH/TO/private/lab/witness/cron.log 2>&1
