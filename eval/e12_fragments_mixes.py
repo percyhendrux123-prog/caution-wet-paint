@@ -208,6 +208,17 @@ def run(reduced=False, ai_cmd=None):
             judge(f"fragment {int(frac * 100)}% of copy", fragment(full, frac, rng), [a])
             judge(f"fragment {int(frac * 100)}% of prose-only copy", fragment(prose, frac, rng), [a])
         judge("structure only (pair words neutralized), full prose copy", neutralize(prose), [a])
+        if CL is not None:  # A851: what an adversary that keeps only the true claims can leave, from best to worst case
+            notes = list(dict.fromkeys(c for d in range(1, PAGES + 1) for c in CL.claim_sentences(key, a, d)))
+            judge("claims only, in served order (fact-strip shape)", "\n".join("- " + c for c in notes), [a])
+            shuf = notes[:]
+            rng.shuffle(shuf)
+            judge("claims only, shuffled (order destroyed)", "\n".join("- " + c for c in shuf), [a])
+            judge("claims only, 8 of 16 kept, in order", "\n".join("- " + c for c in sorted(
+                rng.sample(notes, 8), key=notes.index)), [a])
+            judge("claims only, 8 of 16 kept, shuffled", "\n".join("- " + c for c in rng.sample(notes, 8)), [a])
+            judge("claims only, 4 of 16 kept, in order", "\n".join("- " + c for c in sorted(
+                rng.sample(notes, 4), key=notes.index)), [a])
         for k in (2, 3):
             ss = [a] + [sid() for _ in range(k - 1)]
             copies = [full] + [served_copy(key, s, rng)[0] for s in ss[1:]]
