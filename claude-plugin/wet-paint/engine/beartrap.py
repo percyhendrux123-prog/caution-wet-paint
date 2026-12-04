@@ -9,6 +9,7 @@ import math
 import os
 from pathlib import Path
 import re
+import selectors
 import socket
 import sys
 import threading
@@ -177,6 +178,8 @@ class Trap(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     # Explicit bounded socket backlog above the eval burst; the kernel may clamp it.
     request_queue_size = 512
+    max_pending_accepts = 256
+    dispatch_workers = 4
     max_pending_buckets = 16
     max_reject_drains = 256
     reject_drain_secs = 0.2
@@ -200,6 +203,10 @@ class Server(ThreadingHTTPServer):
         self.active, self.guard = {}, threading.Lock()
         self.requests, self.reject_drains = deque(), deque()
         self.requests_ready = threading.Condition(self.guard)
+        self.incoming = deque()
+        self.incoming_ready = threading.Condition()
+        self.accept_stop, self.accept_stopped = threading.Event(), threading.Event()
+        self.accept_started = False
         self.window, self.counters = math.floor(time.monotonic() / interval), {'maze': 0, 'connection': 0}
         self.storage_full = False
         self.counter_overflow = False
@@ -214,33 +221,99 @@ class Server(ThreadingHTTPServer):
             self.watchdog.start()
             for _ in range(handlers):
                 threading.Thread(target=self.worker, daemon=True).start()
+            for _ in range(self.dispatch_workers):
+                threading.Thread(target=self.dispatch, daemon=True).start()
         except BaseException:
             self.server_close()
             raise
 
-    def process_request(self, request, addr):
+    def serve_forever(self, poll_interval=0.05):
+        """Drain ready accepts in batches; do not admit, respond or close here."""
+        try:
+            with selectors.DefaultSelector() as selector:
+                with self.incoming_ready:
+                    if self.accept_stop.is_set():
+                        return
+                    self.accept_started = True
+                    self.socket.setblocking(False)
+                    selector.register(self, selectors.EVENT_READ)
+                while not self.accept_stop.is_set():
+                    with self.incoming_ready:
+                        self.incoming_ready.wait_for(lambda: len(self.incoming) < self.max_pending_accepts
+                                                     or self.accept_stop.is_set())
+                    if self.accept_stop.is_set():
+                        break
+                    try:
+                        request, addr = self.get_request()
+                    except BlockingIOError:
+                        # Poll only between batches, when the kernel queue is empty.
+                        selector.select(poll_interval)
+                        continue
+                    except ConnectionAbortedError:
+                        continue  # the peer left before accept completed
+                    except OSError:
+                        self.accept_stop.wait(0.01)  # avoid a hot loop on resource exhaustion
+                        continue
+                    with self.incoming_ready:
+                        self.incoming.append((request, addr, time.monotonic() + self.read_secs))
+                        self.incoming_ready.notify()
+        finally:
+            self.accept_stopped.set()
+
+    def shutdown(self):
+        with self.incoming_ready:
+            self.accept_stop.set()
+            self.incoming_ready.notify_all()
+            started = self.accept_started
+        if started:
+            self.accept_stopped.wait()
+
+    def dispatch(self):
+        # A small fixed pool owns admission and cap refusals, including socket writes.
+        while True:
+            with self.incoming_ready:
+                self.incoming_ready.wait_for(lambda: self.incoming or self.accept_stop.is_set())
+                if self.accept_stop.is_set():
+                    return
+                was_full = len(self.incoming) == self.max_pending_accepts
+                request, addr, deadline = self.incoming.popleft()
+                if was_full:
+                    self.incoming_ready.notify_all()
+            try:
+                request.setblocking(True)  # accept() inheritance varies across platforms
+                self.process_request(request, addr, deadline)
+            except Exception:
+                self.handle_error(request, addr)
+                self.shutdown_request(request)
+
+    def process_request(self, request, addr, deadline=None):
         with self.requests_ready:
-            admitted = len(self.active) < self.handlers
-            if admitted:
+            now = time.monotonic()
+            deadline = now + self.read_secs if deadline is None else deadline
+            if self.done.is_set() or deadline <= now:
+                disposition = 'expired'
+            elif len(self.active) < self.handlers:
                 # Queued sockets count against the same cap and the same read deadline.
-                self.active[request] = time.monotonic() + self.read_secs
+                self.active[request] = deadline
                 self.peak_handlers = max(self.peak_handlers, len(self.active))
                 self.requests.append((request, addr))
                 self.requests_ready.notify()
-                near_capacity = len(self.active) * 4 >= self.handlers * 3
+                disposition = 'near' if len(self.active) * 4 >= self.handlers * 3 else 'admitted'
             else:
                 self._reject_locked('connection')
-        if not admitted:
+                disposition = 'reject'
+        if disposition == 'reject':
             self.reject_connection(request)
-        elif near_capacity:
-            # Leave a short scheduling window for workers before taking the last
-            # slots. Hard-cap rejections above never pause or wait for a worker.
+        elif disposition == 'near':
+            # Let admitted workers run without delaying the next kernel accept.
             time.sleep(0.001)
+        elif disposition == 'expired':
+            self.shutdown_request(request)
 
     def reject_connection(self, request):
-        # A fresh socket gets one tiny nonblocking response on the accept thread.
+        # One nonblocking write attempt has no socket wait, even at the cap.
         # Half-close first; a bounded grace period lets us discard unread input
-        # without waiting in accept() or assigning a worker to the rejection.
+        # without holding a dispatcher or a request handler.
         try:
             request.setblocking(False)
             request.sendall(REJECT)
@@ -249,7 +322,7 @@ class Server(ThreadingHTTPServer):
             pass
         else:
             with self.guard:
-                if len(self.reject_drains) < self.max_reject_drains:
+                if not self.done.is_set() and len(self.reject_drains) < self.max_reject_drains:
                     self.reject_drains.append((time.monotonic() + self.reject_drain_secs, request))
                     return
         request.close()
@@ -316,6 +389,15 @@ class Server(ThreadingHTTPServer):
 
     def maintenance(self):
         while not self.done.wait(0.05):
+            now = time.monotonic()
+            with self.incoming_ready:
+                expired = []
+                while self.incoming and self.incoming[0][2] <= now:
+                    expired.append(self.incoming.popleft()[0])
+                if expired:
+                    self.incoming_ready.notify_all()
+            for req in expired:
+                self.shutdown_request(req)
             with self.guard:
                 now = time.monotonic()
                 for req, deadline in self.active.items():
@@ -350,6 +432,7 @@ class Server(ThreadingHTTPServer):
 
     def server_close(self):
         # TCPServer also calls this on bind failure, before any workers started.
+        self.shutdown()  # stop ownership transfers before closing the handoff
         super().server_close()
         if not hasattr(self, 'watchdog'):
             return
@@ -365,6 +448,10 @@ class Server(ThreadingHTTPServer):
                 req.close()
             self.requests_ready.notify_all()
             self.buckets_ready.notify_all()
+        with self.incoming_ready:
+            incoming, self.incoming = self.incoming, deque()
+        for req, _, _ in incoming:
+            self.shutdown_request(req)
         if self.watchdog.is_alive():
             self.watchdog.join()
         if self.counter_writer.is_alive():
