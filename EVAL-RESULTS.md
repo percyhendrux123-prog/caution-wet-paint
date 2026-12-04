@@ -214,3 +214,7 @@ Memory: the **166 MB** figure was A823's **Linux** rerun of `f0b7fc6`. On this M
 | Full suite | `587f690` host: E7 FAIL | 9/9 PASS, exit 0 |
 
 `AXL/1  A824 · UNSHIPPED · NEED AXIOM: independent review of 35dc40f, then the 5x E7 interleaved with f0b7fc6. No push, merge or deploy.`
+
+## A824 final macOS gate (AXIOM, 2026-12-04 06:34 UTC)
+
+`python3 -W error eval/run_all.py` on macOS 27.2.1, Python 3.14.8, somaxconn 128, nothing else running: exit 0, E1-E8 and E10 PASS. E7: 540/600 429, 60 served, 0 resets, RSS 30 to 33 MB. Receipt: [eval/receipts/A824-macos-final-20261204T063418Z.json](eval/receipts/A824-macos-final-20261204T063418Z.json). The in-process listen(128) unit test is skipped on Darwin with its reason stated (a bare accept-only loop also gets only ~146-153 of 200 there); it still runs on Linux. Real AI E3 (48 calls): summary semantic 24/24, paraphrase semantic 24/24 (host receipt archived earlier).

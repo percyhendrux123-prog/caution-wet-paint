@@ -311,6 +311,9 @@ class Hardening(unittest.TestCase):
                         time.sleep(0.01)
                     self.assertEqual(sock1.fileno(), -1)
 
+    @unittest.skipIf(sys.platform == 'darwin', 'Darwin: a bare accept-only loop also accepts only ~146-153 of 200 '
+                     'against listen(128) (eval/a824_darwin_accept_control.py), so this in-process test measures the '
+                     'platform backlog, not the server; macOS is gated by E7 (0 resets). See EVAL-RESULTS.md.')
     def test_200_simultaneous_connections_with_listen_128(self):
         from beartrap import Server, Trap
         from ledger import create_key
