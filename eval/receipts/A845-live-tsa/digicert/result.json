@@ -1,0 +1,27 @@
+{
+  "witness": {
+    "state": "witnessed",
+    "witnessed_rows": 4,
+    "tip": "b5b6828680106c9753bc7dc5059db99fdc96bd3de7057abb3b787d6eefd7fe44",
+    "at": 1796400015,
+    "dir": "0000000004-b5b6828680106c97",
+    "tsa_time": "Dec  4 16:00:15 2026 GMT",
+    "tsa_url": "http://timestamp.digicert.com",
+    "tsr_sha256": "64b728ffd70403ed504f4830e9969fcb8d85fe498d47e1c8940794bb2f4e539f",
+    "tail": {
+      "chain_state": "verified_local",
+      "rows": 4,
+      "witnessed_rows": 4,
+      "unwitnessed_rows": 0,
+      "oldest_unwitnessed_age_s": null,
+      "alerts": []
+    }
+  },
+  "verify": {
+    "state": "verified_witnessed_prefix",
+    "witnessed_rows": 4,
+    "rows": 4,
+    "tsa_time": "Dec  4 16:00:15 2026 GMT",
+    "tip": "b5b6828680106c9753bc7dc5059db99fdc96bd3de7057abb3b787d6eefd7fe44"
+  }
+}

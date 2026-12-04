@@ -1,0 +1,27 @@
+{
+  "witness": {
+    "state": "witnessed",
+    "witnessed_rows": 3,
+    "tip": "cb6eddfa6baa9357b1661e4b284c48c7b740bace53a7de389aa7b4f29b32d052",
+    "at": 1796400014,
+    "dir": "0000000003-cb6eddfa6baa9357",
+    "tsa_time": "Dec  4 16:00:14 2026 GMT",
+    "tsa_url": "https://freetsa.org/tsr",
+    "tsr_sha256": "4ecf51939e4b25e829db4abf1b897ec0b8e7be524432c2c6780868eaa958bf8a",
+    "tail": {
+      "chain_state": "verified_local",
+      "rows": 3,
+      "witnessed_rows": 3,
+      "unwitnessed_rows": 0,
+      "oldest_unwitnessed_age_s": null,
+      "alerts": []
+    }
+  },
+  "verify": {
+    "state": "verified_witnessed_prefix",
+    "witnessed_rows": 3,
+    "rows": 3,
+    "tsa_time": "Dec  4 16:00:14 2026 GMT",
+    "tip": "cb6eddfa6baa9357b1661e4b284c48c7b740bace53a7de389aa7b4f29b32d052"
+  }
+}

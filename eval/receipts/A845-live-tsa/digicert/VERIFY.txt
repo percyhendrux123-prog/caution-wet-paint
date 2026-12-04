@@ -1,0 +1,13 @@
+code commit: e1f0db50b331da0d5bb489d4bab0d1d5e8e23983
+openssl: OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)
+$ openssl ts -verify -data tip.bin -in tip.tsr -CAfile deploy/tsa/digicert-trusted-root-g4.pem
+Using configuration from /opt/homebrew/etc/openssl@3/openssl.cnf
+Verification: OK
+$ openssl ts -verify -queryfile tip.tsq -in tip.tsr -CAfile deploy/tsa/digicert-trusted-root-g4.pem
+Using configuration from /opt/homebrew/etc/openssl@3/openssl.cnf
+Verification: OK
+Status: Granted.
+Hash Algorithm: sha256
+Time stamp: Dec  4 16:00:15 2026 GMT
+Nonce: 0x6CE7D6134EBBE31F
+TSA: unspecified
