@@ -86,7 +86,7 @@ Evidence handles, in `eval/results.json` under `results[i].details`:
 - **Overwrite:** a partial `run_all.py E4 E6` at 08:35 overwrote `results.json`. That output is kept as `eval/results.e4e6-0835.json`.
 
 ## Rerun
-See [the packaged runner](README.md#run-it). It skips AI by default, uses a portable corpus, and saves a dated result file. The historical A771 setup took about 19–26 min and made 15 AI calls.
+See [the packaged runner](README.md#run-and-reproduce). It skips AI by default, uses a portable corpus, and saves a dated result file. The historical A771 setup took about 19–26 min and made 15 AI calls.
 
 ## Files changed by A771 in this package
 - `paint.py`: the sentence test in `detect()`. The whole-text rule is unchanged.
@@ -111,3 +111,26 @@ These are separate from the historical results above. Older `eval/results.*` ref
 E8 fixes the denominator in source: 16 separately rewritten prefix positions in a synthetic log; the earlier E6 selected positions from a changing live fixture log and deduplicated them. E10 uses fixed generated codewords and the bundled synthetic neutral-prose fixtures. Native proxy daemons, provider calls and a remote timestamp service were not exercised.
 
 `AXL/1  A824 · UNSHIPPED · NEED AXIOM: export branch; review and run opt-in E3 and native proxy checks. No merge or deployment by appbuilder.`
+
+## 2026-12-04 UTC — A824 review pass, attribution and deadline corrections
+
+- [Initial full Space receipt](eval/receipts/A824-full-20261204T023951.064807Z.json): `381bd36`, exit **0**, all **9** scripted rows passed, **0** AI calls. [Full intermediate receipt](eval/receipts/A824-full-20261204T025405.439019Z.json): `ff6193f`, exit **0**, all **9** passed; E7 counted **540/600** 429s and **63** burst rows / **22,899** bytes. Both used `python3 -W error eval/run_all.py`.
+- [Strict unit/demo and failed control receipts](eval/receipts/A824-checks-20261204.json): synthetic elapsed deadlines continue while a ledger append waits; fake-clock boundary cases preserve exact admission windows and omit an empty one; a full queue rejects new archive admission instead of silently merging buckets. The plugin suites run without warning output. E3 opt-in preflight exited **2** without a local CLI; no rewrite data was emitted.
+- AXIOM reported an E7 **failure** on macOS Python 3.14.8 at `381bd36`: wave one had **8 resets**, **172** HTTP 429 and **20** HTTP 200; the next two waves each had **180** HTTP 429 and **20** HTTP 200. Burst evidence **64** rows / **23,132** bytes; RSS **25–28 MB**. Host summary only: the source of the resets and runner process exit have not been independently verified in the Space. The explicit backlog request was already **256**; the candidate requests **512**, but the kernel can clamp it. Re-run on the host; do not infer success from the Linux result or the larger request.
+
+[Final Linux candidate receipt](eval/receipts/A824-full-20261204T025927.388606Z.json): `d0fdc2c`, `python3 -W error eval/run_all.py`, exit **0**, **9/9** scripted evals passed, **1,326** intact synthetic log rows, port released, **0** AI calls.
+
+| Eval | Before: A823 public baseline | After: final A824 Linux candidate |
+|---|---|---|
+| E3 / E10 | E3 word rows 10/10 each; no equivalent multi-fact test | E3 word rows 10/10 each; E10 24/24 in each deterministic row. Genuine summary and paraphrase still unmeasured. |
+| E5 | 39 labels in one shared-loopback group | 39 labels in one direct group; loopback proxy fixture separated 12 + 1 and ignored untrusted XFF. Not a native proxy test. |
+| E7 | 540/600 HTTP 429; 814 rows with extra ramp; 166 MB peak RSS | Each wave: 180 HTTP 429, 20 HTTP 200, 0 resets on Linux. Burst only: 63 rows / 22,899 bytes; 64.1 MB peak RSS. Log scopes differ. |
+| E6 Tier C / E8 | 0/15 local head; no witness | E6 0/16 local-only; E8 16/16 caught in the independently witnessed prefix, 0/16 in its local-only control. Unwitnessed tail remains unprotected. |
+
+`AXL/1  A824 · UNSHIPPED · NEED AXIOM: host review, final macOS E7, native proxy validation and genuine opt-in E3. No release authorized.`
+
+Attribution sweep (shipped Markdown and Python docstrings, plus plugin metadata):
+
+- Full Claude plugin: `README.md` and `plugin.json` describe candidate comparisons and the local head; `commands/trace.md` explains candidate counts, ambiguity and independent word/fact signals; `commands/demo.md` interprets the current typed demo output and synthetic controls; its `SKILL.md` removes referral, receipt and escalation implications.
+- Guide plugin: `README.md` and `plugin.json` state corroboration and limits; `commands/about.md` explains candidate scope, `commands/explain-results.md` explains typed states and channels, and its `SKILL.md` replaces implied receipt and escalation with observable events and independent review.
+- Hermes: `README.md`, `plugin.yaml` and `__init__.py` describe the same limitations and current loopback demo. Root `CONCEPT.md` separates requests from referral/rule awareness and draft evidence from accusation. E5's docstring and pass label now describe IP/time clustering, not identity. Historical measurements were not changed; remaining ordinary uses of “report” or “followed” are not attribution claims.

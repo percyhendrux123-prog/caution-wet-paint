@@ -17,7 +17,7 @@ python3 eval/run_all.py E3 E5 E7 E8 E10     # focused A824 run
 python3 eval/run_all.py E3 --ai-agent       # explicit opt-in, defaults to local Claude Code
 ```
 
-Use `--ai-agent 'COMMAND ARGS'` to select a trusted tool-disabled command that reads synthetic text on stdin. The opt-in can contact a provider and use subscription quota. Do not supply a visitor log, user data, or credentials. Command failures and empty responses are separate observations, not valid model rewrites; the deterministic results are not a substitute. No AI calls run by default. E1's bot user agents are simulations, not real provider crawlers. See [dated eval results](EVAL-RESULTS.md) for current and historical runs and [the historical plan](EVAL-PLAN.md) for the original benchmark.
+Use `--ai-agent 'COMMAND ARGS'` to select a trusted tool-disabled command that reads synthetic text on stdin. The opt-in can contact a provider and use subscription quota. Do not supply a visitor log, user data, or credentials. Command failures and empty responses are separate observations, not valid model rewrites; the deterministic results are not a substitute. No AI calls run by default. E1's bot user agents are simulations, not real provider crawlers. See [dated eval results](EVAL-RESULTS.md), [synthetic run receipts](eval/receipts/README.md) and [the historical plan](EVAL-PLAN.md) for the original benchmark.
 
 The fact decoder looks for dates, quantities, IDs and orderings; Reed–Solomon distance permits some errors or omissions, not arbitrary rewriting. Repeated or selected evidence and scanning many candidates affect interpretation. The word-channel null bound is per fixed text and unrelated session under model assumptions; E4 and E10 are not fleet-wide error estimates. IP/time groups and pseudonymous header labels can merge different visitors or split one visitor. Private lab files can retain source IPs; this isn't anonymous telemetry. There is no outbound telemetry.
 
@@ -43,7 +43,7 @@ Optional **RFC 3161** using a trusted TSA and OpenSSL (not required by the engin
 
 ## Proxy and plugins
 
-[Loopback proxy examples and operating limits](deploy/README.md) describe trusted CIDRs, streaming headers, deadlines, storage quota, rotation and rejection buckets. E5's synthetic HTTP hop is not a native-daemon test, and E7's burst is not a hosting capacity guarantee. The backend does not scan or contact a visitor and the decoy contains no instructions for the visitor's AI.
+[Loopback proxy examples and operating limits](deploy/README.md) describe trusted CIDRs, streaming headers, deadlines, storage quota, rotation and rejection buckets. E5's synthetic HTTP hop is not a native-daemon test. E7 fails on connection resets; a passing run does not guarantee the same result on another OS or establish hosting capacity. The backend does not scan or contact a visitor and the decoy contains no instructions for the visitor's AI.
 
 The bundled [Claude Code](claude-plugin/wet-paint/README.md) and [Hermes](hermes-plugin/README.md) plugins run the same local engine. The [guide-only plugin](claude-plugin/wet-paint-directory/README.md) ships no runnable demo.
 

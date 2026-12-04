@@ -1,0 +1,64 @@
+{
+  "date_utc": "2026-12-04",
+  "scope": "Synthetic loopback or local-only checks. No provider calls or native proxy run.",
+  "runtime": {"os": "Linux", "python": "3.12.3", "chromium": "156.0.8078.47"},
+  "candidate_revision": "d0fdc2c8f0101a257f974c2b2a04c3c34498a2c2",
+  "checks": [
+    {
+      "command": "python3 -W error -m unittest discover -s eval",
+      "exit": 0,
+      "tests": 22,
+      "warnings_observed": false
+    },
+    {
+      "command": "python3 -W error -m unittest discover -s claude-plugin/tests -v",
+      "exit": 0,
+      "tests": 11,
+      "warnings_observed": false
+    },
+    {
+      "command": "python3 -W error -m unittest discover -s hermes-plugin/tests -v",
+      "exit": 0,
+      "tests": 3,
+      "warnings_observed": false
+    },
+    {
+      "command": "python3 -W error run_demo.py",
+      "exit": 0,
+      "observed": "verified_local; edited fixture rejected; synthetic token returned 401; trace fixture matched"
+    },
+    {
+      "command": "python3 -W error evidence.py verify",
+      "exit": 0,
+      "observed": "verified_local; 12 synthetic rows"
+    },
+    {
+      "command": "python3 -W error -m unittest -v eval.test_a824.Hardening.test_socket_deadlines_continue_while_counter_append_waits eval.test_a824.Hardening.test_rejections_are_assigned_by_admission_time_while_writer_waits",
+      "engine_revision": "381bd36fc0646e38dcc84b9a8a49dbe6efdde195",
+      "harness_note": "Working-tree overlay with the first two regressions, now committed in ff6193f.",
+      "exit": 1,
+      "failures": 2,
+      "observed": "Socket deadline did not fire while the ledger append waited; the closed admission buckets were not written as asserted. Both same tests passed after separation (exit 0)."
+    },
+    {
+      "command": "python3 -W error -m unittest -v eval.test_a824.Hardening.test_stalled_writer_cannot_grow_handoff_or_hide_counter_loss eval.test_a824.Hardening.test_bind_error_remains_an_oserror",
+      "harness_note": "Intermediate in-flight edit before ff6193f; same tests now shipped in that commit.",
+      "exit": 1,
+      "observed": "Bounded handoff check passed. Occupied port raised AttributeError during failed constructor cleanup instead of preserving OSError. Fixed; the candidate unit run passed both."
+    },
+    {
+      "command": "PYTHONPATH=eval python3 -W error -m unittest -v test_packaging.PackagingTests.test_e7_reports_and_fails_a_200_connection_wave_with_resets",
+      "engine_revision": "ff6193f21928b81f523358096d3095ebd705e052",
+      "harness_note": "Working-tree overlay with the new reset classification test before d0fdc2c.",
+      "exit": 1,
+      "observed": "Reset waves already failed the old cap gate, but no dedicated reset count existed. Candidate unit run passed the dedicated classification check."
+    },
+    {
+      "command": "python3 -W error eval/run_all.py E3 --ai-agent",
+      "exit": 2,
+      "observed": "--ai-agent needs an executable command",
+      "ai_calls": 0,
+      "status": "prerequisite unavailable; no rewrite trials"
+    }
+  ]
+}

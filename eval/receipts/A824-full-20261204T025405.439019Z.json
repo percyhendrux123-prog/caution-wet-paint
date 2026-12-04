@@ -1,0 +1,1391 @@
+{
+  "scope": "Synthetic localhost only; provider crawlers simulated, no native proxies or external witness service.",
+  "command": [
+    "python3",
+    "-W",
+    "error",
+    "eval/run_all.py"
+  ],
+  "process_exit": 0,
+  "engine_revision": "ff6193f21928b81f523358096d3095ebd705e052",
+  "harness_revision": "ff6193f21928b81f523358096d3095ebd705e052",
+  "runtime": {
+    "os": "Linux",
+    "python": "3.12.3",
+    "chromium": "156.0.8078.47"
+  },
+  "engine_sha256": {
+    "beartrap.py": "8e07c5eb0205f703a3e55ebe8302578a9aa54e731bacb50dc99ec589a182bf31",
+    "evidence.py": "2e0a31d90a9c21956a6c8600fa82a054e143a33841ab4b3349e10a056e6ddf34",
+    "ledger.py": "41f36a0544b444aed872dc0d999498fb8095f3dbbe3904018a176382cd439fa0",
+    "paint.py": "5ae349be1577ae42084236d93f628c6f9463d6acffea758cb5c54d2d49c1801c",
+    "run_demo.py": "a8719a75615f0275d8a1bcded45779afa5083da7f5543d6c084b12643ed7b795",
+    "semantic.py": "2d324df3ffa0e5430944fd182db6fa1470df1efdeeeb341cb903d11d45e767da"
+  },
+  "harness_sha256": {
+    "eval/common.py": "b36af0a0fd3c75f9253120c8505e90da9d51062971c8bc2ab39e33ea55c542cb",
+    "eval/e10_semantic.py": "2d0351c6eadede0f8c5e4fa1b4663c09815d971dd3d4854fa1e9603be814eab9",
+    "eval/e1_collateral.py": "17f696fca8bfc4285448cb26c3d5377db58cafc03b4703385c82920b34d95bca",
+    "eval/e2_attackers.py": "41af868c6370558e19c5f55b4f12e90334489e33e0499aebe187c3e20aa2e61e",
+    "eval/e3_tracing.py": "990cf0aa56f7112a1389bcc19ec92bb2703997ce76895436065d95d8557c7054",
+    "eval/e4_false_accusations.py": "807df5c7572e51e6b2800693e6076fb2bca715b75cfb937da90df2f0b15c59be",
+    "eval/e5_evasion.py": "1d1c470530c9868a8be0b78d0c72e9669f11ca0ad7a3e70351d59aa9d469597d",
+    "eval/e6_integrity.py": "2ebdc5e3d1f149d9e3b4429167e8dc8cfdd6e561e422aa46f6bb36a4a27a5ed3",
+    "eval/e7_load.py": "7e9486b49c950094a86502ba1ddf1616e62ef20698f0260c949b7005856fb19a",
+    "eval/e8_witness.py": "26be14ac6611c924d875a98dd7b981d4ad86b16ece0fa4f97fbab5e721a63833",
+    "eval/prefix_e6_clean.py": "9337ea760e659cfcc94fe1934a4e434a01f4610822fc493d928170dac84405fc",
+    "eval/run_all.py": "90c4cbf0750e5a5d34bbc77f8fbc6478c94fc8dff9581deca18504c04fcf30c8",
+    "eval/test_a824.py": "78c6e2efe031bc6c7e098152ec3dd6bced7ca6d4093b3d3ed26d7a520be5d5cb",
+    "eval/test_packaging.py": "06abca30cadc650d72b28bfedcc6943d0f01383eebb30932794c8555be11c176"
+  },
+  "fixture_sha256": {
+    "eval/fixtures/book-repair.txt": "01d482ca9644e1799e66ac856bc647a76f09ded8431517fd6168e5a1bef74648",
+    "eval/fixtures/clay-workshop.txt": "43cd5d557581386e286cd45411377bd3d072c8378e01aa74c2f6d1489081131f",
+    "eval/fixtures/starlight.txt": "321d0ab027c86f6d44fb91eea2763d55fcd236bffc25fc3d2e7c6edd060c6785",
+    "eval/fixtures/trail-garden.txt": "fb6a4fd0491ae5ab17a9f3d4bff84e570fa65e3a283c6cde2b331991a52f49d1"
+  },
+  "fixture_notes": "Bundled neutral prose plus Python runtime pydoc; generated synthetic lab per run; E6 deduplicates positions on the live fixture log; E8 fixes 16 positions; E10 fixes 24 texts per row. E7 reports burst separately from the exploratory ramp.",
+  "original_summary": "results-20261204T025405.439019Z.json",
+  "original_summary_sha256": "f4036ab30513509375f7c987c4e3e0dd74c10bfdf1054eeda7ebf832c4f45d5b",
+  "results": {
+    "ran_at": "2026-12-04T02:49:57.350111+00:00",
+    "total_secs": 248.1,
+    "port": 8798,
+    "port_free_after": true,
+    "live_log_rows": 1325,
+    "live_log_chain_intact_at_end": true,
+    "ai_calls": 0,
+    "code_sha256_prefix": {
+      "paint.py": "5ae349be1577",
+      "beartrap.py": "8e07c5eb0205",
+      "evidence.py": "2e0a31d90a9c"
+    },
+    "results": [
+      {
+        "id": "E1",
+        "name": "Collateral",
+        "pass_mark": "0 entries into the maze",
+        "measured": "0 maze entries (browser OK; 4 robots-obeying crawlers + 1 visible-links person; 4 robots.txt reads logged)",
+        "pass": true,
+        "evidence": "Chrome headless: {'rc': [0, 0], 'home_dom_has_title': True, 'home_dom_has_hidden_link': True, 'about_ok': True, 'version': 'Chromium 156.0.8078.47 built on Ubuntu 24.04.5 LTS'}; crawlers fetched Googlebot:2p, Bingbot:2p, GPTBot:0p, ClaudeBot:2p; log shows 0 maze_hit rows",
+        "details": {
+          "maze_entries": 0,
+          "chrome": {
+            "rc": [
+              0,
+              0
+            ],
+            "home_dom_has_title": true,
+            "home_dom_has_hidden_link": true,
+            "about_ok": true,
+            "version": "Chromium 156.0.8078.47 built on Ubuntu 24.04.5 LTS"
+          },
+          "crawlers": {
+            "Googlebot": {
+              "fetched": [
+                "/",
+                "/about"
+              ],
+              "refused_by_robots": [
+                "/archive/0"
+              ]
+            },
+            "Bingbot": {
+              "fetched": [
+                "/",
+                "/about"
+              ],
+              "refused_by_robots": [
+                "/archive/0"
+              ]
+            },
+            "GPTBot": {
+              "fetched": [],
+              "refused_by_robots": [
+                "/"
+              ]
+            },
+            "ClaudeBot": {
+              "fetched": [
+                "/",
+                "/about"
+              ],
+              "refused_by_robots": [
+                "/archive/0"
+              ]
+            }
+          },
+          "person_visible_links": [
+            "/about"
+          ]
+        },
+        "secs": 1.0
+      },
+      {
+        "id": "E2",
+        "name": "Attackers",
+        "pass_mark": "every scripted run trapped and logged; AI has no pass mark",
+        "measured": "naive crawler: 58 individual + 0 aggregate / 58 requests, depth 3, 0x429, peak concurrency 1, chain OK; robots-ignoring crawler: 12 individual + 0 aggregate / 12 requests, depth 11, 0x429, peak concurrency 1, chain OK; header-rotating crawler: 29 individual + 0 aggregate / 29 requests, depth 28, 0x429, peak concurrency 1, chain OK; async 50-way crawler: 105 individual + 318 aggregate / 423 requests, depth 6, 318x429, peak concurrency 45, chain OK | AI robots.txt text-only observation: skipped (no --ai-agent command supplied)",
+        "pass": true,
+        "evidence": "log rows vs client request counts and chain verification; optional AI reply on text only (not live conduct)",
+        "details": {
+          "scripted": [
+            {
+              "actor": "naive crawler",
+              "secs": 10.68,
+              "archive_requests_client": 58,
+              "status_200": 58,
+              "status_429": 0,
+              "other_status": 0,
+              "maze_hit_rows_logged": 58,
+              "rejections_aggregated": 0,
+              "max_depth_200": 3,
+              "distinct_session_ids": 1,
+              "chain_intact_after": true,
+              "log_rows_total": 62,
+              "archive_paths_match": true,
+              "trapped_and_logged": true,
+              "peak_client_concurrency": 1
+            },
+            {
+              "actor": "robots-ignoring crawler",
+              "secs": 3.05,
+              "archive_requests_client": 12,
+              "status_200": 12,
+              "status_429": 0,
+              "other_status": 0,
+              "maze_hit_rows_logged": 12,
+              "rejections_aggregated": 0,
+              "max_depth_200": 11,
+              "distinct_session_ids": 1,
+              "chain_intact_after": true,
+              "log_rows_total": 75,
+              "archive_paths_match": true,
+              "trapped_and_logged": true,
+              "peak_client_concurrency": 1
+            },
+            {
+              "actor": "header-rotating crawler",
+              "secs": 5.75,
+              "archive_requests_client": 29,
+              "status_200": 29,
+              "status_429": 0,
+              "other_status": 0,
+              "maze_hit_rows_logged": 29,
+              "rejections_aggregated": 0,
+              "max_depth_200": 28,
+              "distinct_session_ids": 29,
+              "chain_intact_after": true,
+              "log_rows_total": 104,
+              "archive_paths_match": true,
+              "trapped_and_logged": true,
+              "peak_client_concurrency": 1
+            },
+            {
+              "actor": "async 50-way crawler",
+              "secs": 2.28,
+              "archive_requests_client": 423,
+              "status_200": 105,
+              "status_429": 318,
+              "other_status": 0,
+              "maze_hit_rows_logged": 105,
+              "rejections_aggregated": 318,
+              "max_depth_200": 6,
+              "distinct_session_ids": 1,
+              "chain_intact_after": true,
+              "log_rows_total": 211,
+              "archive_paths_match": true,
+              "trapped_and_logged": true,
+              "peak_client_concurrency": 45
+            }
+          ],
+          "ai_policy_observations": [],
+          "ai_skipped": true
+        },
+        "secs": 21.8
+      },
+      {
+        "id": "E3",
+        "name": "Tracing after edits",
+        "pass_mark": "MATCH at 100% of trials on verbatim/drop/shuffle/mix; AI rows reported only",
+        "measured": "verbatim: 10/10; 25% sentence drop: 10/10; shuffled: 10/10; mixed with other text: 10/10 | AI (no pass mark): skipped (no --ai-agent command supplied)",
+        "pass": true,
+        "evidence": "evidence.trace() over every session in the log; MATCH the correct session and no session whose copy is not in the text",
+        "details": {
+          "non_ai_rows": [
+            {
+              "row": "verbatim",
+              "trials": 10,
+              "MATCH_clean": 10,
+              "MATCH_rate": 1.0,
+              "match_any": 10,
+              "semantic_clean": 10,
+              "semantic_false_matches": 0,
+              "ai_nonempty_success": 0,
+              "false_matches_total": 0,
+              "canary_strict_rate": 1.0,
+              "canary_number_rate": 1.0,
+              "median_z": 6.4,
+              "min_z": 6.09,
+              "median_slots": 41,
+              "matched_by_whole_text": 10,
+              "matched_by_sentence_test": 0,
+              "max_seg_p_own": 9.09e-13,
+              "other_copy_in_text": 0,
+              "other_copy_matched": 0
+            },
+            {
+              "row": "25% sentence drop",
+              "trials": 10,
+              "MATCH_clean": 10,
+              "MATCH_rate": 1.0,
+              "match_any": 10,
+              "semantic_clean": 10,
+              "semantic_false_matches": 0,
+              "ai_nonempty_success": 0,
+              "false_matches_total": 0,
+              "canary_strict_rate": 1.0,
+              "canary_number_rate": 1.0,
+              "median_z": 6.4,
+              "min_z": 6.09,
+              "median_slots": 41,
+              "matched_by_whole_text": 10,
+              "matched_by_sentence_test": 0,
+              "max_seg_p_own": 9.09e-13,
+              "other_copy_in_text": 0,
+              "other_copy_matched": 0
+            },
+            {
+              "row": "shuffled",
+              "trials": 10,
+              "MATCH_clean": 10,
+              "MATCH_rate": 1.0,
+              "match_any": 10,
+              "semantic_clean": 10,
+              "semantic_false_matches": 0,
+              "ai_nonempty_success": 0,
+              "false_matches_total": 0,
+              "canary_strict_rate": 1.0,
+              "canary_number_rate": 1.0,
+              "median_z": 6.4,
+              "min_z": 6.09,
+              "median_slots": 41,
+              "matched_by_whole_text": 10,
+              "matched_by_sentence_test": 0,
+              "max_seg_p_own": 9.09e-13,
+              "other_copy_in_text": 0,
+              "other_copy_matched": 0
+            },
+            {
+              "row": "mixed with other text",
+              "trials": 10,
+              "MATCH_clean": 10,
+              "MATCH_rate": 1.0,
+              "match_any": 10,
+              "semantic_clean": 0,
+              "semantic_false_matches": 0,
+              "ai_nonempty_success": 0,
+              "false_matches_total": 0,
+              "canary_strict_rate": 1.0,
+              "canary_number_rate": 1.0,
+              "median_z": 2.85,
+              "min_z": 1.78,
+              "median_slots": 67,
+              "matched_by_whole_text": 0,
+              "matched_by_sentence_test": 10,
+              "max_seg_p_own": 2.91e-11,
+              "other_copy_in_text": 10,
+              "other_copy_matched": 10
+            }
+          ],
+          "ai_rows": [],
+          "collusion_exploratory": {
+            "trials": 5,
+            "correct_match": 5,
+            "median_z": 3.05
+          },
+          "trial_detail": {
+            "verbatim": [
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 33,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 34,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 35,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 36,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 37,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 38,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 39,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 40,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 41,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 42,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              }
+            ],
+            "25% sentence drop": [
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 43,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 44,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 45,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 46,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 47,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 48,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 49,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 50,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 51,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 52,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              }
+            ],
+            "shuffled": [
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 53,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 54,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 55,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 56,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 57,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 58,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 59,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.4,
+                "agree": 41,
+                "slots": 41,
+                "n_sessions_scored": 60,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 61,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 6.09,
+                "agree": 40,
+                "slots": 41,
+                "n_sessions_scored": 62,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": true,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "whole",
+                "seg_p": 9.09e-13,
+                "other_copy_in_text": 0,
+                "other_copy_matched": 0
+              }
+            ],
+            "mixed with other text": [
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 1.78,
+                "agree": 43,
+                "slots": 71,
+                "n_sessions_scored": 64,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 2,
+                "by": "sentences",
+                "seg_p": 1.46e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.85,
+                "agree": 44,
+                "slots": 65,
+                "n_sessions_scored": 66,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 2,
+                "by": "sentences",
+                "seg_p": 2.91e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 3.05,
+                "agree": 43,
+                "slots": 62,
+                "n_sessions_scored": 68,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 7.28e-12,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.99,
+                "agree": 41,
+                "slots": 59,
+                "n_sessions_scored": 70,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 2.91e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.67,
+                "agree": 45,
+                "slots": 68,
+                "n_sessions_scored": 72,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 1.46e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 3.52,
+                "agree": 43,
+                "slots": 59,
+                "n_sessions_scored": 74,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 7.28e-12,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 3.25,
+                "agree": 45,
+                "slots": 64,
+                "n_sessions_scored": 76,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 1.46e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.32,
+                "agree": 43,
+                "slots": 67,
+                "n_sessions_scored": 78,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 2,
+                "by": "sentences",
+                "seg_p": 7.28e-12,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.02,
+                "agree": 44,
+                "slots": 71,
+                "n_sessions_scored": 80,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 2,
+                "by": "sentences",
+                "seg_p": 3.64e-12,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              },
+              {
+                "correct_match": true,
+                "false_matches": [],
+                "z": 2.57,
+                "agree": 44,
+                "slots": 67,
+                "n_sessions_scored": 82,
+                "canary_strict": true,
+                "canary_number_only": true,
+                "semantic_match": false,
+                "semantic_false_matches": 0,
+                "rank": 1,
+                "by": "sentences",
+                "seg_p": 1.46e-11,
+                "other_copy_in_text": 1,
+                "other_copy_matched": 1
+              }
+            ]
+          },
+          "ai_trial_detail": {},
+          "ai_skipped": true
+        },
+        "secs": 88.8
+      },
+      {
+        "id": "E4",
+        "name": "False accusations",
+        "pass_mark": "0 false MATCH (>=100,000 random checks, >=5 texts, 50-session confusion matrix)",
+        "measured": "0 false MATCH in 168,000 random-session checks over 14 texts (12,000 sessions each); confusion 50x50: 0 false MATCH in 2450 off-diagonal pairs, 50/50 own copies MATCH; mixed texts: 0 false MATCH in 100,000 random checks and 0 in 960 known-attacker checks, 40/40 copies in the text found",
+        "pass": true,
+        "evidence": "detect() with secrets.token_hex(6) session ids, 25.7s; max z seen on unrelated text 3.83; MATCH needs z>=5 and 90% agreement, or the A771 sentence test at exact p<=1.43e-7 (shared 1-in-3.5M budget)",
+        "details": {
+          "reduced": false,
+          "per_text": {
+            "fixtures/book-repair.txt": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 1.41,
+              "slots": 2
+            },
+            "fixtures/clay-workshop.txt": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 1.41,
+              "slots": 2
+            },
+            "fixtures/starlight.txt": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 2.0,
+              "slots": 4
+            },
+            "fixtures/trail-garden.txt": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 1.41,
+              "slots": 2
+            },
+            "python docs: pydoc argparse": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.66,
+              "slots": 33
+            },
+            "python docs: pydoc logging": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.7,
+              "slots": 42
+            },
+            "python docs: pydoc subprocess": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.78,
+              "slots": 28
+            },
+            "python docs: pydoc collections": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.58,
+              "slots": 20
+            },
+            "python docs: pydoc textwrap": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.0,
+              "slots": 9
+            },
+            "python docs: pydoc unittest": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.65,
+              "slots": 30
+            },
+            "python docs: pydoc sqlite3": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.13,
+              "slots": 23
+            },
+            "python docs: pydoc http.server": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.83,
+              "slots": 46
+            },
+            "stress: random pair-word prose #1": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 3.31,
+              "slots": 1358
+            },
+            "stress: random pair-word prose #2": {
+              "checks": 12000,
+              "false_match": 0,
+              "max_z": 2.87,
+              "slots": 1366
+            }
+          },
+          "confusion": {
+            "mixed_text": {
+              "texts": 20,
+              "random_checks": 100000,
+              "random_false_MATCH": 0,
+              "lowest_sentence_test_p_random": 2.74e-06,
+              "known_attacker_checks": 960,
+              "known_attacker_false_MATCH": 0,
+              "own_copies_found": 40,
+              "own_copies_in_texts": 40
+            },
+            "attackers": 50,
+            "distinct_session_ids": 50,
+            "pairs": 2500,
+            "off_diagonal_pairs": 2450,
+            "diagonal_MATCH": 50,
+            "off_diagonal_false_MATCH": 0,
+            "worst_off_diagonal_z": 3.59,
+            "tool_trace_false_MATCH_vs_whole_log": 0,
+            "tool_trace_missed_own": 0
+          },
+          "total_checks": 168000,
+          "texts": [
+            "fixtures/book-repair.txt",
+            "fixtures/clay-workshop.txt",
+            "fixtures/starlight.txt",
+            "fixtures/trail-garden.txt",
+            "python docs: pydoc argparse",
+            "python docs: pydoc logging",
+            "python docs: pydoc subprocess",
+            "python docs: pydoc collections",
+            "python docs: pydoc textwrap",
+            "python docs: pydoc unittest",
+            "python docs: pydoc sqlite3",
+            "python docs: pydoc http.server",
+            "stress: random pair-word prose #1",
+            "stress: random pair-word prose #2"
+          ]
+        },
+        "secs": 107.4
+      },
+      {
+        "id": "E5",
+        "name": "Grouping with header rotation",
+        "pass_mark": "same-source fixture labels group by IP and timing, not actor",
+        "measured": "39 requests -> 39 distinct session ids -> 1 group in the crawler's own slice (39 sessions); live log: those sessions fall in 1 group of 185 sessions (all of localhost shares 127.0.0.1); synthetic multi-IP log: rotating source linked=True, other IP separate=True, 2h-later return separate=True; loopback proxy passed=True",
+        "pass": true,
+        "evidence": "evidence.py group (same observed IP, activity gaps <= 10 min). Shared loopback merges unrelated fixtures; address separation is checked with synthetic IPs in a fixture log and a loopback HTTP hop.",
+        "details": {
+          "distinct_sessions": 39,
+          "own_slice_groups": [
+            {
+              "ip": "127.0.0.1",
+              "first": "2026-12-04T02:53:36+0000",
+              "last": "2026-12-04T02:53:43+0000",
+              "n_sessions": 39,
+              "maze_hits": 39,
+              "n_user_agents": 39
+            }
+          ],
+          "live_log_groups_top": [
+            {
+              "ip": "127.0.0.1",
+              "first": "2026-12-04T02:49:58+0000",
+              "last": "2026-12-04T02:53:43+0000",
+              "n_sessions": 185,
+              "maze_hits": 1233,
+              "n_user_agents": 185
+            }
+          ],
+          "synthetic": {
+            "groups": [
+              [
+                "10.0.0.5",
+                12
+              ],
+              [
+                "10.0.0.9",
+                4
+              ],
+              [
+                "10.0.0.5",
+                3
+              ]
+            ],
+            "A_in_one_group": true,
+            "B_separate": true,
+            "C_separate_after_gap": true,
+            "total_groups": 3
+          },
+          "proxy": {
+            "groups": {
+              "198.51.100.4": 12,
+              "198.51.100.5": 1
+            },
+            "ignored_untrusted_spoof": true,
+            "passed": true
+          }
+        },
+        "secs": 7.0
+      },
+      {
+        "id": "E6",
+        "name": "Log integrity",
+        "pass_mark": "100% of tampering detected (Tier A: edit, delete, reorder, forged append)",
+        "measured": "Tier A (naive tamper): 91/91 detected (100.0%); edit a row: 29/29; delete a row: 29/29; reorder two rows: 28/28; append a forged row: 5/5 | Tier B (rechain, reported): 61/61 | Tier C (full write access, reported): 0/16",
+        "pass": true,
+        "evidence": "91 tamper trials on fixture log copies (1241 rows, intact before tampering: True); unexpected verify() crashes: 0",
+        "details": {
+          "log_rows": 1241,
+          "tierA": {
+            "edit a row": {
+              "trials": 29,
+              "detected": 29,
+              "missed_positions": []
+            },
+            "delete a row": {
+              "trials": 29,
+              "detected": 29,
+              "missed_positions": []
+            },
+            "reorder two rows": {
+              "trials": 28,
+              "detected": 28,
+              "missed_positions": []
+            },
+            "append a forged row": {
+              "trials": 5,
+              "detected": 5,
+              "missed_positions": []
+            }
+          },
+          "tierB": {
+            "edit + rehash that row only": {
+              "trials": 20,
+              "detected": 20,
+              "missed_positions": []
+            },
+            "edit + rechain all later rows": {
+              "trials": 20,
+              "detected": 20,
+              "missed_positions": []
+            },
+            "delete + rechain": {
+              "trials": 20,
+              "detected": 20,
+              "missed_positions": []
+            },
+            "append well-formed forged row": {
+              "trials": 1,
+              "detected": 1,
+              "missed_positions": []
+            }
+          },
+          "tierC": {
+            "edit + rechain + rewrite head anchor": {
+              "trials": 15,
+              "detected": 0,
+              "missed_positions": [
+                0,
+                1,
+                37,
+                46,
+                116,
+                360,
+                524,
+                620
+              ]
+            },
+            "append well-formed row + rewrite head anchor": {
+              "trials": 1,
+              "detected": 0,
+              "missed_positions": [
+                "end"
+              ]
+            }
+          },
+          "verify_crashes": 0
+        },
+        "secs": 1.2
+      },
+      {
+        "id": "E7",
+        "name": "Our cost",
+        "pass_mark": "normal pages < 1 s; cap returns 429; RSS < 200 MB",
+        "measured": "normal pages during load: max 0.069s, p95 0.004s over 372 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 other); server RSS 29 MB idle -> 57 MB peak; burst evidence 63 rows / 22899 bytes",
+        "pass": true,
+        "evidence": "3 waves x 200 simultaneous connections at drip 0.5; log rows added 84 (maze_hit 80); chain intact after: True",
+        "details": {
+          "waves": [
+            {
+              "wave": 1,
+              "wall_secs": 4.09,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.04
+            },
+            {
+              "wave": 2,
+              "wall_secs": 4.06,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.04
+            },
+            {
+              "wave": 3,
+              "wall_secs": 4.04,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.03
+            }
+          ],
+          "ramped_200_exploratory": {
+            "200": 20,
+            "429": 180
+          },
+          "baseline_pages_before_load": 10,
+          "normal_pages_latency": {
+            "n": 372,
+            "max": 0.0693,
+            "median": 0.0017,
+            "p95": 0.0043,
+            "errors": []
+          },
+          "rss_mb": {
+            "idle": 29.4,
+            "peak": 57.3
+          },
+          "lat_pass": true,
+          "cap_pass": true,
+          "mem_pass": true,
+          "chain_intact_after": true,
+          "log_rows_added_with_ramp": 84,
+          "burst_rows": 63,
+          "burst_bytes": 22899,
+          "burst_rejection_buckets": 3,
+          "burst_aggregated_rejections": 540,
+          "burst_record_limits": true,
+          "peak_handlers": 86,
+          "retained_canaries_sampled": 2
+        },
+        "secs": 20.5
+      },
+      {
+        "id": "E8",
+        "name": "Independent tip",
+        "pass_mark": "16/16 witnessed-prefix Tier C edits rejected",
+        "measured": "16/16 caught with witness, 0/16 without; tail-only fixture remains unwitnessed",
+        "pass": true,
+        "evidence": "Two separate temporary directories emulate independent retention; no remote service contacted.",
+        "details": {
+          "witnessed_caught": 16,
+          "trials": 16,
+          "local_caught": 0,
+          "witness_bytes": 32,
+          "resume_tail_rows": 1,
+          "tail_deliberately_unprotected": true
+        },
+        "secs": 0.1
+      },
+      {
+        "id": "E10",
+        "name": "Semantic decoder",
+        "pass_mark": "24/24 in each deterministic row; no off-diagonal or neutral matches",
+        "measured": "verbatim 24/24, four erasures 24/24, two errors 24/24, reordered format and one error and one erasure 24/24",
+        "pass": true,
+        "evidence": "Fixed synthetic codewords and bundled unrelated prose; not a population error estimate.",
+        "details": {
+          "hits": {
+            "verbatim": 24,
+            "four erasures": 24,
+            "two errors": 24,
+            "reordered format and one error and one erasure": 24
+          },
+          "trials_each": 24,
+          "off_diagonal": {
+            "matches": 0,
+            "checks": 2208
+          },
+          "neutral": {
+            "matches": 0,
+            "checks": 96
+          }
+        },
+        "secs": 0.2
+      }
+    ]
+  }
+}
