@@ -1,0 +1,68 @@
+test_200_simultaneous_connections_with_listen_128 (test_a824.Hardening.test_200_simultaneous_connections_with_listen_128)
+A 200-connection barrier burst against a real listen(128), sent from a SEPARATE process. ... 
+listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+ok
+test_bind_error_remains_an_oserror (test_a824.Hardening.test_bind_error_remains_an_oserror) ... ok
+test_canary_cache_is_capacity_bounded_and_expires (test_a824.Hardening.test_canary_cache_is_capacity_bounded_and_expires) ... ok
+test_connection_limit_returns_429_and_eof_with_buffered_request (test_a824.Hardening.test_connection_limit_returns_429_and_eof_with_buffered_request) ... ok
+test_ignore_untrusted_and_malformed_forwarding (test_a824.Hardening.test_ignore_untrusted_and_malformed_forwarding) ... ok
+test_pack_separates_requester_origin_and_server_write (test_a824.Hardening.test_pack_separates_requester_origin_and_server_write) ... evidence stopped: OSError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundErrorevidence stopped: FileNotFoundError
+
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundErrorevidence stopped: FileNotFoundError
+
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundError
+evidence stopped: FileNotFoundErrorevidence stopped: FileNotFoundError
+
+ok
+test_private_exclusive_key_and_log (test_a824.Hardening.test_private_exclusive_key_and_log) ... ok
+test_rejected_sockets_have_a_fixed_drain_budget_and_expire (test_a824.Hardening.test_rejected_sockets_have_a_fixed_drain_budget_and_expire) ... ok
+test_rejections_are_assigned_by_admission_time_while_writer_waits (test_a824.Hardening.test_rejections_are_assigned_by_admission_time_while_writer_waits) ... ok
+test_semantic_corrects_one_wrong_symbol_with_one_erasure (test_a824.Hardening.test_semantic_corrects_one_wrong_symbol_with_one_erasure) ... ok
+test_socket_deadlines_continue_while_counter_append_waits (test_a824.Hardening.test_socket_deadlines_continue_while_counter_append_waits) ... ok
+test_stalled_writer_cannot_grow_handoff_or_hide_counter_loss (test_a824.Hardening.test_stalled_writer_cannot_grow_handoff_or_hide_counter_loss) ... ok
+test_typed_cli_states_without_mark_key (test_a824.Hardening.test_typed_cli_states_without_mark_key) ... ok
+test_witness_and_checkpoint_have_different_scopes (test_a824.Hardening.test_witness_and_checkpoint_have_different_scopes) ... ok
+test_accept_keeps_draining_while_dispatch_is_blocked (test_accept_handoff.AcceptHandoff.test_accept_keeps_draining_while_dispatch_is_blocked) ... ok
+test_full_handoff_backpressures_accept_and_expires_pending_read (test_accept_handoff.AcceptHandoff.test_full_handoff_backpressures_accept_and_expires_pending_read) ... ok
+test_decision_numbers (test_e4_tail_exactness.Mark.test_decision_numbers) ... ok
+test_poisson_sf (test_e4_tail_exactness.Mark.test_poisson_sf) ... ok
+test_seg_size_threshold (test_e4_tail_exactness.Mark.test_seg_size_threshold) ... ok
+test_upper_bound (test_e4_tail_exactness.Mark.test_upper_bound) ... ok
+test_whole_size_complementary_pairs (test_e4_tail_exactness.Mark.test_whole_size_complementary_pairs) ... ok
+test_exact_on_adversarial_texts (test_e4_tail_exactness.TailExactness.test_exact_on_adversarial_texts) ... ok
+test_mutant_independent_choices_is_caught (test_e4_tail_exactness.TailExactness.test_mutant_independent_choices_is_caught)
+Teeth: a tail that treats the two choices of a slot as independent coins must fail the oracle. ... ok
+test_split_path_is_conservative (test_e4_tail_exactness.TailExactness.test_split_path_is_conservative) ... ok
+test_ai_rows_need_ai_agent_and_known_names (test_packaging.PackagingTests.test_ai_rows_need_ai_agent_and_known_names) ... ok
+test_ai_rows_selection_reaches_e3 (test_packaging.PackagingTests.test_ai_rows_selection_reaches_e3) ... ok
+test_corpus_has_bundled_prose_first (test_packaging.PackagingTests.test_corpus_has_bundled_prose_first) ... ok
+test_e2_rejects_an_archive_error_or_wrong_log_path (test_packaging.PackagingTests.test_e2_rejects_an_archive_error_or_wrong_log_path) ... ok
+test_e6_crash_is_not_tamper_detection (test_packaging.PackagingTests.test_e6_crash_is_not_tamper_detection) ... ok
+test_e7_rejects_all_429_wave (test_packaging.PackagingTests.test_e7_rejects_all_429_wave) ... ok
+test_e7_reports_and_fails_a_200_connection_wave_with_resets (test_packaging.PackagingTests.test_e7_reports_and_fails_a_200_connection_wave_with_resets) ... ok
+test_explicit_command_reads_stdin_without_shell_expansion (test_packaging.PackagingTests.test_explicit_command_reads_stdin_without_shell_expansion) ... ok
+test_help_describes_ai_and_reduced_options (test_packaging.PackagingTests.test_help_describes_ai_and_reduced_options) ... ok
+test_optional_policy_fixture_failure_is_an_observation (test_packaging.PackagingTests.test_optional_policy_fixture_failure_is_an_observation) ... ok
+test_receipt_records_the_commit_under_test (test_packaging.PackagingTests.test_receipt_records_the_commit_under_test) ... ok
+test_requested_listen_queue_has_room_for_burst_and_normal_page_traffic (test_packaging.PackagingTests.test_requested_listen_queue_has_room_for_burst_and_normal_page_traffic) ... ok
+test_results_are_dated_and_exclusive (test_packaging.PackagingTests.test_results_are_dated_and_exclusive) ... ok
+test_unknown_selection_fails_before_running_tests (test_packaging.PackagingTests.test_unknown_selection_fails_before_running_tests) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 54.204s
+
+OK

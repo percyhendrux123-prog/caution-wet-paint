@@ -2,6 +2,46 @@
 
 ## Current results
 
+**Code under test: `32fecde112a482fcea6102053f91b7f602714d07`** (clean tree; the receipt records `commit.dirty: false`). This commit adopts decision A837-F1: E4's null checks now use a calibrated count mark (below) and a new hard unit test checks the sentence test's tail end to end. Engine files (`paint.py`, `beartrap.py`, `evidence.py`, `ledger.py`, `semantic.py`) are byte-identical to `ba74f77`; `SEG_ALPHA` and the whole-text rule are unchanged. Later commits add only documentation and receipts.
+
+Host: macOS 27.2.1 arm64, Python 3.14.8, `kern.ipc.somaxconn=128` (unchanged). Serial runs with nothing else on port 8798. Synthetic traffic only.
+
+**Full suite, `python3 -W error eval/run_all.py`, 2026-12-04 14:06–14:25 UTC: exit 0, 10/10 passed.** [Receipt](eval/receipts/A837-F2-macos/results-20261204T142524.323031Z.json), [runner log](eval/receipts/A837-F2-macos/full.log), [gate log](eval/receipts/A837-F2-macos/gates.log). 1,163 s, 1,328 intact rows, port released, 0 AI calls.
+
+| Eval | Pass mark | Measured at `32fecde` | Result |
+|---|---|---|---|
+| E1 Collateral | 0 maze entries | 0 entries; headless browser, 4 robots-obeying crawlers, 1 visible-links person | PASS |
+| E2 Attackers | every scripted run trapped and logged | 4/4 scripted crawlers trapped and logged, chain intact | PASS |
+| E3 Tracing | word MATCH 100% on verbatim / drop / shuffle / mix | 10/10 each | PASS |
+| E4 False accusations | calibrated (A837-F1): P(Poisson(mu) ≥ k) ≥ 0.001 over pooled null checks; all own copies MATCH; tail-exactness unit test | **k = 0** false MATCH in 278,460 pooled null checks, mu = 0.0143 expected (below); 50/50 own copies MATCH; 40/40 copies found in mixed texts | PASS |
+| E5 Grouping | IP/time clustering, not identity | 39 labels in 1 group; synthetic multi-IP and loopback proxy checks passed | PASS |
+| E6 Integrity | Tier A 100% | Tier A 91/91; Tier B 61/61; Tier C 0/16 (reported) | PASS |
+| E7 Our cost | normal pages < 1 s, 0 resets, RSS < 200 MB | 540/600 HTTP 429, 60 served, **0 resets**; normal-page max 0.130 s, p95 0.004 s; RSS 30 → 33 MB | PASS |
+| E8 Witness | 16/16 witnessed-prefix edits rejected | 16/16 with the witness, 0/16 without | PASS |
+| E10 Semantic decoder | 24/24 per deterministic row | 24/24 in all four rows | PASS |
+| E11 Semantic false matches | 0 false semantic matches in 100,000+ checks | 0 in 492,000 | PASS |
+
+**E4 receipt fields** (`details.null_mark` in the receipt). Each null check's exact false-MATCH chance is the sentence test's size from the shipped tail plus the whole-text rule's exact size; mu sums them.
+
+| Part | Checks | False MATCH | mu |
+|---|---|---|---|
+| Random sessions, 14 texts × 12,000 | 168,000 | 0 | 0.00531 |
+| Mixed-text random checks, 20 texts × 5,000 | 100,000 | 0 | 0.00746 |
+| Mixed-text known-attacker checks | 960 | 0 | 0.00007 |
+| Confusion matrix off-diagonal | 2,450 | 0 | 0.00039 |
+| Tool trace against other logged sessions | 7,050 | 0 | 0.00111 |
+| **Pooled** | **278,460** | **k = 0** | **0.0143** |
+
+P(Poisson(0.0143) ≥ 0) = 1 (mark ≥ 0.001). Chance a clean run has at least one false MATCH, 1 − exp(−mu) = 1.4%; under this mark a run fails at k ≥ 2, a false-FAIL chance of 1.0e-4. Exact one-sided 95% upper bound on the per-check rate: 1.1e-5. That bound is what 278k checks can show; the 1-in-3.5M budget itself rests on the exactness test, not on sampling.
+
+**Tail-exactness sub-gate** (`eval/test_e4_tail_exactness.py`, deterministic, seed 837). Patches `paint._bit` through every assignment of every slot position (2^P, P ≤ 16) and runs the real `detect()`. 240 adversarial texts, 211 holding both choices of a slot: worst error between the shipped tail and the oracle **0.0**. Split path (`SEG_EXACT_MAX` forced to 1, 2, 3; 360 cases): 0 anti-conservative entries. Mutant that treats a slot's two choices as independent: caught (test requires at least half the both-choice texts flagged). Passed on macOS Python 3.14.8 and 3.9.6 and on CI Ubuntu Python 3.9.
+
+Other gates at `32fecde`, same session: strict unit suites `eval` **38/38** on Python 3.14.8 and 38/38 on 3.9.6 (no skips), Claude plugin **11/11**, Hermes plugin **3/3**; demo exit 0. CI (Ubuntu, Python 3.9): [push run 47350289350](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/runs/47350289350), green, including reduced E4 under the new mark.
+
+### Previous full run at `8b7e956`, under the old E4 mark: FAIL (kept)
+
+The new mark applies from `32fecde` onward. This run was judged under the pre-registered "0 false MATCH" mark and stays a FAIL.
+
 **Code under test: `8b7e956de2ce7512ba3d91a2eee0a76b659a956c`** (clean tree; the receipt records `commit.dirty: false`). Later commits on this branch add documentation, receipts and one standalone diagnostic script (`eval/a837_e4_mixed_rate.py`), which neither the suite nor the unit tests import. Check that with `git diff --stat 8b7e956 HEAD`. Engine files (`paint.py`, `beartrap.py`, `evidence.py`, `ledger.py`, `semantic.py`) are byte-identical to `ba74f77`.
 
 Host: macOS 27.2.1 arm64, Python 3.14.8, `kern.ipc.somaxconn=128` (unchanged). Serial runs with nothing else on port 8798. Synthetic traffic only. From now on every `run_all.py` receipt records `commit`, `python` and `platform`.
@@ -21,7 +61,7 @@ Host: macOS 27.2.1 arm64, Python 3.14.8, `kern.ipc.somaxconn=128` (unchanged). S
 | E10 Semantic decoder | 24/24 per deterministic row | 24/24 in all four rows | PASS |
 | E11 Semantic false matches (new) | 0 false semantic matches in 100,000+ checks | **0 in 492,000** (below) | PASS |
 
-**The E4 failure.** E4 draws fresh random session IDs and a freshly crawled fixture each run, so this exact case cannot be replayed. The false MATCH came through the A771 sentence test on a text that mixes two attackers' copies with neutral prose. Earlier archived full runs recorded 0 in 100,000 on this row. A follow-up diagnostic rebuilt the same mixed-text fixture and ran **10,000,000** random checks against the shipped `detect()`: **0** false matches, lowest p 1.52e-7 ([receipt](eval/receipts/A837-macos/results-20261204T122952.706906Z-a837-e4-mixed-rate.json), [log](eval/receipts/A837-macos/e4-mixed-rate.log)). At the stated bar, about 1.4 false matches would be expected in 10 M checks. One in 100,000 is consistent with a rare tail event at a budget of about 1 in 7 million per check. It is not proof that the bound is violated. It does show that E4's "0 in every run" pass mark fails about 1–2% of runs even when the bound holds. This run stays a FAIL. Whether to change the pass mark or the budget is a rule decision, left to a follow-up card.
+**The E4 failure.** E4 draws fresh random session IDs and a freshly crawled fixture each run, so this exact case cannot be replayed. The false MATCH came through the A771 sentence test on a text that mixes two attackers' copies with neutral prose. Earlier archived full runs recorded 0 in 100,000 on this row. A follow-up diagnostic rebuilt the same mixed-text fixture and ran **10,000,000** random checks against the shipped `detect()`: **0** false matches, lowest p 1.52e-7 ([receipt](eval/receipts/A837-macos/results-20261204T122952.706906Z-a837-e4-mixed-rate.json), [log](eval/receipts/A837-macos/e4-mixed-rate.log)). At the stated bar, about 1.4 false matches would be expected in 10 M checks. One in 100,000 is consistent with a rare tail event at a budget of about 1 in 7 million per check. It is not proof that the bound is violated. It does show that E4's "0 in every run" pass mark fails about 1–2% of runs even when the bound holds. This run stays a FAIL. Decision A837-F1 then changed the mark (calibrated count plus exactness test, adopted at `32fecde`); it did not relabel this run.
 
 Other gates at `8b7e956`, same session: strict unit suites `eval` **30/30** (no skips), Claude plugin **11/11**, Hermes plugin **3/3**; demo exit 0. CI (Ubuntu, Python 3.9): [push run](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/runs/47327911512) and [dispatch run including nightly E2+E7](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/runs/47328577392), both green. Linux E7: 0 resets.
 
@@ -89,7 +129,7 @@ The [Reed–Solomon](semantic.py) distance of 5 means two sessions' codewords ag
 ## Known limits (current)
 
 - **Adversarial sanitization defeats tracing**: 0/24 semantic and 0/24 word under E3b's sanitization prompt.
-- **E4's zero-in-every-run pass mark** failed once at `8b7e956` (1 in 100,000 mixed-text checks); 0 in 10,000,000 in the follow-up diagnostic.
+- **E4 cannot sample its own budget.** 278k null checks bound the per-check false rate at 1.1e-5 (95%), not 1 in 3.5M; the budget rests on the exactness unit test. Exactness is proven end to end only for texts with up to 16 slot positions; larger real texts rest on the same code path plus a Monte Carlo check (A837-F1). Under the calibrated mark a clean run has about 1.4% chance of 1 false MATCH and still passes; the old mark's FAIL at `8b7e956` stays a FAIL.
 - Mixing two sessions' full fact sets erases the semantic channel (E11, 0/200).
 - The out-of-process `listen(128)` test does not catch the macOS E7 regression; E7 is the macOS gate.
 - The 20 ms burst window adds about 15–25 ms to max normal-page latency during bursts (one 0.164 s outlier).

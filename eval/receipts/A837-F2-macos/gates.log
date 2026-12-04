@@ -1,0 +1,8 @@
+start 2026-12-04T14:06:00Z head=32fecde112a482fcea6102053f91b7f602714d07 dirty=0 load={ 2.10 1.89 2.01 } 27.2.1 Python 3.14.8 somaxconn=128
+full exit=0
+unit eval py3.14 exit=0
+unit eval py3.9 exit=0
+unit claude exit=0
+unit hermes exit=0
+demo exit=0
+end 2026-12-04T14:27:29Z
