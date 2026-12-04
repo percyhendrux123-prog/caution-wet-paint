@@ -42,6 +42,8 @@ def run():
     base_lat = list(lat)
     waves = []
     start_rows = C.mark()
+    size0 = os.path.getsize(C.LOGP) if os.path.exists(C.LOGP) else 0
+    burst_start = time.monotonic()
     for w in range(WAVES):
         results = []
         lock = threading.Lock()
@@ -64,6 +66,10 @@ def run():
         waves.append({"wave": w + 1, "wall_secs": round(time.time() - t0, 2), "status_counts": counts,
                       "max_held_secs": round(max(s for st, s in results if st == 200), 2) if any(st == 200 for st, _ in results) else None})
         time.sleep(1.0)
+    time.sleep(.15)  # wait for the fixed one-second bucket and watchdog tick
+    burst = C.rows_since(start_rows)
+    burst_bytes = os.path.getsize(C.LOGP) - size0
+    elapsed_buckets = int(time.monotonic() - burst_start) + 2
     # Exploratory (no pass mark): the same 200 connections, but ramped over ~1 s instead of one simultaneous SYN burst
     ramp_res, rl = [], threading.Lock()
 
@@ -95,17 +101,26 @@ def run():
     lat_pass = bool(during) and max(during) < 1.0 and not lat_errors
     cap_pass = cap_holds(waves)
     mem_pass = rss_peak < 200
-    passed = lat_pass and cap_pass and mem_pass
+    counters = [r for r in burst if r['event'] == 'rejected_429']
+    maze_count = sum(r['event'] == 'maze_hit' for r in burst)
+    bounded = (maze_count == c200 and 0 < len(counters) <= elapsed_buckets
+               and len(burst) == maze_count + len(counters) and burst_bytes <= 96 * 1024
+               and sum(r['count'] for r in counters) == c429
+               and all(r['interval_seconds'] == 1 and r['retained_canaries'] <= 1024 and r['peak_handlers'] <= 96 for r in counters))
+    passed = lat_pass and cap_pass and mem_pass and bounded and ok
     meas = (f"normal pages during load: max {max(during):.3f}s, p95 {p95:.3f}s over {len(during)} requests ({len(lat_errors)} errors); "
             f"429s: {c429} of {WAVES * CONNS} ({c200} served, max {max200_wave} per wave, {cother} other); "
-            f"server RSS {rss0:.0f} MB idle -> {rss_peak:.0f} MB peak")
+            f"server RSS {rss0:.0f} MB idle -> {rss_peak:.0f} MB peak; burst evidence {len(burst)} rows / {burst_bytes} bytes")
     return C.result("E7", "Our cost", "normal pages < 1 s; cap returns 429; RSS < 200 MB", meas, passed,
                     f"3 waves x 200 simultaneous connections at drip {os.environ.get('BEARTRAP_DRIP', '0.5')}; log rows added {len(rows)} "
                     f"(maze_hit {maze_logged}); chain intact after: {ok}",
                     waves=waves, ramped_200_exploratory=ramp_counts, baseline_pages_before_load=len(base_lat), normal_pages_latency={"n": len(during), "max": round(max(during), 4),
                     "median": round(statistics.median(during), 4), "p95": round(p95, 4), "errors": lat_errors[:5]},
                     rss_mb={"idle": round(rss0, 1), "peak": round(rss_peak, 1)}, lat_pass=lat_pass, cap_pass=cap_pass, mem_pass=mem_pass,
-                    chain_intact_after=ok, log_rows_added=len(rows))
+                    chain_intact_after=ok, log_rows_added_with_ramp=len(rows), burst_rows=len(burst), burst_bytes=burst_bytes,
+                    burst_rejection_buckets=len(counters), burst_aggregated_rejections=sum(r['count'] for r in counters),
+                    burst_record_limits=bounded, peak_handlers=max((r['peak_handlers'] for r in counters), default=0),
+                    retained_canaries_sampled=max((r['retained_canaries'] for r in counters), default=0))
 
 
 if __name__ == "__main__":

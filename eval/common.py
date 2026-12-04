@@ -2,38 +2,36 @@
 
 The suite uses its own lab folder (eval/lab) via RP_LAB so it never touches lab/ from run_demo.py.
 """
+import atexit
 from datetime import datetime, timezone
 from itertools import count
 from pathlib import Path
-import http.client, json, os, re, secrets, socket, subprocess, sys, tempfile, time
+import http.client, json, os, re, select, shutil, socket, subprocess, sys, tempfile, time
 
 EVAL = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(EVAL)
-LAB = os.path.join(EVAL, "lab")
 OUT = os.path.join(EVAL, "out")
 SCRATCH = os.path.join(OUT, "scratch")
 HOST, PORT = "127.0.0.1", int(os.environ.get("BEARTRAP_PORT", "8798"))
 BASE = f"http://{HOST}:{PORT}"
-os.environ["RP_LAB"] = LAB
 sys.path.insert(0, ROOT)
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(SCRATCH, exist_ok=True)
 
-if not os.path.exists(os.path.join(LAB, "paint.key")):  # standalone runs need a (fake) lab key at import time
-    os.makedirs(LAB, exist_ok=True)
-    Path(LAB, "paint.key").write_bytes(secrets.token_bytes(32))
+from ledger import create_key, read_key
+from beartrap import ua_label
+LAB = tempfile.mkdtemp(prefix="lab-", dir=SCRATCH)
+atexit.register(shutil.rmtree, LAB, ignore_errors=True)
+os.environ["RP_LAB"] = LAB
+create_key(Path(LAB, "paint.key"))
 
 _ai_calls = 0
 _server = None
 
 
 def fresh_lab():
-    """Wipe eval/lab and make a fresh fake lab key. Only run_all does this."""
+    """Each process already owns a fresh private lab."""
     global _ai_calls
-    os.makedirs(LAB, exist_ok=True)
-    for f in os.listdir(LAB):
-        os.remove(os.path.join(LAB, f))
-    Path(LAB, "paint.key").write_bytes(secrets.token_bytes(32))
     _ai_calls = 0
 
 
@@ -50,17 +48,16 @@ def start_server(drip):
     global _server
     if server_up():
         raise RuntimeError(f"port {PORT} already in use; refusing to run")
-    env = dict(os.environ, BEARTRAP_PORT=str(PORT), BEARTRAP_DRIP=str(drip), RP_LAB=LAB)
+    env = {k: v for k, v in os.environ.items() if not k.startswith('BEARTRAP_')}
+    env.update(BEARTRAP_PORT=str(PORT), BEARTRAP_DRIP=str(drip), RP_LAB=LAB, BEARTRAP_COUNTER_SECONDS='1')
     with open(os.path.join(OUT, "server.out"), "a") as log:
         p = subprocess.Popen([sys.executable, os.path.join(ROOT, "beartrap.py")], env=env,
-                             stdout=log, stderr=subprocess.STDOUT)
-    for _ in range(50):
-        if p.poll() is not None:
-            break
-        if server_up() and p.poll() is None:
+                             stdout=subprocess.PIPE, text=True, stderr=log)
+    with p.stdout:
+        ready = select.select([p.stdout], [], [], 5)[0]
+        if ready and p.stdout.readline().strip() == f'Bear Trap on {BASE} (local only)' and p.poll() is None:
             _server = p
             return p
-        time.sleep(0.1)
     stop_server(p)
     raise RuntimeError("beartrap did not start; see eval/out/server.out")
 
@@ -160,10 +157,15 @@ def chain_ok():
 
 
 def sid_for_ua(rows, ua):
+    label = ua_label(read_key(Path(LAB, 'paint.key')), ua)
     for r in rows:
-        if r.get("fp", {}).get("ua") == ua and r.get("sid"):
+        if r.get("fp", {}).get("ua") == label and r.get("sid"):
             return r["sid"]
     return None
+
+
+def mark_key():
+    return read_key(Path(LAB, 'paint.key'))
 
 
 # ---- attacker model ---------------------------------------------------------------------------

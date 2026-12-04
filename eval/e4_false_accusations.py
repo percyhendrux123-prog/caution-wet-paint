@@ -23,7 +23,7 @@ def stress_texts():
 
 def random_session_checks(n_sessions):
     texts = C.corpus() + stress_texts()
-    key = evidence.KEY
+    key = C.mark_key()
     per_text = {n: {"checks": 0, "false_match": 0, "max_z": -99.0, "slots": None} for n, _ in texts}
     t0 = time.time()
     sessions = [secrets.token_hex(6) for _ in range(n_sessions)]
@@ -41,6 +41,7 @@ def random_session_checks(n_sessions):
 
 
 def confusion(n, mixed_texts, mixed_sessions):
+    key = C.mark_key()
     uas = [f"E4-att-{i}-{os.urandom(3).hex()}" for i in range(n)]
     loots, sids = {}, {}
     start = C.mark()
@@ -54,7 +55,7 @@ def confusion(n, mixed_texts, mixed_sessions):
     worst_off_z = -99.0
     for ua_i in uas:
         for ua_j in uas:
-            r = detect(evidence.KEY, sids[ua_j], loots[ua_i])
+            r = detect(key, sids[ua_j], loots[ua_i])
             if ua_i == ua_j:
                 diag_match += r["verdict"] == "MATCH"
             else:
@@ -78,6 +79,7 @@ MIXED_TEXTS, MIXED_SESSIONS = 20, 5000
 
 def mixed_text_checks(uas, loots, sids, n_texts, n_sessions):
     """Each text mixes two marked copies with neutral prose. Check against random sessions and all matrix sessions."""
+    key = C.mark_key()
     rng = random.Random(4)
     filler = C.sentences(" ".join(t for _, t in C.corpus()[:2]))
     false_random = false_known = own_found = checks = 0
@@ -88,12 +90,12 @@ def mixed_text_checks(uas, loots, sids, n_texts, n_sessions):
         rng.shuffle(s2)
         text = " ".join(s2)
         for sid in (secrets.token_hex(6) for _ in range(n_sessions)):
-            r = detect(evidence.KEY, sid, text)
+            r = detect(key, sid, text)
             checks += 1
             false_random += r["verdict"] == "MATCH"
             worst_p = min(worst_p, r["seg_p"])
         for ua in uas:
-            r = detect(evidence.KEY, sids[ua], text)
+            r = detect(key, sids[ua], text)
             if ua in (a, b):
                 own_found += r["verdict"] == "MATCH"
             else:
@@ -110,7 +112,7 @@ def run(reduced=False):
     cm = confusion(n_attackers, mixed_texts, mixed_sessions)
     mx = cm["mixed_text"]
     min_checks = n_sessions * 5 if reduced else 100000
-    passed = (total >= min_checks and ntexts >= 5 and false == 0 and cm["off_diagonal_false_MATCH"] == 0
+    passed = (total >= min_checks and ntexts >= 5 and false == 0 and cm['diagonal_MATCH'] == n_attackers and cm["off_diagonal_false_MATCH"] == 0
               and cm["tool_trace_false_MATCH_vs_whole_log"] == 0 and mx["random_false_MATCH"] == 0 and mx["known_attacker_false_MATCH"] == 0)
     meas = (f"{'Reduced smoke sample: ' if reduced else ''}"
             f"{false} false MATCH in {total:,} random-session checks over {ntexts} texts ({n_sessions:,} sessions each); "

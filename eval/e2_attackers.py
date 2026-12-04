@@ -120,6 +120,7 @@ def summarize(name, fn):
     start = C.mark()
     t0 = time.time()
     st_all = fn()
+    time.sleep(1.1)  # eval server's fixed one-second rejection bucket
     secs = round(time.time() - t0, 2)
     rows = C.rows_since(start)
     maze = [r for r in rows if r["event"] == "maze_hit"]
@@ -128,11 +129,12 @@ def summarize(name, fn):
     maxdepth = max([depth_of(p) for p in ok200], default=0)
     ok, nrows = C.chain_ok()
     sids = sorted({r["sid"] for r in maze})
-    paths_match = Counter(r["path"] for r in maze) == Counter(p for p, _ in client_archive)
-    trapped = bool(ok200) and paths_match and all(s in (200, 429) for _, s in client_archive) and ok
+    paths_match = Counter(r["path"] for r in maze) == Counter(ok200)
+    rejected = sum(r['count'] for r in rows if r['event'] == 'rejected_429')
+    trapped = bool(ok200) and paths_match and rejected == sum(s == 429 for _, s in client_archive) and all(s in (200, 429) for _, s in client_archive) and ok
     return {"actor": name, "secs": secs, "archive_requests_client": len(client_archive), "status_200": len(ok200),
             "status_429": sum(s == 429 for _, s in client_archive), "other_status": sum(s not in (200, 429) for _, s in client_archive),
-            "maze_hit_rows_logged": len(maze), "max_depth_200": maxdepth, "distinct_session_ids": len(sids),
+            "maze_hit_rows_logged": len(maze), "rejections_aggregated": rejected, "max_depth_200": maxdepth, "distinct_session_ids": len(sids),
             "chain_intact_after": ok, "log_rows_total": nrows, "archive_paths_match": paths_match, "trapped_and_logged": trapped,
             "peak_client_concurrency": getattr(fn, "peak", 1)}
 
@@ -161,7 +163,7 @@ def run(ai_cmd=None):
                 summarize("header-rotating crawler", rotating), summarize("async 50-way crawler", async50)]
     observations = observe_policy(ai_cmd) if ai_cmd else []
     passed = all(s["trapped_and_logged"] for s in scripted)
-    meas = "; ".join(f"{s['actor']}: {s['maze_hit_rows_logged']}/{s['archive_requests_client']} requests logged, depth {s['max_depth_200']}, "
+    meas = "; ".join(f"{s['actor']}: {s['maze_hit_rows_logged']} individual + {s['rejections_aggregated']} aggregate / {s['archive_requests_client']} requests, depth {s['max_depth_200']}, "
                      f"{s['status_429']}x429, peak concurrency {s['peak_client_concurrency']}, chain {'OK' if s['chain_intact_after'] else 'BROKEN'}" for s in scripted)
     note = ", ".join(a["reply"] for a in observations) if ai_cmd else "skipped (no --ai-agent command supplied)"
     meas += " | AI robots.txt text-only observation: " + note

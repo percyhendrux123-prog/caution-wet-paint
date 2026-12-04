@@ -15,23 +15,23 @@ LAB_PROP = {"type": "string", "description": "Optional lab folder holding paint.
 
 DEMO = {
     "name": "wet_paint_demo",
-    "description": ("Run the Caution: Wet Paint demo locally: scripted visitors on 127.0.0.1:8797 (a crawler that "
+    "description": ("Run the Caution: Wet Paint demo locally: scripted visitors on an owned loopback port (a crawler that "
                     "obeys robots.txt, a person, a scraper that ignores it), a lightly edited copy of the scraper's "
                     "pages, a trace and a log-chain check. Takes about 10 to 20 seconds. Nothing is sent anywhere."),
     "parameters": {"type": "object", "properties": {}},
 }
 TRACE = {
     "name": "wet_paint_trace",
-    "description": ("Trace a suspect text file against the Caution: Wet Paint log. A MATCH points to the copy served "
-                    "to a session, not to a person. Heavy edits, summaries or paraphrases can erase the marks."),
+    "description": ("Compare text against candidates with completed server writes in the local log. "
+                    "A match is corroboration, not identity or proof of copying. Edits can erase the marks."),
     "parameters": {"type": "object", "properties": {
         "path": {"type": "string", "description": "Path to the suspect text file."}, "lab": LAB_PROP},
         "required": ["path"]},
 }
 VERIFY = {
     "name": "wet_paint_verify",
-    "description": ("Check the Caution: Wet Paint log's hash chain and end record. (True, N) = N rows checked out. "
-                    "Tamper-evident in the tested cases, not immutable."),
+    "description": ("Check the local hash chain against its local head. Only verified_local succeeds; "
+                    "an attacker who changes both can evade the local check."),
     "parameters": {"type": "object", "properties": {"lab": LAB_PROP}},
 }
 
@@ -72,9 +72,18 @@ def _trace(args, **kwargs):
 
 def _verify(args, **kwargs):
     try:
-        return _result(*wetpaint.verify(_home(), (args or {}).get("lab")))
+        rc, out = wetpaint.verify(_home(), (args or {}).get("lab"))
+        try:
+            state = json.loads(out)['state']
+            if state not in {'verified_local', 'no_anchor', 'incomplete', 'invalid', 'io_failure'}:
+                raise ValueError('unknown verification state')
+        except (ValueError, KeyError, TypeError):
+            state = 'io_failure'
+        if rc == 0 and state != 'verified_local':
+            rc = 5
+        return json.dumps({'ok': rc == 0, 'state': state, 'exit_code': rc, 'output': out})
     except Exception as exc:
-        return _result(1, f"wet_paint_verify failed: {type(exc).__name__}: {exc}")
+        return json.dumps({'ok': False, 'state': 'io_failure', 'exit_code': 5, 'output': type(exc).__name__})
 
 
 def register(ctx):

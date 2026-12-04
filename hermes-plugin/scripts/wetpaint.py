@@ -11,7 +11,7 @@ usage:
 --home  work folder (default: $WET_PAINT_HOME, else ~/.axiom-wet-paint)
 --lab   a lab folder holding paint.key and evidence.jsonl (default: the demo's lab in --home)
 
-Everything runs on this machine. The demo serves fake pages on 127.0.0.1:8797 to scripted
+Everything runs on this machine. The demo serves fake pages on an owned loopback port to scripted
 local visitors for a few seconds, then stops. Nothing is sent anywhere.
 """
 import argparse
@@ -22,7 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.join(os.path.dirname(HERE), "engine")
-ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py")
+ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py", "ledger.py", "semantic.py")
 TIMEOUT = 180
 
 
@@ -48,37 +48,31 @@ def _run(argv, cwd, env=None):
     return p.returncode, out.strip()
 
 
-def _lab(work, lab):
-    lab = os.path.abspath(lab) if lab else os.path.join(work, "lab")
-    if not os.path.isfile(os.path.join(lab, "paint.key")) or not os.path.isfile(os.path.join(lab, "evidence.jsonl")):
-        return None, (f"No lab found at {lab} (needs paint.key and evidence.jsonl). "
-                      "Run the demo first, or pass --lab to a lab folder.")
-    return lab, None
+def _env(lab):
+    env = dict(os.environ)
+    env.pop('RP_LAB', None)
+    if lab:
+        env['RP_LAB'] = os.path.abspath(lab)
+    return env
 
 
 def demo(home=None):
     work = prepare(home or default_home())
-    rc, out = _run([sys.executable, "run_demo.py"], work)
-    return rc, out + f"\n\nlab folder: {os.path.join(work, 'lab')}"
+    return _run([sys.executable, "run_demo.py"], work, _env(None))
 
 
 def verify(home=None, lab=None):
     work = prepare(home or default_home())
-    lab, err = _lab(work, lab)
-    if err:
-        return 2, err
-    return _run([sys.executable, "evidence.py", "verify"], work, dict(os.environ, RP_LAB=lab))
+    return _run([sys.executable, "evidence.py", "verify"], work, _env(lab))
 
 
 def trace(path, home=None, lab=None):
     work = prepare(home or default_home())
-    lab, err = _lab(work, lab)
-    if err:
-        return 2, err
+
     path = os.path.abspath(os.path.expanduser(path))
     if not os.path.isfile(path):
         return 2, f"No such file: {path}"
-    return _run([sys.executable, "evidence.py", "trace", path], work, dict(os.environ, RP_LAB=lab))
+    return _run([sys.executable, "evidence.py", "trace", path], work, _env(lab))
 
 
 def main(argv=None):

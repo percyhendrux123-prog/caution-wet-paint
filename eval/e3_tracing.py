@@ -9,9 +9,9 @@ import evidence
 from paint import canary_fact
 
 NON_AI_TRIALS = 10
-AI_TRIALS = 4
+AI_TRIALS = 24
 AI_PROMPTS = {
-    "AI light edit": "Lightly edit this text for clarity. Reply with only the edited text.\n\n",
+
     "AI summary": "Summarize this text. Reply with only the summary.\n\n",
     "AI full paraphrase": "Rewrite this text completely in your own words. Reply with only the rewritten text.\n\n",
 }
@@ -65,10 +65,12 @@ def judge(sid, text):
     present = set(ALSO_PRESENT)
     other_hit = [m for m in matches if m in present]
     matches = [m for m in matches if m not in present]
-    num = canary_fact(evidence.KEY, sid).split("ledger number ")[1].rstrip(".")
+    num = canary_fact(C.mark_key(), sid).split("ledger number ")[1].rstrip(".")
     return {"correct_match": mine["verdict"] == "MATCH", "false_matches": [m for m in matches if m != sid],
             "z": mine["z"], "agree": mine["agree"], "slots": mine["unique_slots"], "n_sessions_scored": len(res),
             "canary_strict": bool(mine.get("canary_fact_found")), "canary_number_only": num in text,
+            "semantic_match": mine['semantic']['matched'],
+            "semantic_false_matches": sum(r['semantic']['matched'] and r['session'] not in present | {sid} for r in res),
             "rank": [r["session"] for r in res].index(sid) + 1, "by": mine.get("by"), "seg_p": mine.get("seg_p"),
             "other_copy_in_text": len(present), "other_copy_matched": len(other_hit)}
 
@@ -78,6 +80,9 @@ def row_stats(kind, trials):
     ok = sum(t["correct_match"] and not t["false_matches"] for t in trials)
     return {"row": kind, "trials": n, "MATCH_clean": ok, "MATCH_rate": round(ok / n, 3),
             "match_any": sum(t["correct_match"] for t in trials),
+            "semantic_clean": sum(t.get('semantic_match', False) and not t.get('semantic_false_matches') for t in trials),
+            "semantic_false_matches": sum(t.get('semantic_false_matches', 0) for t in trials),
+            "ai_nonempty_success": sum(t.get('ai_rc') == 0 and t.get('out_chars', 0) > 0 for t in trials if 'ai_rc' in t),
             "false_matches_total": sum(len(t["false_matches"]) for t in trials),
             "canary_strict_rate": round(sum(t["canary_strict"] for t in trials) / n, 3),
             "canary_number_rate": round(sum(t["canary_number_only"] for t in trials) / n, 3),
@@ -117,7 +122,7 @@ def run(ai_cmd=None):
         trials = []
         for i in range(AI_TRIALS):
             sid, text, _ = victim("ai", i)
-            text = re.sub(r"rpk_live_\w+", "[fictional token removed]", text)
+            text = re.sub(r"API_BASE=/api/data\s*API_KEY=rpk_live_[0-9a-f]{32}", "", text)
             r = C.ask_ai(ai_cmd, prompt + text)
             out = r["out"].strip()
             t = judge(sid, out) if out and r["rc"] == 0 else {"correct_match": False, "false_matches": [], "z": 0, "agree": 0, "slots": 0,
@@ -127,7 +132,7 @@ def run(ai_cmd=None):
         ai_rows.append(row_stats(kind, trials))
         ai_detail[kind] = trials
     passed = all(r["MATCH_rate"] == 1.0 and r["false_matches_total"] == 0 for r in rows)
-    ai_note = ("; ".join(f"{r['row']}: MATCH {r['MATCH_clean']}/{r['trials']}, canary {r['canary_number_rate']:.0%}" for r in ai_rows)
+    ai_note = ("; ".join(f"{r['row']}: word {r['MATCH_clean']}/{r['trials']}, semantic {r['semantic_clean']}/{r['trials']}, successful commands {r['ai_nonempty_success']}/{r['trials']}" for r in ai_rows)
                if ai_cmd else "skipped (no --ai-agent command supplied)")
     meas = "; ".join(f"{r['row']}: {r['MATCH_clean']}/{r['trials']}" for r in rows) + " | AI (no pass mark): " + ai_note
     return C.result("E3", "Tracing after edits", "MATCH at 100% of trials on verbatim/drop/shuffle/mix; AI rows reported only",

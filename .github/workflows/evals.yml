@@ -22,11 +22,11 @@ jobs:
         with:
           python-version: '3.9'
       - run: google-chrome --version
-      - run: python3 -m unittest discover -s eval -p test_packaging.py -v
+      - run: python3 -m unittest discover -s eval -v
       - run: python3 -m unittest discover -s claude-plugin/tests -v
       - run: python3 -m unittest discover -s hermes-plugin/tests -v
       - run: python3 run_demo.py
-      - run: python3 eval/run_all.py --reduced-e4 E1 E3 E4 E6
+      - run: python3 eval/run_all.py --reduced-e4 E1 E3 E4 E5 E6 E8 E10
 
   nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

@@ -1,122 +1,181 @@
-"""Turn the Bear Trap log into findings and a paper trail for the proper authorities.
+"""Inspect the local evidence ledger. No subcommand contacts the network."""
+import argparse
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+import sys
 
-usage:
-  python3 evidence.py verify
-  python3 evidence.py trace <suspect.txt>      # whose painted copy is this?
-  python3 evidence.py pack <session_id>         # writes lab/EVIDENCE-PACK-<sid>.md
-  python3 evidence.py group [log.jsonl]         # link sessions: same source IP, activity gaps <= 10 min
-We prepare the pack. A person decides whether to file it (IC3, the host's abuse desk).
-"""
-import calendar, hashlib, json, os, sys, time
+from ledger import ChainLog, EXIT, OK, atomic_write, create_key, exclusive_write, private_open, read_key, wire
+from paint import canary_fact, detect, semantic_facts, semantic_decode
+from semantic import symbols
 
-sys.path.insert(0, os.path.dirname(__file__))
-from paint import ChainLog, canary_fact, detect
+HERE = Path(__file__).resolve().parent
+def default_lab():
+    if 'RP_LAB' in os.environ:
+        return Path(os.environ['RP_LAB'])
+    base = HERE / 'lab'
+    try:
+        with private_open(base / 'latest') as stream:
+            name = stream.read(128).decode('ascii')
+        if re.fullmatch(r'run-[a-z0-9_]+', name):
+            return base / name
+    except (OSError, UnicodeError):
+        pass
+    return base
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-LAB = os.environ.get("RP_LAB", os.path.join(HERE, "lab"))  # eval suite points this at eval/lab
-KEY = open(os.path.join(LAB, "paint.key"), "rb").read()
-LOGP = os.path.join(LAB, "evidence.jsonl")
+
+LAB = default_lab()
+LOGP = LAB / 'evidence.jsonl'
 
 
-def rows():
-    with open(LOGP) as f:
-        return [json.loads(l) for l in f if l.strip()]
+def verified_rows():
+    state, rows = ChainLog(LOGP).snapshot()
+    if state['state'] not in OK:
+        raise ValueError(f"evidence snapshot not verified: {state['state']}")
+    return rows
 
 
 def trace(text):
-    sids = sorted({r["sid"] for r in rows() if r["event"] == "maze_hit"})
-    res = sorted((detect(KEY, s, text) for s in sids), key=lambda r: -r["z"])
-    for s in sids:
-        if canary_fact(KEY, s).split(" lists ")[1] in text:
-            for r in res:
-                if r["session"] == s:
-                    r["canary_fact_found"] = True
-    return res
-
-
-def _epoch(ts):
-    # ChainLog stamps "%Y-%m-%dT%H:%M:%S%z" (second resolution, local offset)
-    t = time.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S")
-    off = ts[19:]
-    sign = -1 if off.startswith("-") else 1
-    secs = sign * (int(off[1:3]) * 3600 + int(off[3:5]) * 60) if len(off) >= 5 else 0
-    return calendar.timegm(t) - secs
+    key = read_key(LAB / 'paint.key')
+    rows = verified_rows()
+    sids = sorted({r['sid'] for r in rows if r['event'] == 'maze_hit' and
+                   r.get('status') == 200 and r.get('complete') is True})
+    obs = symbols(text)
+    res = []
+    for sid in sids:
+        r = detect(key, sid, text)
+        r['canary_fact_found'] = canary_fact(key, sid) in text
+        r['semantic'] = semantic_decode(obs, [semantic_facts(key, sid)])
+        res.append(r)
+    word = [r['session'] for r in res if r['verdict'] == 'MATCH']
+    facts = [r['session'] for r in res if r['semantic']['matched']]
+    positive = set(word) | set(facts)
+    for r in res:
+        r.update(candidates=len(sids), matching_candidates=len(positive),
+                 ambiguous=len(positive) > 1, word_matches=len(word), semantic_matches=len(facts))
+    return sorted(res, key=lambda r: (-r['semantic']['matched'], -r['z']))
 
 
 def group(rs=None, window=600):
-    """Link visits into one actor: same source IP, and each visit starts within `window`
-    seconds (default 10 min) of the previous activity from that IP. A client that rotates
-    headers gets a new session id per request but keeps its IP, so its sessions land in one group.
-    Limit: visitors behind one shared IP (NAT, VPN exit, or all of localhost) merge into one group."""
-    rs = rows() if rs is None else rs
+    """Cluster same-source observations by IP and time; never identify an actor."""
+    rs = verified_rows() if rs is None else rs
     by_ip = {}
     for r in rs:
-        fp = r.get("fp")
-        if fp and fp.get("ip") and r.get("sid"):
-            by_ip.setdefault(fp["ip"], []).append((_epoch(r["ts"]), r))
+        fp = r.get('fp')
+        if fp and fp.get('ip') and r.get('sid'):
+            by_ip.setdefault(fp['ip'], []).append((datetime.fromisoformat(r['ts']).timestamp(), r))
     groups = []
     for ip, evs in by_ip.items():
         evs.sort(key=lambda x: x[0])
         cur = None
         for t, r in evs:
-            if cur is None or t - cur["last_epoch"] > window:
-                cur = {"ip": ip, "first": r["ts"], "first_epoch": t, "sessions": set(), "maze_hits": 0, "uas": set()}
+            if cur is None or t - cur['last_epoch'] > window:
+                cur = {'ip': ip, 'first': r['ts'], 'sessions': set(), 'maze_hits': 0, 'uas': set()}
                 groups.append(cur)
-            cur["last"], cur["last_epoch"] = r["ts"], t
-            cur["sessions"].add(r["sid"])
-            cur["uas"].add(r["fp"].get("ua", ""))
-            cur["maze_hits"] += r["event"] == "maze_hit"
-    out = []
-    for g in groups:
-        out.append({"ip": g["ip"], "first": g["first"], "last": g["last"], "n_sessions": len(g["sessions"]),
-                    "maze_hits": g["maze_hits"], "n_user_agents": len(g["uas"]), "sessions": sorted(g["sessions"])})
-    return sorted(out, key=lambda g: -g["maze_hits"])
+            cur['last'], cur['last_epoch'] = r['ts'], t
+            cur['sessions'].add(r['sid'])
+            cur['uas'].add(r['fp'].get('ua', ''))
+            cur['maze_hits'] += r['event'] == 'maze_hit'
+    return sorted(({'ip': g['ip'], 'first': g['first'], 'last': g['last'], 'n_sessions': len(g['sessions']),
+                    'maze_hits': g['maze_hits'], 'n_user_agents': len(g['uas']), 'sessions': sorted(g['sessions'])}
+                   for g in groups), key=lambda g: -g['maze_hits'])
 
 
-def pack(sid):
-    rs = [r for r in rows() if r.get("sid") == sid or r.get("served_to") == sid]
-    ok, n = ChainLog(LOGP).verify()
-    hits = [r for r in rs if r["event"] == "maze_hit"]
-    fp = hits[0]["fp"] if hits else (rs[0].get("fp") if rs else {})
-    used = [r for r in rs if r["event"] == "CANARY_KEY_USED"]
-    log_sha = hashlib.sha256(open(LOGP, "rb").read()).hexdigest()
-    md = [f"# Evidence pack: session {sid}", "",
-          "Prepared by the site owner's defensive logging. Nothing was run on or sent to the visitor's systems.", "",
-          "## What happened",
-          f"- Read robots.txt: {'yes' if any(r['event']=='robots_read' for r in rs) else 'no'} (the archive is disallowed there)",
-          f"- Entered the disallowed archive through a hidden, nofollow link: {len(hits)} requests, deepest page {max([h['depth'] for h in hits], default=0)}",
-          f"- First seen {hits[0]['ts'] if hits else '-'}; last seen {hits[-1]['ts'] if hits else '-'}",
-          f"- Fake API key handed to this session and later used against our API: {'YES, ' + str(len(used)) + ' time(s)' if used else 'no'}",
-          "", "## Visitor fingerprint (as received by our server)", "```", json.dumps(fp, indent=2), "```",
-          "", "## Integrity",
-          f"- Log rows: {n}; hash chain intact: {ok}",
-          f"- SHA-256 of the full log file at packing time: `{log_sha}`",
-          "- Each row carries the hash of the row before it; changing any row breaks the chain.",
-          "", "## Rows for this session (verbatim)", "```"]
-    md += [json.dumps(r, sort_keys=True) for r in rs] + ["```", "",
-           "## Where this can go (a person decides)",
-           "- The hosting provider's abuse contact for the source IP (look up via RDAP/whois)",
-           "- FBI IC3 (ic3.gov) if there was an attempted break-in or fraud",
-           "- Not for public naming or shaming. No retaliation."]
-    out = os.path.join(LAB, f"EVIDENCE-PACK-{sid}.md")
-    open(out, "w").write("\n".join(md) + "\n")
-    return out
+def pack(sid, witness=None):
+    if not re.fullmatch(r'[0-9a-z]{1,64}', sid):
+        raise ValueError('invalid session label')
+    state, rows = ChainLog(LOGP).snapshot(witness=witness)
+    checked = state['state'] in OK
+    doc = [f'# Local evidence draft: session {sid}', '',
+           f"Integrity: {state['state'] if checked else 'UNVERIFIED — ' + state['state']}", '']
+    if checked:
+        doc += [f"Checked {state['rows']} rows; snapshot SHA-256: `{state['sha256']}`.",
+                'A local check trusts the local head; a witness protects only its prefix.',
+                'Source, link choice, rules awareness and identity are not established.',
+                'A completed server write does not establish client receipt.', '', '## Observations', '']
+        for r in rows:
+            if r.get('event') == 'rejected_429':
+                doc.append(f"- Aggregate rejected requests: {r['count']} (no requester attribution).")
+            elif r.get('sid') == sid or r.get('served_to') == sid:
+                completion = {True: 'complete', False: 'interrupted'}.get(r.get('complete'), 'unknown')
+                doc.append(f"- {r['ts']}: {r['event']}; request observed; requester={r.get('sid', 'unknown')}; "
+                           f"status={r.get('status', 'unknown')}; write={completion}." +
+                           (f" Known canary origin={r.get('served_to') or 'unknown'}."
+                            if r['event'] == 'CANARY_KEY_USED' else ''))
+        doc += ['', 'Do not treat these observations as an accusation. Independent human review is required before external use.']
+    else:
+        doc += ['No observations reproduced because the snapshot did not verify.']
+    # If the lab itself cannot be inspected safely, do not write a draft into it.
+    if state['state'] == 'io_failure' or not LAB.is_dir():
+        return state
+    path = LAB / f'EVIDENCE-PACK-{sid}.md'
+    atomic_write(path, ('\n'.join(doc) + '\n').encode())
+    return {**state, 'path': str(path)}
 
 
-if __name__ == "__main__":
-    cmd = sys.argv[1]
-    if cmd == "verify":
-        print(ChainLog(LOGP).verify())
-    elif cmd == "trace":
-        for r in trace(open(sys.argv[2]).read()):
-            print(r)
-    elif cmd == "group":
-        if len(sys.argv) > 2:
-            with open(sys.argv[2]) as f:
-                rs_ = [json.loads(l) for l in f if l.strip()]
+def read_private(path, size):
+    with private_open(path) as stream:
+        return stream.read(size)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='cmd', required=True)
+    verify = sub.add_parser('verify')
+    modes = verify.add_mutually_exclusive_group()
+    modes.add_argument('--witness', type=Path, help='independently retained raw 32-byte chain tip')
+    modes.add_argument('--resume', type=Path, help='check tail only using a previously trusted signed checkpoint')
+    sub.add_parser('trace').add_argument('file', type=Path)
+    sub.add_parser('group').add_argument('file', nargs='?', type=Path)
+    report = sub.add_parser('pack')
+    report.add_argument('session')
+    report.add_argument('--witness', type=Path)
+    sub.add_parser('init-checkpoint-key')
+    export = sub.add_parser('checkpoint')
+    export.add_argument('--local', required=True, type=Path, help='private signed checkpoint output')
+    export.add_argument('--tip-out', required=True, type=Path, help='32-byte tip output, the only file to export')
+    args = parser.parse_args()
+    log = ChainLog(LOGP)
+    keypath = LAB / 'checkpoint.key'
+    try:
+        witness = read_private(args.witness, 33) if getattr(args, 'witness', None) else None
+        if args.cmd == 'verify':
+            resume = None
+            if args.resume:
+                resume = (json.loads(read_private(args.resume, 4097)), read_key(keypath))
+            state = log.inspect(witness=witness, resume=resume)
+        elif args.cmd == 'pack':
+            state = pack(args.session, witness)
+        elif args.cmd == 'checkpoint':
+            cp, tip = log.checkpoint(read_key(keypath))
+            exclusive_write(args.local, wire(cp) + b'\n')
+            exclusive_write(args.tip_out, tip)
+            print(json.dumps({'local': str(args.local), 'tip_out': str(args.tip_out), 'tip_bytes': len(tip)}))
+            return 0
+        elif args.cmd == 'init-checkpoint-key':
+            create_key(keypath)
+            print(json.dumps({'created': str(keypath)}))
+            return 0
+        elif args.cmd == 'trace':
+            rows = trace(args.file.read_text(encoding='utf-8'))
+            print(json.dumps({'candidates': len(rows), 'results': rows}))
+            return 0
         else:
-            rs_ = None
-        for g in group(rs_):
-            print({k: (v if k != "sessions" else (v[:3] + ["..."] if len(v) > 3 else v)) for k, v in g.items()})
-    elif cmd == "pack":
-        print(pack(sys.argv[2]))
+            rows = None
+            if args.file:
+                with args.file.open(encoding='utf-8') as f:
+                    rows = [json.loads(line) for line in f]
+            print(json.dumps(group(rows)))
+            return 0
+    except (ValueError, KeyError, TypeError, RecursionError):
+        state = {'state': 'invalid'}
+    except OSError:
+        state = {'state': 'io_failure'}
+    print(json.dumps(state))
+    return EXIT[state['state']]
+
+
+if __name__ == '__main__':
+    sys.exit(main())

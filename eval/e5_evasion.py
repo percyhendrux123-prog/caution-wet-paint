@@ -3,10 +3,12 @@ Pass mark: the evidence tool groups by source IP and timing, so the visits still
 Honest limit: on localhost every visitor has IP 127.0.0.1, so the live-log group also contains other test actors.
 Grouping is therefore shown three ways: (a) the rotating crawler's own log slice, (b) the live log (merge shown),
 (c) a synthetic multi-IP log (clearly labelled synthetic) proving it separates different IPs and gaps over 10 minutes."""
-import json, os, random, sys, time
+import http.client, os, random, sys, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import evidence
+from beartrap import Server, proxy_networks
 
 PAGES = 40
 
@@ -47,6 +49,63 @@ def synthetic():
             "C_separate_after_gap": Cs in by.values(), "total_groups": len(gs)}
 
 
+def proxy_fixture():
+    """Real loopback HTTP hop; client addresses are synthetic TEST-NET values."""
+    import tempfile
+    from pathlib import Path
+    from ledger import create_key
+    spoofed = '203.0.113.200'
+    direct = C.mark()
+    direct_status, _, _ = C.get('/archive/0', {'X-Forwarded-For': spoofed, 'User-Agent': 'E5-untrusted-fixture'})
+    direct_rows = C.rows_since(direct)
+    ignored = direct_status == 200 and len(direct_rows) == 1 and direct_rows[0]['fp']['ip'] == '127.0.0.1'
+    with tempfile.TemporaryDirectory() as lab:
+        create_key(Path(lab, 'paint.key'))
+        with Server(0, lab, drip=0, trusted=proxy_networks('127.0.0.1/32')) as upstream:
+            class Proxy(BaseHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+                def do_GET(self):
+                    c = http.client.HTTPConnection('127.0.0.1', upstream.server_port, timeout=3)
+                    try:
+                        # Append a fixed fictional hop; upstream must ignore supplied values to its left.
+                        fake = '198.51.100.4' if self.path == '/archive/0' else '198.51.100.5'
+                        c.request('GET', self.path, headers={'X-Forwarded-For': f'{spoofed}, {fake}',
+                                                            'User-Agent': self.headers['User-Agent']})
+                        r = c.getresponse()
+                        data = r.read()
+                        self.send_response(r.status)
+                        self.end_headers()
+                        self.wfile.write(data)
+                    finally:
+                        c.close()
+            with ThreadingHTTPServer(('127.0.0.1', 0), Proxy) as proxy:
+                active = [threading.Thread(target=s.serve_forever, kwargs={'poll_interval': .05}, daemon=True)
+                          for s in (upstream, proxy)]
+                for t in active:
+                    t.start()
+                statuses = []
+                try:
+                    for i in range(13):
+                        c = http.client.HTTPConnection('127.0.0.1', proxy.server_port, timeout=3)
+                        try:
+                            c.request('GET', '/archive/0' if i < 12 else '/archive/1', headers={'User-Agent': f'Proxy-{i}'})
+                            r = c.getresponse()
+                            statuses.append(r.status)
+                            r.read()
+                        finally:
+                            c.close()
+                finally:
+                    for s, t in zip((upstream, proxy), active):
+                        s.shutdown()
+                        t.join(2)
+                state, rows = upstream.log.snapshot()
+    groups = {g['ip']: g['n_sessions'] for g in evidence.group(rows)}
+    return {'groups': groups, 'ignored_untrusted_spoof': ignored,
+            'passed': ignored and statuses == [200]*13 and state['state'] == 'verified_local'
+            and groups == {'198.51.100.4': 12, '198.51.100.5': 1}}
+
+
 def run():
     start = C.mark()
     st_all = rotating_crawl()
@@ -60,19 +119,19 @@ def run():
     gb = evidence.group()
     b_one = [g for g in gb if sids <= set(g["sessions"])]
     syn = synthetic()
-    cli = os.popen(f"cd {C.ROOT} && RP_LAB={C.LAB} python3 evidence.py group 2>&1 | head -3").read()
+    proxied = proxy_fixture()
     linked = len(sids) >= 30 and len(a_one) == 1 and len(b_one) == 1
-    passed = linked and syn["A_in_one_group"] and syn["B_separate"] and syn["C_separate_after_gap"]
+    passed = linked and syn["A_in_one_group"] and syn["B_separate"] and syn["C_separate_after_gap"] and proxied['passed']
     meas = (f"{len(maze)} requests -> {len(sids)} distinct session ids -> {len(a_one)} group in the crawler's own slice "
             f"({a_one[0]['n_sessions'] if a_one else 0} sessions); live log: those sessions fall in 1 group of "
             f"{b_one[0]['n_sessions'] if b_one else 0} sessions (all of localhost shares 127.0.0.1); synthetic multi-IP log: "
-            f"rotating actor linked={syn['A_in_one_group']}, other IP separate={syn['B_separate']}, 2h-later return separate={syn['C_separate_after_gap']}")
+            f"rotating source linked={syn['A_in_one_group']}, other IP separate={syn['B_separate']}, 2h-later return separate={syn['C_separate_after_gap']}; loopback proxy passed={proxied['passed']}")
     return C.result("E5", "Evasion (header rotation)", "evidence tool groups by source IP + timing so visits link to one actor", meas, passed,
                     "evidence.py group (new command: same IP, activity gaps <= 10 min). LIMIT: on localhost every visitor shares one IP, "
                     "so live-log groups merge unrelated visitors; real separation by IP is only shown on the synthetic log",
                     distinct_sessions=len(sids), own_slice_groups=[{k: v for k, v in g.items() if k != "sessions"} for g in ga],
-                    live_log_groups_top=[{k: v for k, v in g.items() if k != "sessions"} for g in gb[:3]], synthetic=syn, cli_head=cli)
+                    live_log_groups_top=[{k: v for k, v in g.items() if k != "sessions"} for g in gb[:3]], synthetic=syn, proxy=proxied)
 
 
 if __name__ == "__main__":
-    C.standalone(run)
+    sys.exit(C.standalone(run))

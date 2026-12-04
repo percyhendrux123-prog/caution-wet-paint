@@ -140,8 +140,8 @@ class EndToEnd(unittest.TestCase):
 
     def test_no_lab_is_a_clear_error(self):
         p = run("verify", "--home", self.home)
-        self.assertEqual(p.returncode, 2)
-        self.assertIn("Run the demo first", p.stdout)
+        self.assertEqual(p.returncode, 3)
+        self.assertEqual(json.loads(p.stdout)['state'], 'incomplete')
         p = run("trace", os.path.join(self.home, "missing.txt"), "--home", self.home)
         self.assertEqual(p.returncode, 2)
 
@@ -149,24 +149,28 @@ class EndToEnd(unittest.TestCase):
         before = tree(PLUGIN)
         p = run("demo", "--home", self.home)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertIn("chain: (True,", p.stdout)
+        self.assertIn("chain: verified_local", p.stdout)
         self.assertIn("polite bot or person entered maze: False", p.stdout)
-        self.assertIn("tampered copy verify: (False,", p.stdout)
-        lab = os.path.join(self.home, "engine", "lab")
+        self.assertIn("edited fixture rejected: True", p.stdout)
+        lab = p.stdout.split('lab folder: ', 1)[1].strip()
         v = run("verify", "--home", self.home)
         self.assertEqual(v.returncode, 0)
-        self.assertTrue(v.stdout.startswith("(True,"), v.stdout)
+        self.assertEqual(json.loads(v.stdout)['state'], 'verified_local')
         t = run("trace", os.path.join(lab, "suspect.txt"), "--home", self.home)
         self.assertEqual(t.returncode, 0)
-        first = t.stdout.splitlines()[0]
-        self.assertIn("'verdict': 'MATCH'", first)
+        self.assertIn('MATCH', [r['verdict'] for r in json.loads(t.stdout)['results']])
         u = run("trace", os.path.join(lab, "unrelated.txt"), "--lab", lab, "--home", self.home)
-        self.assertNotIn("'MATCH'", u.stdout)
+        self.assertNotIn('MATCH', [r['verdict'] for r in json.loads(u.stdout)['results']])
         # an edited log row is caught
-        rows = open(os.path.join(lab, "evidence.jsonl")).read().splitlines()
-        rows[2] = re.sub(r'"path": "[^"]*"', '"path": "/edited"', rows[2], count=1)
-        open(os.path.join(lab, "evidence.jsonl"), "w").write("\n".join(rows) + "\n")
-        self.assertTrue(run("verify", "--lab", lab, "--home", self.home).stdout.startswith("(False,"))
+        with open(os.path.join(lab, "evidence.jsonl"), 'r+') as log:
+            rows = log.read().splitlines()
+            rows[2] = re.sub(r'"path": "[^"]*"', '"path": "/edited"', rows[2], count=1)
+            log.seek(0)
+            log.write("\n".join(rows) + "\n")
+            log.truncate()
+        invalid = run("verify", "--lab", lab, "--home", self.home)
+        self.assertEqual(invalid.returncode, 4)
+        self.assertEqual(json.loads(invalid.stdout)['state'], 'invalid')
         self.assertEqual(tree(PLUGIN), before, "the runner wrote into the plugin folder")
 
 

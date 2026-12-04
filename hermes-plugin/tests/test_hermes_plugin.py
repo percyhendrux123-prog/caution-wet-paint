@@ -61,17 +61,22 @@ class HermesPlugin(unittest.TestCase):
             self.assertIn("  - " + name, manifest)
 
     def test_missing_inputs_fail_cleanly(self):
-        self.assertFalse(self.call("wet_paint_verify")["ok"])
+        verify = self.call("wet_paint_verify")
+        self.assertEqual((verify['ok'], verify['exit_code'], verify['state']), (False, 3, 'incomplete'))
         self.assertEqual(self.call("wet_paint_trace")["exit_code"], 2)
 
     def test_demo_then_trace_and_verify(self):
         r = self.call("wet_paint_demo")
         self.assertTrue(r["ok"], r["output"])
-        self.assertIn("chain: (True,", r["output"])
-        self.assertTrue(self.call("wet_paint_verify")["output"].startswith("(True,"))
-        suspect = os.path.join(self.home, "engine", "lab", "suspect.txt")
+        self.assertIn("chain: verified_local", r["output"])
+        self.assertEqual(self.call("wet_paint_verify")['state'], 'verified_local')
+        lab = r['output'].split('lab folder: ', 1)[1].strip()
+        suspect = os.path.join(lab, "suspect.txt")
         t = self.call("wet_paint_trace", {"path": suspect})
-        self.assertIn("'verdict': 'MATCH'", t["output"].splitlines()[0])
+        self.assertIn('MATCH', [r['verdict'] for r in json.loads(t['output'])['results']])
+        os.unlink(os.path.join(lab, 'evidence.jsonl.head'))
+        failed = self.call('wet_paint_verify')
+        self.assertEqual((failed['ok'], failed['exit_code'], failed['state']), (False, 2, 'no_anchor'))
 
 
 if __name__ == "__main__":

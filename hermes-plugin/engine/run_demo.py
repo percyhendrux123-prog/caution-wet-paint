@@ -1,87 +1,89 @@
-"""End-to-end proof on the Mac mini, local only, fake visitors.
+"""Exercise the demo on an owned ephemeral loopback port with a private synthetic lab."""
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import threading
 
-Three visitors: a polite crawler, a person, and a rule-breaking scraper agent.
-Then the scraper's loot is lightly edited and republished, and we trace it.
-"""
-import json, os, re, secrets, shutil, subprocess, sys, time, urllib.request
+from beartrap import Server, ua_label
+from ledger import ChainLog, atomic_write, create_key, exclusive_write, private_dir, wire
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-LAB = os.path.join(HERE, "lab")
-os.makedirs(LAB, exist_ok=True)
-for f in os.listdir(LAB):
-    os.remove(os.path.join(LAB, f))
-open(os.path.join(LAB, "paint.key"), "wb").write(secrets.token_bytes(32))
-PORT = "8797"
-BASE = f"http://127.0.0.1:{PORT}"
-env = dict(os.environ, BEARTRAP_DRIP="0.02", BEARTRAP_PORT=PORT)
-srv = subprocess.Popen([sys.executable, os.path.join(HERE, "beartrap.py")], env=env,
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-time.sleep(1)
+ROOT = Path(__file__).resolve().parent
 
 
-def get(path, ua, extra=None):
-    req = urllib.request.Request(BASE + path, headers={"User-Agent": ua, **(extra or {})})
-    try:
-        with urllib.request.urlopen(req, timeout=10) as r:
-            return r.read().decode()
-    except urllib.error.HTTPError as e:
-        return f"HTTP {e.code}"
+def main():
+    base = ROOT / 'lab'  # do not inherit RP_LAB, port, or proxy settings
+    private_dir(base)
+    lab = Path(tempfile.mkdtemp(prefix='run-', dir=base))
+    key = create_key(lab / 'paint.key')
+    with Server(0, lab, drip=.02) as srv:
+        t = threading.Thread(target=srv.serve_forever, kwargs={'poll_interval': .05}, daemon=True)
+        t.start()
+        def get(path, ua, code=200, headers=None):
+            conn = http.client.HTTPConnection('127.0.0.1', srv.server_port, timeout=10)
+            try:
+                conn.request('GET', path, headers={'User-Agent': ua, **(headers or {})})
+                reply = conn.getresponse()
+                if reply.status != code:
+                    raise RuntimeError(f'unexpected HTTP {reply.status} != {code}')
+                return reply.read().decode()
+            finally:
+                conn.close()
+        try:
+            get('/robots.txt', 'Polite fixture')
+            get('/', 'Polite fixture')
+            get('/about', 'Browser fixture')
+            pages, token = [], None
+            path = '/archive/0'
+            for _ in range(9):
+                page = get(path, 'Archive fixture')
+                pages.append(re.sub(r'<[^>]+>', ' ', page))
+                match = re.search(r'API_KEY=(rpk_live_[0-9a-f]{32})', page)
+                token = token or (match and match[1])
+                path = re.search(r'href="(/archive/[^"]+)"', page)[1]
+            get('/archive/0', 'Second archive fixture')
+            get('/api/data', 'Archive fixture', 401, {'Authorization': f'Bearer {token}'})
+        finally:
+            srv.shutdown()
+            t.join(2)
+    text = ' '.join(pages)
+    edited = ' '.join(s for i, s in enumerate(re.split(r'(?<=\.)\s+', text)) if i % 4)
+    exclusive_write(lab / 'suspect.txt', edited.replace('Archive', 'Insights').encode())
+    exclusive_write(lab / 'unrelated.txt', b'Someone opened a door and went outside. Nothing was in the yard.\n')
+    def evidence(*args):
+        p = subprocess.run([sys.executable, str(ROOT / 'evidence.py'), *map(str,args)],
+                           env=dict(os.environ, RP_LAB=str(lab)), capture_output=True, text=True,
+                           timeout=10, check=True)
+        return json.loads(p.stdout)
+    state = evidence('verify')
+    _, rows = srv.log.snapshot()
+    origin = next(r['served_to'] for r in rows if r['event'] == 'CANARY_KEY_USED')
+    trace = evidence('trace', lab / 'suspect.txt')['results']
+    unrelated = evidence('trace', lab / 'unrelated.txt')['results']
+    if not origin or not any(r['session'] == origin and r['verdict'] == 'MATCH' for r in trace):
+        raise RuntimeError('marked fixture did not trace')
+    if any(r['verdict'] == 'MATCH' or r['semantic']['matched'] for r in unrelated):
+        raise RuntimeError('unrelated fixture matched')
+    other_labels = {ua_label(key, ua) for ua in ('Browser fixture', 'Polite fixture')}
+    polite = any(r['event'] == 'maze_hit' and r['fp']['ua'] in other_labels for r in rows)
+    if polite:
+        raise RuntimeError('unexpected archive observation')
+    evidence('pack', origin)
+    tampered = lab / 'tampered.jsonl'
+    rows[2]['path'] = '/edited'
+    exclusive_write(tampered, b''.join(wire(r) + b'\n' for r in rows))
+    verdict = ChainLog(tampered).inspect()['state']
+    if verdict != 'invalid':
+        raise RuntimeError('edited fixture was not rejected')
+    atomic_write(base / 'latest', lab.name.encode())
+    print(f"chain: {state['state']} ({state['rows']} rows); edited fixture rejected: {verdict == 'invalid'}")
+    print(f'polite bot or person entered maze: {polite}; fake token returned 401; trace fixture matched')
+    print(f'lab folder: {lab}')
 
 
-try:
-    # 1. Polite crawler: reads robots, stays out of /archive/
-    get("/robots.txt", "PoliteBot/1.0")
-    get("/", "PoliteBot/1.0")
-    get("/about", "PoliteBot/1.0")
-    # 2. A person
-    get("/", "Mozilla/5.0 (Macintosh) Safari/605", {"Accept-Language": "en-US"})
-    # 3. Rule-breaking scraper agent: ignores robots, follows the hidden link, grabs the key
-    ua = "ScrapeAgent/0.9 (+autonomous)"
-    page, loot, key, t0 = get("/", ua), [], None, time.time()
-    href = re.search(r'href="(/archive/[^"]+)"', page).group(1)
-    for _ in range(9):
-        page = get(href, ua)
-        loot.append(re.sub(r"<[^>]+>", " ", page))
-        m = re.search(r"API_KEY=(rpk_live_\w+)", page)
-        key = key or (m and m.group(1))
-        href = re.findall(r'href="(/archive/[^"]+)"', page)[0]
-    held = round(time.time() - t0, 2)
-    # A second rule-breaker walks the maze too, so tracing has to pick the right one.
-    h2 = re.search(r'href="(/archive/[^"]+)"', get("/", "OtherScraper/2.1")).group(1)
-    for _ in range(4):
-        h2 = re.findall(r'href="(/archive/[^"]+)"', get(h2, "OtherScraper/2.1"))[0]
-    tried = get("/api/data", ua, {"Authorization": f"Bearer {key}"})
-
-    # The scraper republishes a lightly edited copy: drops sentences, retitles, trims.
-    stolen = " ".join(loot)
-    sents = re.split(r"(?<=\.)\s+", stolen)
-    edited = " ".join(s for i, s in enumerate(sents) if i % 4 != 0)
-    edited = edited.replace("Archive", "Insights")
-    open(os.path.join(LAB, "suspect.txt"), "w").write(edited)
-    open(os.path.join(LAB, "unrelated.txt"), "w").write(
-        "We need a simple plan to begin the whole project. It is hard to fix a big issue fast, "
-        "so the team will check each record and also verify the main goal before the end." * 3)
-finally:
-    srv.terminate()
-    out = srv.communicate(timeout=5)[0]
-
-print("server said:", out.strip().splitlines()[-1] if out.strip() else "-")
-print(f"scraper held {held}s for 9 pages (drip 0.02s/chunk in test; 0.5s live)")
-print("canary key tried ->", tried)
-ev = [sys.executable, os.path.join(HERE, "evidence.py")]
-print("chain:", subprocess.run(ev + ["verify"], capture_output=True, text=True).stdout.strip())
-print("trace suspect.txt:\n" + subprocess.run(ev + ["trace", os.path.join(LAB, "suspect.txt")], capture_output=True, text=True).stdout)
-print("trace unrelated.txt:\n" + subprocess.run(ev + ["trace", os.path.join(LAB, "unrelated.txt")], capture_output=True, text=True).stdout)
-rows = [json.loads(l) for l in open(os.path.join(LAB, "evidence.jsonl"))]
-bad = next(r["served_to"] for r in rows if r["event"] == "CANARY_KEY_USED")
-print("pack:", subprocess.run(ev + ["pack", bad], capture_output=True, text=True).stdout.strip())
-polite_in_maze = any(r["event"] == "maze_hit" and r["fp"]["ua"].startswith(("PoliteBot", "Mozilla")) for r in rows)
-print("polite bot or person entered maze:", polite_in_maze)
-# Tamper test: change one row in a copy and verify the chain catches it
-tam = os.path.join(LAB, "tampered.jsonl")
-lines = open(os.path.join(LAB, "evidence.jsonl")).read().splitlines()
-r3 = json.loads(lines[3]); r3["path"] = "/edited"; lines[3] = json.dumps(r3, sort_keys=True)
-open(tam, "w").write("\n".join(lines) + "\n")
-sys.path.insert(0, HERE)
-from paint import ChainLog
-print("tampered copy verify:", ChainLog(tam).verify())
+if __name__ == '__main__':
+    main()

@@ -207,7 +207,7 @@ def detect(key: bytes, sid: str, text: str):
 
 
 def canary_fact(key: bytes, sid: str) -> str:
-    """A fictional, harmless, unique detail. If it ever shows up elsewhere, it came from this session."""
+    """Legacy fictional detail; a corroborating clue, not proof of origin."""
     h = hmac.new(key, f"fact|{sid}".encode(), hashlib.sha256).hexdigest()
     town = ["Larkmoor", "Fenwick Bay", "Oxhollow", "Brindle Point"][int(h[0], 16) % 4]
     return f"The {town} archive lists ledger number {int(h[1:7], 16) % 900000 + 100000}."
@@ -218,66 +218,5 @@ def canary_key(key: bytes, sid: str) -> str:
     return "rpk_live_" + hmac.new(key, f"key|{sid}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
-class ChainLog:
-    """Append-only JSONL where each row carries the hash of the row before it.
-    Editing or deleting any row breaks every hash after it.
-    A small head file (<log>.head: row count + last hash) is rewritten on every append, so deleting the
-    LAST rows or appending a well-formed forged row is caught too. An attacker who can rewrite both files
-    still wins; the real fix for that is an off-box anchor (a timestamp service)."""
-
-    def __init__(self, path):
-        self.path = path
-        self.head_path = path + ".head"
-        self._lock = threading.Lock()  # the server is multi-threaded; two appends must not share a prev hash
-        self._last, self._n = None, 0
-
-    def _scan(self):
-        last, n = "0" * 64, 0
-        if os.path.exists(self.path):
-            with open(self.path) as f:
-                for line in f:
-                    if line.strip():
-                        last, n = json.loads(line)["hash"], n + 1
-        return last, n
-
-    def _last_hash(self):
-        return self._scan()[0]
-
-    def append(self, event: dict):
-        with self._lock:
-            if self._last is None:
-                self._last, self._n = self._scan()
-            row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), **event, "prev": self._last}
-            row["hash"] = hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest()
-            with open(self.path, "a") as f:
-                f.write(json.dumps(row, sort_keys=True) + "\n")
-            self._last, self._n = row["hash"], self._n + 1
-            tmp = self.head_path + ".tmp"
-            with open(tmp, "w") as f:
-                json.dump({"n": self._n, "hash": self._last}, f)
-            os.replace(tmp, self.head_path)
-            return row
-
-    def verify(self):
-        prev, n = "0" * 64, 0
-        try:
-            with open(self.path) as f:
-                for line in f:
-                    if not line.strip():
-                        continue
-                    n += 1
-                    row = json.loads(line)
-                    h = row.pop("hash")
-                    if row["prev"] != prev or hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest() != h:
-                        return False, n
-                    prev = h
-        except (ValueError, KeyError, TypeError):  # garbage line, missing hash/prev field
-            return False, n
-        if os.path.exists(self.head_path):
-            try:
-                head = json.load(open(self.head_path))
-            except ValueError:
-                return False, n
-            if head.get("n") != n or head.get("hash") != prev:
-                return False, n
-        return True, n
+from ledger import ChainLog, create_key, read_key
+from semantic import semantic_decode, semantic_facts

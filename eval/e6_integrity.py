@@ -29,7 +29,7 @@ def rechain(rows, start=0):
 
 
 def write(path, rows, raw_extra=None):
-    with open(path, "w") as f:
+    with open(path, "w", opener=lambda p, flags: os.open(p, flags, 0o600)) as f:
         for r in rows:
             f.write(json.dumps(r, sort_keys=True) + "\n")
         for x in raw_extra or []:
@@ -71,7 +71,7 @@ def run():
             if status != 200:
                 raise RuntimeError(f"E6 fixture returned {status}")
     shutil.rmtree(W, ignore_errors=True)
-    os.makedirs(W)
+    os.makedirs(W, mode=0o700)
     rng = random.Random(5)
     orig = C.log_rows()
     n = len(orig)
@@ -128,12 +128,14 @@ def run():
         rows = [dict(r) for r in orig]; rows[k]["sid"] = "someone-else"; rechain(rows, k)
         p = os.path.join(W, "c1.jsonl"); write(p, rows)
         if os.path.exists(C.LOGP + ".head"):
-            json.dump({"n": len(rows), "hash": rows[-1]["hash"]}, open(p + ".head", "w"))
+            with open(p + ".head", "w") as head:
+                json.dump({"n": len(rows), "hash": rows[-1]["hash"]}, head)
         record("C", "edit + rechain + rewrite head anchor", k, p)
     fr = dict(base_row, prev=last); fr["hash"] = h(fr)
     p = os.path.join(W, "c2.jsonl"); write(p, [dict(r) for r in orig] + [fr])
     if os.path.exists(C.LOGP + ".head"):
-        json.dump({"n": n + 1, "hash": fr["hash"]}, open(p + ".head", "w"))
+        with open(p + ".head", "w") as head:
+            json.dump({"n": n + 1, "hash": fr["hash"]}, head)
     record("C", "append well-formed row + rewrite head anchor", "end", p)
 
     def tally(tier):
