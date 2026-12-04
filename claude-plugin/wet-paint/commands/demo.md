@@ -9,13 +9,13 @@ Run the Caution: Wet Paint demo on this machine with the Bash tool:
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" demo --home "${CLAUDE_PLUGIN_DATA}"
 ```
 
-It serves fake pages on 127.0.0.1:8797 to three scripted local visitors (a crawler that reads `robots.txt` and stays out, a person, and a scraper that ignores the rule), then stops the server. It takes about 10 to 20 seconds. Nothing is sent anywhere.
+It serves fictional pages to synthetic fixtures on a temporary loopback port, then stops the server. Nothing is sent beyond loopback.
 
 Then explain the output in plain English, line by line:
-- `chain: (True, N)`: the log's hash chain checked out over N rows.
-- `trace suspect.txt`: which served session the edited copy matches. A `MATCH` points to the copy served to that session, not to a person.
-- `trace unrelated.txt`: unrelated text should read `no match`.
-- `polite bot or person entered maze: False`: the crawler and the person stayed out.
-- `tampered copy verify: (False, k)`: one edited row in a copy of the log was detected.
+- `chain: verified_local`: the fixture's hash chain agrees with its local head.
+- `edited fixture rejected: True`: the verifier rejected the altered log fixture.
+- `polite bot or person entered maze: False`: neither synthetic control had an archive request observed.
+- `fake token returned 401`: the token granted no access.
+- `trace fixture matched`: the expected candidate passed the word-channel check. A trace result is corroboration, not receipt or identity; use `trace` for candidate counts, ambiguity and separate word and semantic results.
 
 End with the lab folder path it printed, and say the user can run `/axiom-wet-paint:trace <file>` or `/axiom-wet-paint:verify` next.

@@ -2,7 +2,7 @@ name: wet-paint
 version: 0.1.0
 manifest_version: 2
 api_version: 1
-description: Caution, Wet Paint for Hermes. Runs a local demo that marks each served copy of decoy text, traces a suspect copy back to the session it was served to, and checks the log chain for edits. Local only; the demo listens on 127.0.0.1 for a few seconds.
+description: Caution, Wet Paint for Hermes. Runs a local synthetic demo, compares word and fictional fact marks against logged candidates, and checks the ledger against its local head.
 author: Deploy Axiom
 license: MIT
 requires_hermes: ">=0.22.5"

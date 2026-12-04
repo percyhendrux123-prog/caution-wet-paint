@@ -2,7 +2,7 @@
   "name": "axiom-wet-paint",
   "displayName": "Deploy Axiom Caution: Wet Paint",
   "version": "0.1.0",
-  "description": "Runs Caution: Wet Paint on your machine: a local demo that marks each served copy of decoy text, traces a suspect copy back to the session it was served to, and checks the log chain for edits.",
+  "description": "Runs Caution: Wet Paint on your machine: a synthetic demo, a comparison of word and fictional fact marks against logged candidates, and a check against the local ledger head.",
   "author": {
     "name": "Deploy Axiom",
     "email": "axiom@deployaxiom.com"

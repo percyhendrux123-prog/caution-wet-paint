@@ -2,7 +2,7 @@
   "name": "axiom-wet-paint-guide",
   "displayName": "Deploy Axiom Caution: Wet Paint (Guide)",
   "version": "0.1.0",
-  "description": "Explains Caution: Wet Paint, a local prototype that marks each served copy of decoy text, traces a suspect copy back to the session it was served to, and checks a log chain for edits. Read-only guide; the runnable demo lives in the GitHub repository.",
+  "description": "Read-only guide to Caution: Wet Paint: the local synthetic demo, how to interpret corroboration from word and fictional fact marks, and what a local ledger check means.",
   "author": {
     "name": "Deploy Axiom",
     "email": "axiom@deployaxiom.com"

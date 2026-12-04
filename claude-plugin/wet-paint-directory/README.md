@@ -10,8 +10,8 @@ A read-only guide to [Caution: Wet Paint](https://github.com/percyhendrux123-pro
 
 For the runnable demo, the trace and the log check, use the full plugin or a clean checkout instead; both are described in the repository README:
 
-- [Run it](https://github.com/percyhendrux123-prog/caution-wet-paint#run-it)
-- [Plugins](https://github.com/percyhendrux123-prog/caution-wet-paint#plugins)
+- [Run it](https://github.com/percyhendrux123-prog/caution-wet-paint#run-and-reproduce)
+- [Plugins](https://github.com/percyhendrux123-prog/caution-wet-paint#proxy-and-plugins)
 
 ## What you get
 
@@ -28,7 +28,7 @@ For the runnable demo, the trace and the log check, use the full plugin or a cle
 
 ## Limits
 
-A match points to the copy served to a session, not to its author or the visitor's identity. Heavy editing, summaries and paraphrases can erase the marks. The log is tamper-evident in the tested cases, not immutable. `robots.txt` is notice, not access control. Full results and limits: the [repository README](https://github.com/percyhendrux123-prog/caution-wet-paint#readme).
+A match corroborates a candidate; it does not prove a referral, receipt, copying, authorship or identity. Word and semantic results can differ, and multiple candidates may match. Heavy editing can erase marks. The local verifier trusts the local head. `robots.txt` is notice, not access control. Full results and limits: the [repository README](https://github.com/percyhendrux123-prog/caution-wet-paint#readme).
 
 ## License
 

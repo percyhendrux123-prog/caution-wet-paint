@@ -3,15 +3,14 @@ description: "Explain output from the Caution: Wet Paint demo, trace or log chec
 argument-hint: "[file with the output]"
 ---
 
-The user wants output from the Caution: Wet Paint demo, trace or log check explained. If `$ARGUMENTS` names a file, read it; otherwise use the output the user pasted. If there is no output yet, say so and point to https://github.com/percyhendrux123-prog/caution-wet-paint#run-it. Do not run any commands.
+The user wants output from the Caution: Wet Paint demo, trace or log check explained. If `$ARGUMENTS` names a file, read it; otherwise use the output the user pasted. If there is no output yet, say so and point to https://github.com/percyhendrux123-prog/caution-wet-paint#run-and-reproduce. Do not run any commands.
 
 Explain each line in plain English, using the `caution-wet-paint` skill:
 
-- `chain: (True, N)` or `(True, N)`: the log chain of N rows checked out and its end matches the separate end record.
-- `(False, k)`: a change was detected at or near row k.
-- A trace `MATCH`: the text matches the copy served to that session. It does not identify who wrote or republished it.
-- `canary_fact_found: True`: that session's fictional canary fact appears in the text.
-- `no match`: no session matched. Heavy editing, summaries or paraphrases can erase the marks, and a short excerpt may not carry enough of them, so this is not proof the text is unrelated.
-- `polite bot or person entered maze: False`: the crawler that reads `robots.txt` and the person stayed out.
+- `verified_local`: the hash chain agrees with the local head. `no_anchor`, `incomplete`, `invalid` and `io_failure` are not positive local verdicts.
+- `edited fixture rejected: True`: the demo verifier rejected its altered log fixture.
+- A trace `MATCH` is the word channel. `semantic.matched` is a separate fictional-fact result; `canary_fact_found` is a single legacy fact. Include candidate counts and ambiguity when available; do not infer missing values from old output. A match can corroborate a candidate, not establish referral, receipt, identity or copying.
+- No candidate match is not proof the text is unrelated. Edits can erase marks; short excerpts may never have enough to check.
+- `polite bot or person entered maze: False`: neither synthetic control had an archive request observed.
 
 Close with the limit: if someone can rewrite both the log and its end record, the local check does not catch it.

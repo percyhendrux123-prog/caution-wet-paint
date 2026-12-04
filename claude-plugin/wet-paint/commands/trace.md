@@ -1,5 +1,5 @@
 ---
-description: Trace a suspect copy of decoy text back to the session it was served to
+description: Compare suspect text with word and fictional fact marks for logged candidates
 argument-hint: <file>
 allowed-tools: Bash(python3:*)
 ---
@@ -12,4 +12,4 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" trace "$ARGUMENTS" --home "$
 
 If the user names their own lab folder (one holding `paint.key` and `evidence.jsonl`), add `--lab <folder>`. If no lab exists yet, offer `/axiom-wet-paint:demo` first.
 
-Report each session's `verdict` plainly. A `MATCH` means the text matches the copy served to that session; it does not identify who wrote or republished it. `canary_fact_found: True` means that session's fictional canary fact appears in the text. Heavy editing, summaries or paraphrases can erase the marks, and a short excerpt may not carry enough of them, so `no match` is not proof the text is unrelated.
+State `candidates`, `matching_candidates` and `ambiguous` from the output. `verdict: MATCH` is a word-channel result; `semantic.matched` is a separate fictional-fact result, and `canary_fact_found` is only a single legacy fact. A match corroborates a candidate, not receipt, authorship, copying or identity. If channels point to different candidates, describe the ambiguity instead of choosing one. With zero candidates, say none were eligible. With candidates but no matches, heavy edits or short excerpts can still erase the marks.

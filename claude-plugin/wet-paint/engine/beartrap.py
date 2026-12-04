@@ -175,8 +175,9 @@ class Trap(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    # The kernel may clamp this finite listen backlog. There is no userspace pending queue.
-    request_queue_size = 256
+    # Explicit bounded socket backlog above the eval burst; the kernel may clamp it.
+    # This does not increase the handler or maze budgets and adds no userspace socket queue.
+    request_queue_size = 512
     daemon_threads = True
     max_pending_buckets = 16
 

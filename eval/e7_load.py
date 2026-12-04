@@ -1,11 +1,17 @@
-"""E7 Our cost: 200 concurrent maze connections with BEARTRAP_DRIP=0.5 (the live setting).
-Pass mark: normal pages stay under 1 s; the connection cap returns 429; memory stays under 200 MB.
+"""E7 Our cost: 200 concurrent maze connections at the demo server's default drip.
+Pass mark: normal pages stay under 1 s; connection caps shed with 429 and no resets; RSS stays under 200 MB.
 Three waves of 200 simultaneous /archive/ connections; a sampler fetches / and /about every 50 ms the whole time."""
-import os, statistics, sys, threading, time
+import os, platform, statistics, sys, threading, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
+from beartrap import Server
 
 WAVES, CONNS = 3, 200
+RESET = 'ERR:ConnectionResetError'
+
+
+def connection_resets(waves):
+    return sum(w['status_counts'].get(RESET, 0) for w in waves)
 
 
 def cap_holds(waves):
@@ -95,7 +101,9 @@ def run():
     ok, nrows = C.chain_ok()
     c429 = sum(w["status_counts"].get("429", 0) for w in waves)
     c200 = sum(w["status_counts"].get("200", 0) for w in waves)
-    cother = sum(v for w in waves for k, v in w["status_counts"].items() if k not in ("200", "429"))
+    resets = connection_resets(waves)
+    cother = sum(v for w in waves for k, v in w["status_counts"].items() if k not in ("200", "429", RESET))
+    system = platform.system()
     max200_wave = max(w["status_counts"].get("200", 0) for w in waves)
     p95 = sorted(during)[int(len(during) * 0.95) - 1] if during else None
     lat_pass = bool(during) and max(during) < 1.0 and not lat_errors
@@ -110,14 +118,17 @@ def run():
                and bucket_starts == sorted(set(bucket_starts))
                and all(r['count'] == sum(r['by_reason'].values()) and r['interval_seconds'] == 1
                        and r['retained_canaries'] <= 1024 and r['peak_handlers'] <= 96 for r in counters))
-    passed = lat_pass and cap_pass and mem_pass and bounded and ok
+    passed = lat_pass and cap_pass and resets == 0 and mem_pass and bounded and ok
     meas = (f"normal pages during load: max {max(during):.3f}s, p95 {p95:.3f}s over {len(during)} requests ({len(lat_errors)} errors); "
-            f"429s: {c429} of {WAVES * CONNS} ({c200} served, max {max200_wave} per wave, {cother} other); "
+            f"429s: {c429} of {WAVES * CONNS} ({c200} served, max {max200_wave} per wave, "
+            f"{resets} connection resets, {cother} other on {system}); "
             f"server RSS {rss0:.0f} MB idle -> {rss_peak:.0f} MB peak; burst evidence {len(burst)} rows / {burst_bytes} bytes")
-    return C.result("E7", "Our cost", "normal pages < 1 s; cap returns 429; RSS < 200 MB", meas, passed,
+    return C.result("E7", "Our cost", "normal pages < 1 s; cap returns 429 with zero resets; RSS < 200 MB", meas, passed,
                     f"3 waves x 200 simultaneous connections at drip {os.environ.get('BEARTRAP_DRIP', '0.5')}; log rows added {len(rows)} "
                     f"(maze_hit {maze_logged}); chain intact after: {ok}",
-                    waves=waves, ramped_200_exploratory=ramp_counts, baseline_pages_before_load=len(base_lat), normal_pages_latency={"n": len(during), "max": round(max(during), 4),
+                    waves=waves, burst_connection_resets=resets, burst_other_outcomes=cother, platform=system,
+                    listen_backlog_requested=Server.request_queue_size,
+                    ramped_200_exploratory=ramp_counts, baseline_pages_before_load=len(base_lat), normal_pages_latency={"n": len(during), "max": round(max(during), 4),
                     "median": round(statistics.median(during), 4), "p95": round(p95, 4), "errors": lat_errors[:5]},
                     rss_mb={"idle": round(rss0, 1), "peak": round(rss_peak, 1)}, lat_pass=lat_pass, cap_pass=cap_pass, mem_pass=mem_pass,
                     chain_intact_after=ok, log_rows_added_with_ramp=len(rows), burst_rows=len(burst), burst_bytes=burst_bytes,

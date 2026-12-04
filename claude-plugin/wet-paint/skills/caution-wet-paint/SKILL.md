@@ -5,7 +5,7 @@ description: "Use when the user asks about Caution: Wet Paint, tracing copied de
 
 # Caution: Wet Paint
 
-Caution: Wet Paint is a local prototype for tracing copies of decoy text. A site posts a crawl rule in `robots.txt`. A visitor that follows the hidden, `nofollow` link into the disallowed decoy archive receives a copy marked for that session by word choices and a fictional canary fact. The log links each entry to the previous one and keeps a separate record of the expected end.
+Caution: Wet Paint is a local demo that marks fictional archive responses with word choices and fictional facts. The archive posts a crawl rule and has a hidden `nofollow` link. An archive request does not establish referral, rule awareness or receipt. The ledger is hash-linked and checked against a separate local head by default.
 
 ## Run it (all local)
 
@@ -17,11 +17,11 @@ Add `--lab <folder>` to trace or verify against a lab folder of the user's own (
 
 ## How to talk about results
 
-- A trace points to the copy served to a session, not to a person, its author or who owns the text.
+- A trace can corroborate a candidate with a completed server write, not prove copying, receipt, authorship, ownership or identity. State how many candidates were checked, distinguish word `MATCH` from the semantic fact signal and state when multiple candidates match either channel.
 - Heavy editing, summarizing or paraphrasing can erase the marks. A short excerpt may not contain enough marks to trace.
 - The log is tamper-evident in the tested cases, not immutable: if someone can rewrite the log and its end record, the local verifier does not catch it.
 - `robots.txt` is notice, not access control.
-- An evidence pack is a local draft. It goes to a hosting abuse desk or IC3 only if a person decides. No public naming, retaliation or pursuit.
+- An evidence pack is a local draft, not an accusation. Separate the observed request, response status, server write and known token origin. Do not send or publish it; external use requires independent human review.
 
 ## Lines the project keeps
 

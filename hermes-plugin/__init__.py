@@ -15,15 +15,14 @@ LAB_PROP = {"type": "string", "description": "Optional lab folder holding paint.
 
 DEMO = {
     "name": "wet_paint_demo",
-    "description": ("Run the Caution: Wet Paint demo locally: scripted visitors on an owned loopback port (a crawler that "
-                    "obeys robots.txt, a person, a scraper that ignores it), a lightly edited copy of the scraper's "
-                    "pages, a trace and a log-chain check. Takes about 10 to 20 seconds. Nothing is sent anywhere."),
+    "description": ("Run the Caution: Wet Paint demo with synthetic loopback traffic, a marked fixture, "
+                    "a trace and a local log check. Nothing is sent beyond loopback."),
     "parameters": {"type": "object", "properties": {}},
 }
 TRACE = {
     "name": "wet_paint_trace",
-    "description": ("Compare text against candidates with completed server writes in the local log. "
-                    "A match is corroboration, not identity or proof of copying. Edits can erase the marks."),
+    "description": ("Compare word and semantic fact marks against logged candidates with completed server writes. "
+                    "Include candidate counts and ambiguity. A match is corroboration, not receipt, identity or proof of copying."),
     "parameters": {"type": "object", "properties": {
         "path": {"type": "string", "description": "Path to the suspect text file."}, "lab": LAB_PROP},
         "required": ["path"]},

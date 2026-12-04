@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import common as C
+from beartrap import Server
 import e2_attackers as E2
 import e6_integrity as E6
 import e7_load as E7
@@ -62,6 +63,18 @@ class PackagingTests(unittest.TestCase):
 
     def test_e7_rejects_all_429_wave(self):
         self.assertFalse(E7.cap_holds([{"status_counts": {"429": E7.CONNS}}]))
+
+    def test_e7_reports_and_fails_a_200_connection_wave_with_resets(self):
+        clean = {"status_counts": {"200": 20, "429": 180}}
+        reset = {"status_counts": {"200": 20, "429": 172, "ERR:ConnectionResetError": 8}}
+        self.assertTrue(E7.cap_holds([clean, clean, clean]))
+        self.assertFalse(E7.cap_holds([reset, clean, clean]))
+        self.assertEqual(E7.connection_resets([clean, clean, clean]), 0)
+        self.assertEqual(E7.connection_resets([reset, clean, clean]), 8)
+
+    def test_requested_listen_queue_has_room_for_burst_and_normal_page_traffic(self):
+        self.assertGreater(Server.request_queue_size, E7.CONNS)
+        self.assertLessEqual(Server.request_queue_size, 512)
 
     def test_explicit_command_reads_stdin_without_shell_expansion(self):
         code = "import sys; print(sys.argv[1] + ':' + sys.stdin.read(), end='')"
