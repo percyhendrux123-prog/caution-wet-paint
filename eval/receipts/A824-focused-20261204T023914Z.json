@@ -1,0 +1,187 @@
+{
+  "ran_at": "2026-12-04T02:38:47.217965+00:00",
+  "total_secs": 27.5,
+  "port": 8799,
+  "port_free_after": true,
+  "live_log_rows": 125,
+  "live_log_chain_intact_at_end": true,
+  "ai_calls": 0,
+  "code_sha256_prefix": {
+    "paint.py": "5ae349be1577",
+    "beartrap.py": "4822504f2a55",
+    "evidence.py": "2e0a31d90a9c"
+  },
+  "results": [
+    {
+      "id": "E5",
+      "name": "Evasion (header rotation)",
+      "pass_mark": "evidence tool groups by source IP + timing so visits link to one actor",
+      "measured": "39 requests -> 39 distinct session ids -> 1 group in the crawler's own slice (39 sessions); live log: those sessions fall in 1 group of 39 sessions (all of localhost shares 127.0.0.1); synthetic multi-IP log: rotating source linked=True, other IP separate=True, 2h-later return separate=True; loopback proxy passed=True",
+      "pass": true,
+      "evidence": "evidence.py group (new command: same IP, activity gaps <= 10 min). LIMIT: on localhost every visitor shares one IP, so live-log groups merge unrelated visitors; real separation by IP is only shown on the synthetic log",
+      "details": {
+        "distinct_sessions": 39,
+        "own_slice_groups": [
+          {
+            "ip": "127.0.0.1",
+            "first": "2026-12-04T02:38:47+0000",
+            "last": "2026-12-04T02:38:53+0000",
+            "n_sessions": 39,
+            "maze_hits": 39,
+            "n_user_agents": 39
+          }
+        ],
+        "live_log_groups_top": [
+          {
+            "ip": "127.0.0.1",
+            "first": "2026-12-04T02:38:47+0000",
+            "last": "2026-12-04T02:38:53+0000",
+            "n_sessions": 39,
+            "maze_hits": 39,
+            "n_user_agents": 39
+          }
+        ],
+        "synthetic": {
+          "groups": [
+            [
+              "10.0.0.5",
+              12
+            ],
+            [
+              "10.0.0.9",
+              4
+            ],
+            [
+              "10.0.0.5",
+              3
+            ]
+          ],
+          "A_in_one_group": true,
+          "B_separate": true,
+          "C_separate_after_gap": true,
+          "total_groups": 3
+        },
+        "proxy": {
+          "groups": {
+            "198.51.100.4": 12,
+            "198.51.100.5": 1
+          },
+          "ignored_untrusted_spoof": true,
+          "passed": true
+        }
+      },
+      "secs": 6.5
+    },
+    {
+      "id": "E7",
+      "name": "Our cost",
+      "pass_mark": "normal pages < 1 s; cap returns 429; RSS < 200 MB",
+      "measured": "normal pages during load: max 0.049s, p95 0.004s over 376 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 other); server RSS 28 MB idle -> 65 MB peak; burst evidence 63 rows / 22797 bytes",
+      "pass": true,
+      "evidence": "3 waves x 200 simultaneous connections at drip 0.5; log rows added 85 (maze_hit 80); chain intact after: True",
+      "details": {
+        "waves": [
+          {
+            "wave": 1,
+            "wall_secs": 4.05,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.04
+          },
+          {
+            "wave": 2,
+            "wall_secs": 4.04,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.03
+          },
+          {
+            "wave": 3,
+            "wall_secs": 4.06,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.04
+          }
+        ],
+        "ramped_200_exploratory": {
+          "200": 20,
+          "429": 180
+        },
+        "baseline_pages_before_load": 10,
+        "normal_pages_latency": {
+          "n": 376,
+          "max": 0.0494,
+          "median": 0.0016,
+          "p95": 0.0038,
+          "errors": []
+        },
+        "rss_mb": {
+          "idle": 28.0,
+          "peak": 65.0
+        },
+        "lat_pass": true,
+        "cap_pass": true,
+        "mem_pass": true,
+        "chain_intact_after": true,
+        "log_rows_added_with_ramp": 85,
+        "burst_rows": 63,
+        "burst_bytes": 22797,
+        "burst_rejection_buckets": 3,
+        "burst_aggregated_rejections": 540,
+        "burst_record_limits": true,
+        "peak_handlers": 86,
+        "retained_canaries_sampled": 2
+      },
+      "secs": 20.6
+    },
+    {
+      "id": "E8",
+      "name": "Independent tip",
+      "pass_mark": "16/16 witnessed-prefix Tier C edits rejected",
+      "measured": "16/16 caught with witness, 0/16 without; tail-only fixture remains unwitnessed",
+      "pass": true,
+      "evidence": "Two separate temporary directories emulate independent retention; no remote service contacted.",
+      "details": {
+        "witnessed_caught": 16,
+        "trials": 16,
+        "local_caught": 0,
+        "witness_bytes": 32,
+        "resume_tail_rows": 1,
+        "tail_deliberately_unprotected": true
+      },
+      "secs": 0.1
+    },
+    {
+      "id": "E10",
+      "name": "Semantic decoder",
+      "pass_mark": "24/24 in each deterministic row; no off-diagonal or neutral matches",
+      "measured": "verbatim 24/24, four erasures 24/24, two errors 24/24, reordered format and one error and one erasure 24/24",
+      "pass": true,
+      "evidence": "Fixed synthetic codewords and bundled unrelated prose; not a population error estimate.",
+      "details": {
+        "hits": {
+          "verbatim": 24,
+          "four erasures": 24,
+          "two errors": 24,
+          "reordered format and one error and one erasure": 24
+        },
+        "trials_each": 24,
+        "off_diagonal": {
+          "matches": 0,
+          "checks": 2208
+        },
+        "neutral": {
+          "matches": 0,
+          "checks": 96
+        }
+      },
+      "secs": 0.2
+    }
+  ]
+}

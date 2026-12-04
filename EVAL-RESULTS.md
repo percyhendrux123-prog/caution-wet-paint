@@ -94,3 +94,20 @@ See [the packaged runner](README.md#run-it). It skips AI by default, uses a port
 - `eval/e3_tracing.py`: the other scraper's copy is counted separately.
 - `eval/e4_false_accusations.py`: added mixed-text checks, which only make E4 stricter.
 - New: `FIXES-A771.md`.
+
+## 2026-12-03 CST / 2026-12-04 UTC — A824 Space results
+
+These are separate from the historical results above. Older `eval/results.*` references above refer to private or unavailable historical artifacts, not files included in this public tree. A823 compared the unchanged public `f0b7fc6` engine and harness. A824 used Python 3.12.3 on Linux against the engine/harness shipped in this branch (`38941d4` implementation, with documentation updated separately). Synthetic traffic only, no model calls. The current Firefox/Chrome-free focused command was `BEARTRAP_PORT=8799 python3 -W error eval/run_all.py E5 E7 E8 E10`, exit **0**, result `results-20261204T023914.735326Z.json`. A separate full runner reproduced the scripted E3 word-channel rows; genuine rewrite results were not available in the Space.
+
+| Eval | Before: A823 public baseline | After: A824 observed locally |
+|---|---|---|
+| E3 scripted | Word channel 10/10 for each of four transforms | Word channel 10/10 for each of four transforms (verbatim, sentence drop, shuffle, mix) |
+| E3 AI summary/paraphrase | Not rerun in A823; historical figures above are not comparable | Not run: Claude CLI unavailable. Host command `python3 eval/run_all.py E3 --ai-agent` attempts 24 per row. Do not substitute E10 results. |
+| E5 | 39 distinct labels in one same-IP group; other addresses in in-memory fixture only | 39 labels in one direct group; real loopback HTTP-hop fixture separated 12 + 1 labels by fixture address and ignored untrusted XFF. Not Nginx/Caddy certification. |
+| E7 | 540/600 burst 429; 814 rows **including** extra ramp; 166 MB peak RSS | 540/600 burst 429; 63 rows / 22,797 bytes for the **burst only**; 65 MB peak RSS, 0 normal-page errors. Burst-only rows are not directly comparable to prior burst-plus-ramp. |
+| E8 / E6 Tier C | Local head caught 0/15; no witness | 16/16 witnessed-prefix edits caught with independently retained raw tip; 0/16 local-only. Negative control rewrote the unwitnessed tail and the same witness still passed. No TSA contacted. |
+| E10 | No equivalent fixture | 24/24 per deterministic row: verbatim, four erasures, two errors, and reordered formatting with one error and one erasure. Not a measurement of AI rewriting. |
+
+E8 fixes the denominator in source: 16 separately rewritten prefix positions in a synthetic log; the earlier E6 selected positions from a changing live fixture log and deduplicated them. E10 uses fixed generated codewords and the bundled synthetic neutral-prose fixtures. Native proxy daemons, provider calls and a remote timestamp service were not exercised.
+
+`AXL/1  A824 · UNSHIPPED · NEED AXIOM: export branch; review and run opt-in E3 and native proxy checks. No merge or deployment by appbuilder.`
