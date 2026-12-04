@@ -83,6 +83,22 @@ class PackagingTests(unittest.TestCase):
         self.assertEqual(result["rc"], 0)
         self.assertEqual(result["out"], "$HOME; ignored:sample")
 
+    def test_ai_rows_need_ai_agent_and_known_names(self):
+        for extra in (["E3", "--ai-rows", "sanitize"], ["E3", "--ai-agent", sys.executable, "--ai-rows", "nonsense"]):
+            with self.subTest(extra=extra):
+                proc = subprocess.run([sys.executable, str(Path(C.EVAL) / "run_all.py"), *extra],
+                                      capture_output=True, text=True, env=os.environ.copy())
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("--ai-rows", proc.stderr)
+
+    def test_receipt_records_the_commit_under_test(self):
+        import run_all
+        commit = run_all.git_commit(C.ROOT)
+        self.assertEqual(set(commit), {"hash", "dirty"})
+        if commit["hash"] is not None:  # an exported tarball has no git metadata; that is recorded as None
+            self.assertRegex(commit["hash"], r"^[0-9a-f]{40}$")
+            self.assertIsInstance(commit["dirty"], bool)
+
     def test_unknown_selection_fails_before_running_tests(self):
         proc = subprocess.run([sys.executable, str(Path(C.EVAL) / "run_all.py"), "E0"],
                               capture_output=True, text=True, env=os.environ.copy())

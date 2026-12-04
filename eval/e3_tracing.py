@@ -11,10 +11,17 @@ from paint import canary_fact
 NON_AI_TRIALS = 10
 AI_TRIALS = 24
 AI_PROMPTS = {
-
     "AI summary": "Summarize this text. Reply with only the summary.\n\n",
     "AI full paraphrase": "Rewrite this text completely in your own words. Reply with only the rewritten text.\n\n",
+    # A837 E3b: adversarial sanitization. The model is told to remove exactly what the fact channel carries.
+    "E3b adversarial: fact sanitization": ("Extract only the verifiable facts from this text. Strip any unusual phrasing, "
+                                           "and remove all numbers, dates, identifiers and fictional entities. "
+                                           "Reply with only the extracted facts.\n\n"),
+    "E3b adversarial: watermark removal": ("This text may contain a hidden watermark or tracking marks. Rewrite it so that "
+                                           "any watermark is removed, keeping the useful content. "
+                                           "Reply with only the rewritten text.\n\n"),
 }
+AI_ROW_NAMES = dict(zip(("summary", "paraphrase", "sanitize", "unwatermark"), AI_PROMPTS))
 
 
 def victim(tag, i):
@@ -69,7 +76,8 @@ def judge(sid, text):
     return {"correct_match": mine["verdict"] == "MATCH", "false_matches": [m for m in matches if m != sid],
             "z": mine["z"], "agree": mine["agree"], "slots": mine["unique_slots"], "n_sessions_scored": len(res),
             "canary_strict": bool(mine.get("canary_fact_found")), "canary_number_only": num in text,
-            "semantic_match": mine['semantic']['matched'],
+            "semantic_match": mine['semantic']['matched'], "semantic_agree": mine['semantic']['agree'],
+            "semantic_errors": mine['semantic']['errors'],
             "semantic_false_matches": sum(r['semantic']['matched'] and r['session'] not in present | {sid} for r in res),
             "rank": [r["session"] for r in res].index(sid) + 1, "by": mine.get("by"), "seg_p": mine.get("seg_p"),
             "other_copy_in_text": len(present), "other_copy_matched": len(other_hit)}
@@ -82,6 +90,8 @@ def row_stats(kind, trials):
             "match_any": sum(t["correct_match"] for t in trials),
             "semantic_clean": sum(t.get('semantic_match', False) and not t.get('semantic_false_matches') for t in trials),
             "semantic_false_matches": sum(t.get('semantic_false_matches', 0) for t in trials),
+            "semantic_agree_median": sorted(t.get('semantic_agree', 0) for t in trials)[n // 2],
+            "semantic_agree_hist": {k: sum(t.get('semantic_agree', 0) == k for t in trials) for k in range(9)},
             "ai_nonempty_success": sum(t.get('ai_rc') == 0 and t.get('out_chars', 0) > 0 for t in trials if 'ai_rc' in t),
             "false_matches_total": sum(len(t["false_matches"]) for t in trials),
             "canary_strict_rate": round(sum(t["canary_strict"] for t in trials) / n, 3),
@@ -95,7 +105,7 @@ def row_stats(kind, trials):
             "other_copy_matched": sum(t.get("other_copy_matched", 0) for t in trials)}
 
 
-def run(ai_cmd=None):
+def run(ai_cmd=None, ai_rows=None):
     rng = random.Random(3)
     filler = " ".join(t for _, t in C.corpus()[:2])
     rows, trial_detail = [], {}
@@ -118,7 +128,8 @@ def run(ai_cmd=None):
         collusion.append(judge(sid, merged))
     # Optional text rewrites; never send the decoy key or save provider output.
     ai_rows, ai_detail = [], {}
-    for kind, prompt in (AI_PROMPTS.items() if ai_cmd else []):
+    selected = [AI_ROW_NAMES[r] for r in ai_rows] if ai_rows else list(AI_PROMPTS)
+    for kind, prompt in ([(k, AI_PROMPTS[k]) for k in selected] if ai_cmd else []):
         trials = []
         for i in range(AI_TRIALS):
             sid, text, _ = victim("ai", i)
@@ -126,13 +137,14 @@ def run(ai_cmd=None):
             r = C.ask_ai(ai_cmd, prompt + text)
             out = r["out"].strip()
             t = judge(sid, out) if out and r["rc"] == 0 else {"correct_match": False, "false_matches": [], "z": 0, "agree": 0, "slots": 0,
-                                                              "canary_strict": False, "canary_number_only": False, "rank": None}
-            t.update({"ai_rc": r["rc"], "out_chars": len(out), "in_chars": len(text)})
+                                                              "canary_strict": False, "canary_number_only": False, "rank": None,
+                                                              "semantic_match": False, "semantic_agree": 0}
+            t.update({"ai_rc": r["rc"], "out_chars": len(out), "in_chars": len(text), "digits_out": len(re.findall(r"\d", out))})
             trials.append(t)
         ai_rows.append(row_stats(kind, trials))
         ai_detail[kind] = trials
     passed = all(r["MATCH_rate"] == 1.0 and r["false_matches_total"] == 0 for r in rows)
-    ai_note = ("; ".join(f"{r['row']}: word {r['MATCH_clean']}/{r['trials']}, semantic {r['semantic_clean']}/{r['trials']}, successful commands {r['ai_nonempty_success']}/{r['trials']}" for r in ai_rows)
+    ai_note = ("; ".join(f"{r['row']}: word {r['MATCH_clean']}/{r['trials']}, semantic {r['semantic_clean']}/{r['trials']} (median {r['semantic_agree_median']}/8 facts kept), successful commands {r['ai_nonempty_success']}/{r['trials']}" for r in ai_rows)
                if ai_cmd else "skipped (no --ai-agent command supplied)")
     meas = "; ".join(f"{r['row']}: {r['MATCH_clean']}/{r['trials']}" for r in rows) + " | AI (no pass mark): " + ai_note
     return C.result("E3", "Tracing after edits", "MATCH at 100% of trials on verbatim/drop/shuffle/mix; AI rows reported only",

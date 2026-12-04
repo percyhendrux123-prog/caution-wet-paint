@@ -311,10 +311,13 @@ class Hardening(unittest.TestCase):
                         time.sleep(0.01)
                     self.assertEqual(sock1.fileno(), -1)
 
-    @unittest.skipIf(sys.platform == 'darwin', 'Darwin: a bare accept-only loop also accepts only ~146-153 of 200 '
-                     'against listen(128) (eval/a824_darwin_accept_control.py), so this in-process test measures the '
-                     'platform backlog, not the server; macOS is gated by E7 (0 resets). See EVAL-RESULTS.md.')
     def test_200_simultaneous_connections_with_listen_128(self):
+        """A 200-connection barrier burst against a real listen(128), sent from a SEPARATE process.
+
+        A837: the clients run in their own interpreter (eval/burst_client.py), so this measures the kernel
+        listen queue and the server's accept loop, not GIL contention between the test's client threads
+        and the server under test. The in-process form of this test could not pass on macOS for any
+        Python accept loop measured (EVAL-RESULTS history)."""
         from beartrap import Server, Trap
         from ledger import create_key
         create_key(self.lab / 'paint.key')
@@ -334,7 +337,6 @@ class Hardening(unittest.TestCase):
                 return super().reject_connection(request)
 
         clients = 200
-        ready = threading.Barrier(clients + 1, timeout=10)
         with CappedServer(0, self.lab) as srv:
             acceptor = threading.Thread(target=srv.serve_forever, daemon=True)
             starts_on_acceptor = []
@@ -355,24 +357,16 @@ class Hardening(unittest.TestCase):
 
             acceptor.start()
             try:
-                def get(i):
-                    ready.wait()
-                    with closing(http.client.HTTPConnection('127.0.0.1', srv.server_port, timeout=10)) as conn:
-                        try:
-                            conn.request('GET', f'/archive/{i % 5}')
-                            response = conn.getresponse()
-                            response.read()
-                            return response.status
-                        except (OSError, http.client.HTTPException) as exc:
-                            return type(exc).__name__
-
                 with patch.object(threading.Thread, 'start', observed_start), \
-                     patch.object(Trap, '_send', observed_send), ThreadPoolExecutor(max_workers=clients) as pool:
-                    responses = [pool.submit(get, i) for i in range(clients)]
-                    ready.wait()
-                    counts = Counter(outcome.result() for outcome in responses)
-                diagnostic = (f'{counts}; accepted={srv.accepted}, maze 429 writes={len(maze_writes)}, '
+                     patch.object(Trap, '_send', observed_send):
+                    burst = subprocess.run([sys.executable, str(ROOT / 'eval' / 'burst_client.py'),
+                                            str(srv.server_port), str(clients)],
+                                           capture_output=True, text=True, timeout=60)
+                self.assertEqual(burst.returncode, 0, burst.stderr[-800:])
+                counts = Counter({int(k) if k.isdigit() else k: v for k, v in json.loads(burst.stdout).items()})
+                diagnostic = (f'{dict(counts)}; accepted={srv.accepted}, maze 429 writes={len(maze_writes)}, '
                               f'connection cap rejections={srv.cap_rejections}')
+                print(f'\nlisten(128) out-of-process burst: {diagnostic}', file=sys.stderr)
                 self.assertEqual(srv.accepted, clients, diagnostic)
                 self.assertEqual(counts, {200: 20, 429: 180}, diagnostic)  # no resets, retries or other codes
                 self.assertEqual(len(starts_on_acceptor), 0, diagnostic)
