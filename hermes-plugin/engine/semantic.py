@@ -1,5 +1,7 @@
 """A fictional fact channel, distinct from the legacy word-choice statistic."""
 import datetime as dt
+import functools
+import itertools
 import hashlib
 import hmac
 import re
@@ -36,7 +38,8 @@ def semantic_facts(key, session):
     )
 
 
-def symbols(text):
+def symbol_sets(text):
+    """Every value seen at each of the 8 fact positions (a set per position)."""
     text = re.sub(r'(?<=\d)[,\u202f](?=\d{3}\b)', '', text)
     out = [set() for _ in range(8)]
     def add(i, value):
@@ -57,7 +60,11 @@ def symbols(text):
         k, t = int(a or d), int(b or c)
         if 1 <= k <= 32 and 1 <= t <= 32:
             add(7, (k - 1) * 32 + t - 1)
-    return tuple(next(iter(s)) if len(s) == 1 else None for s in out)
+    return tuple(frozenset(s) for s in out)
+
+
+def symbols(text):
+    return tuple(next(iter(s)) if len(s) == 1 else None for s in symbol_sets(text))
 
 
 def semantic_decode(text, candidates):
@@ -74,3 +81,109 @@ def semantic_decode(text, candidates):
     errors = best[1] if best is not None else 8 - erasures
     return {'matched': best is not None and best[0] < 5, 'errors': errors, 'erasures': erasures,
             'agree': 8 - errors - erasures}
+
+
+# ---- A846: sliding windows and conflict-tolerant (set) decoding ---------------------------------------------------
+# A mixed copy holds several sessions' values at a fact position. The legacy decoder above turns every conflict into
+# an erasure, so a two-session mix decodes to nobody (E11 0/200). The scan below keeps the legacy decode unchanged and
+# adds set decodes: a position holding 1..SET_CAP distinct values is observed as a set, and a candidate agrees there
+# if its value is in the set. More than SET_CAP values is an erasure (dense fact-shaped noise cannot buy matches).
+# The set decode runs on the whole text and on sliding windows of WIN_FACTS fact-bearing sentences (step WIN_STEP),
+# so a fragment or one session's part of a mixed text can match on its own. Each window's exact null size is
+# computed below; a scan's size is the sum over every decode it runs (Bonferroni).
+SET_CAP = 3
+WIN_FACTS, WIN_STEP = 8, 4
+_SENT = re.compile(r'(?<=[.!?])\s+')
+_XS = tuple(range(1, 9))  # evaluation points of the [8,4] code
+
+
+def _match_rule(observed, agree):
+    return 2 * (observed - agree) + (8 - observed) < 5
+
+
+def set_decode(obs_sets, codeword, cap=SET_CAP):
+    """Bounded-distance decode of one candidate codeword against per-position value sets."""
+    seen = [i for i, s in enumerate(obs_sets) if 1 <= len(s) <= cap]
+    agree = sum(codeword[i] in obs_sets[i] for i in seen)
+    return {'matched': _match_rule(len(seen), agree), 'errors': len(seen) - agree, 'erasures': 8 - len(seen),
+            'agree': agree}
+
+
+@functools.lru_cache(maxsize=None)
+def _lagrange(points, p):
+    """Weights w[x][j] so that f(x) = sum_j w[x][j] * f(points[j]) for every degree <= 3 polynomial over GF(p)."""
+    out = []
+    for x in _XS:
+        row = []
+        for j, xj in enumerate(points):
+            num = den = 1
+            for m, xm in enumerate(points):
+                if m != j:
+                    num = num * (x - xm) % p
+                    den = den * (xj - xm) % p
+            row.append(num * pow(den, p - 2, p) % p)
+        out.append(tuple(row))
+    return tuple(out)
+
+
+def null_size(obs_sets, cap=SET_CAP, p=PRIME):
+    """Exact chance that a uniformly random codeword (degree <= 3 polynomial over GF(p) evaluated at 1..8; any 4
+    positions of it are uniform and independent) passes set_decode() for these observations. Every matching codeword
+    agrees on >= 4 observed positions, so it is the interpolant of some 4 agreeing values: enumerate those, dedupe,
+    count the ones that really pass. Exact, no sampling; checked against brute force over GF(11)/GF(13) in tests."""
+    seen = [i for i, s in enumerate(obs_sets) if 1 <= len(s) <= cap]
+    if len(seen) < 4:
+        return 0.0
+    hits = set()
+    for quad in itertools.combinations(seen, 4):
+        w = _lagrange(tuple(_XS[i] for i in quad), p)
+        for vals in itertools.product(*(sorted(obs_sets[i]) for i in quad)):
+            cw = tuple(sum(a * b for a, b in zip(row, vals)) % p for row in w)
+            if cw not in hits and _match_rule(len(seen), sum(cw[i] in obs_sets[i] for i in seen)):
+                hits.add(cw)
+    return len(hits) / p ** 4
+
+
+@functools.lru_cache(maxsize=256)
+def scan_plan(text):
+    """Key-independent plan for one text: legacy observations, the whole-text set observation and the sliding windows
+    over fact-bearing sentences, each with its exact null size. Cached, so many candidates cost one plan."""
+    whole = symbol_sets(text)
+    legacy = tuple(next(iter(s)) if len(s) == 1 else None for s in whole)
+    sents = [s for s in _SENT.split(text) if s.strip()]
+    facts = [(i, symbol_sets(s)) for i, s in enumerate(sents)]
+    facts = [(i, ss) for i, ss in facts if any(ss)]
+    decodes = [{'name': 'all', 'facts': [0, len(facts)], 'sets': whole}]
+    if len(facts) > WIN_FACTS:
+        starts = list(range(0, len(facts) - WIN_FACTS + 1, WIN_STEP))
+        if starts[-1] != len(facts) - WIN_FACTS:
+            starts.append(len(facts) - WIN_FACTS)
+        for a in starts:
+            part = facts[a:a + WIN_FACTS]
+            sets = tuple(frozenset().union(*(ss[k] for _, ss in part)) for k in range(8))
+            decodes.append({'name': f'w{len(decodes) - 1}', 'facts': [a, a + WIN_FACTS],
+                            'sentences': [part[0][0], part[-1][0] + 1], 'sets': sets})
+    for d in decodes:
+        d['size'] = null_size(d['sets'])
+    legacy_size = null_size(tuple(frozenset([v]) if v is not None else frozenset() for v in legacy), cap=1)
+    return {'legacy': legacy, 'legacy_size': legacy_size, 'decodes': tuple(decodes),
+            'size': legacy_size + sum(d['size'] for d in decodes), 'fact_sentences': len(facts)}
+
+
+def semantic_scan(text, facts):
+    """Legacy whole-text decode (unchanged) plus set decodes of the whole text and each sliding window.
+    matched = any of them. Reports which windows trace to this candidate and the exact null size of the scan."""
+    plan = scan_plan(text)
+    codeword = symbols(' '.join(facts))
+    r = semantic_decode(plan['legacy'], [facts])
+    hits, best = [], 0
+    for d in plan['decodes']:
+        m = set_decode(d['sets'], codeword)
+        best = max(best, m['agree'])
+        if m['matched']:
+            hits.append(d['name'])
+    by = 'legacy' if r['matched'] else ('all' if 'all' in hits else (hits[0] if hits else None))
+    r.update(matched=r['matched'] or bool(hits), by=by, windows=[h for h in hits if h != 'all'],
+             set_match_all='all' in hits, n_windows=len(plan['decodes']) - 1, best_set_agree=best,
+             null_size=float(f"{plan['size']:.3g}"))
+    return r

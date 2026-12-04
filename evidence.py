@@ -8,8 +8,7 @@ import re
 import sys
 
 from ledger import ChainLog, EXIT, OK, atomic_write, create_key, exclusive_write, private_open, read_key, wire
-from paint import canary_fact, detect, semantic_facts, semantic_decode
-from semantic import symbols
+from paint import canary_fact, detect, semantic_facts, semantic_scan
 
 HERE = Path(__file__).resolve().parent
 MAX_TRACE = 1 << 20  # bytes of suspect text; larger input is refused, not truncated
@@ -43,12 +42,11 @@ def trace(text):
     rows = verified_rows()
     sids = sorted({r['sid'] for r in rows if r['event'] == 'maze_hit' and
                    r.get('status') == 200 and r.get('complete') is True})
-    obs = symbols(text)
     res = []
     for sid in sids:
         r = detect(key, sid, text)
         r['canary_fact_found'] = canary_fact(key, sid) in text
-        r['semantic'] = semantic_decode(obs, [semantic_facts(key, sid)])
+        r['semantic'] = semantic_scan(text, semantic_facts(key, sid))
         res.append(r)
     word = [r['session'] for r in res if r['verdict'] == 'MATCH']
     facts = [r['session'] for r in res if r['semantic']['matched']]
@@ -57,6 +55,18 @@ def trace(text):
         r.update(candidates=len(sids), matching_candidates=len(positive),
                  ambiguous=len(positive) > 1, word_matches=len(word), semantic_matches=len(facts))
     return sorted(res, key=lambda r: (-r['semantic']['matched'], -r['z']))
+
+
+def window_map(res):
+    """A846: which candidate(s) each matched window traces to, per channel. Word windows are sentence spans of the
+    text; semantic windows are spans of its fact-bearing sentences. A window naming two candidates is ambiguous."""
+    word, facts = {}, {}
+    for r in res:
+        for h in r.get('window_hits', ()):
+            word.setdefault(f"sentences {h['sentences'][0]}-{h['sentences'][1]}", []).append(r['session'])
+        for w in r['semantic'].get('windows', ()):
+            facts.setdefault(w, []).append(r['session'])
+    return {'word': word, 'semantic': facts}
 
 
 def group(rs=None, window=600):
@@ -181,7 +191,7 @@ def main():
             if len(data) > MAX_TRACE:
                 raise ValueError('trace input exceeds limit')
             rows = trace(data.decode('utf-8'))
-            print(json.dumps({'candidates': len(rows), 'results': rows}))
+            print(json.dumps({'candidates': len(rows), 'windows': window_map(rows), 'results': rows}))
             return 0
         else:
             rows = None

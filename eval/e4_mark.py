@@ -3,9 +3,11 @@
 E4 checks texts against sessions that never saw them. Each such "null check" has a small, exactly known chance of a
 false MATCH. Pooled over the run, the expected false-MATCH count is
 
-    mu = sum over checked texts of  checks x (seg_size + whole_size)
+    mu = sum over checked texts of  checks x (seg_size + whole_size + window sizes)
 
-  seg_size   = shipped tail[w*], w* = the smallest W whose tail is <= SEG_ALPHA (0 if none): the sentence test's size.
+  seg_size   = shipped tail[w*], w* = the smallest W whose tail is <= the sentence budget (0 if none): the sentence
+               test's size. The budget is SEG_ALPHA, or SEG_ALPHA_WINDOWED when the text has sliding windows (A846).
+  windows    = (A846) the same size for each sliding window's tail at WIN_ALPHA / number of windows.
   whole_size = exact null size of the whole-text rule (z >= 5 and 90% agreement); a slot position seen with both
                words of its pair contributes exactly one agree.
 
@@ -21,8 +23,9 @@ import paint
 P_FLOOR = 0.001  # pass iff P(Poisson(mu) >= k) >= P_FLOOR
 
 
-def seg_size(tail):
-    ws = [w for w, t in enumerate(tail) if t <= paint.SEG_ALPHA]
+def seg_size(tail, alpha=None):
+    alpha = paint.SEG_ALPHA if alpha is None else alpha
+    ws = [w for w, t in enumerate(tail) if t <= alpha]
     return tail[ws[0]] if ws else 0.0
 
 
@@ -40,9 +43,15 @@ def whole_size(slots):
 
 
 def text_size(text):
-    """Exact chance that one null check of `text` returns MATCH (sentence test + whole-text rule, Bonferroni)."""
+    """Exact chance that one null check of `text` returns MATCH (whole-text rule + sentence test + every sliding
+    window, Bonferroni)."""
     slots, _, tail, _ = paint._parse(text)
-    return seg_size(tail) + whole_size(slots)
+    wins = paint._windows(text)
+    if not wins:
+        return seg_size(tail) + whole_size(slots)
+    per = paint.WIN_ALPHA / len(wins)
+    return (seg_size(tail, paint.SEG_ALPHA_WINDOWED) + whole_size(slots)
+            + sum(seg_size(wt, per) for _, _, wt in wins))
 
 
 def poisson_sf(k, mu):
