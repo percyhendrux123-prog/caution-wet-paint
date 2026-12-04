@@ -1,0 +1,29 @@
+{
+  "date_utc": "2026-12-04",
+  "source": "AXIOM A824 host review (r4). This is a transcription of review observations, not a raw runner receipt or an independent rerun in the Space.",
+  "scope": "Synthetic localhost on stock macOS; kernel setting observed only, not changed.",
+  "runtime": {"os": "macOS 27.2.1", "python": "3.14.8", "kern.ipc.somaxconn": 128},
+  "baseline": {
+    "revision": "f0b7fc68ad635eafb80066acef3055a20bc13f33",
+    "command": "python3 eval/run_all.py E7 (from a git archive of this revision)",
+    "verdicts": ["PASS", "PASS", "PASS"],
+    "per_run": {"requests": 600, "http_429": 540, "http_200": 60, "resets": 0, "other": 0, "idle_rss_mb": 24, "peak_rss_range_mb": [31, 36]},
+    "scope_note": "A823's separate f0b7fc6 baseline rerun reached 166 MB on Linux, not on this host."
+  },
+  "candidate_before_followup": {
+    "revision": "6aab1d0b98127b42525aed32d3e3337a51199764",
+    "command": "python3 -W error eval/run_all.py E7",
+    "runs": [
+      {"source_receipt_stamp_utc": "20261204T040114", "verdict": "FAIL", "http_429": 517, "resets": 23},
+      {"source_receipt_stamp_utc": "20261204T040140", "verdict": "FAIL", "http_429": 536, "resets": 3, "broken_pipes": 1},
+      {"source_receipt_stamp_utc": "20261204T040205", "verdict": "FAIL", "http_429": 504, "resets": 36}
+    ],
+    "per_run": {"requests": 600, "burst_rows": 63, "burst_bytes": 22902, "ordinary_page_errors": 0},
+    "listen_128_test": {
+      "command": "python3 -W error -m unittest eval.test_a824.Hardening.test_200_simultaneous_connections_with_listen_128",
+      "verdict": "FAIL",
+      "example": {"clients": 200, "accepts": 133, "http_429": 113, "http_200": 20, "connection_resets": 61, "broken_pipes": 4, "other": 2}
+    }
+  },
+  "separate_control": {"release_pattern": "200 threads released together on an event against a bare accept loop, not the E7 client", "backlog": 128, "accepted": [139, 144, 150], "resets": [61, 55, 50]}
+}

@@ -104,7 +104,7 @@ These are separate from the historical results above. Older `eval/results.*` ref
 | E3 scripted | Word channel 10/10 for each of four transforms | Word channel 10/10 for each of four transforms (verbatim, sentence drop, shuffle, mix) |
 | E3 AI summary/paraphrase | Not rerun in A823; historical figures above are not comparable | Not run: Claude CLI unavailable. Host command `python3 eval/run_all.py E3 --ai-agent` attempts 24 per row. Do not substitute E10 results. |
 | E5 | 39 distinct labels in one same-IP group; other addresses in in-memory fixture only | 39 labels in one direct group; real loopback HTTP-hop fixture separated 12 + 1 labels by fixture address and ignored untrusted XFF. Not Nginx/Caddy certification. |
-| E7 | 540/600 burst 429; 814 rows **including** extra ramp; 166 MB peak RSS | 540/600 burst 429; 63 rows / 22,797 bytes for the **burst only**; 65 MB peak RSS, 0 normal-page errors. Burst-only rows are not directly comparable to prior burst-plus-ramp. |
+| E7 | 540/600 burst 429; 814 rows **including** extra ramp; 166 MB peak RSS in A823's **Linux** rerun | 540/600 burst 429; 63 rows / 22,797 bytes for the **burst only**; 65 MB peak RSS, 0 normal-page errors. Burst-only rows are not directly comparable to prior burst-plus-ramp. |
 | E8 / E6 Tier C | Local head caught 0/15; no witness | 16/16 witnessed-prefix edits caught with independently retained raw tip; 0/16 local-only. Negative control rewrote the unwitnessed tail and the same witness still passed. No TSA contacted. |
 | E10 | No equivalent fixture | 24/24 per deterministic row: verbatim, four erasures, two errors, and reordered formatting with one error and one erasure. Not a measurement of AI rewriting. |
 
@@ -124,7 +124,7 @@ E8 fixes the denominator in source: 16 separately rewritten prefix positions in 
 |---|---|---|
 | E3 / E10 | E3 word rows 10/10 each; no equivalent multi-fact test | E3 word rows 10/10 each; E10 24/24 in each deterministic row. Genuine summary and paraphrase still unmeasured. |
 | E5 | 39 labels in one shared-loopback group | 39 labels in one direct group; loopback proxy fixture separated 12 + 1 and ignored untrusted XFF. Not a native proxy test. |
-| E7 | 540/600 HTTP 429; 814 rows with extra ramp; 166 MB peak RSS | Each wave: 180 HTTP 429, 20 HTTP 200, 0 resets on Linux. Burst only: 63 rows / 22,899 bytes; 64.1 MB peak RSS. Log scopes differ. |
+| E7 | 540/600 HTTP 429; 814 rows with extra ramp; 166 MB peak RSS in A823's **Linux** rerun | Each wave: 180 HTTP 429, 20 HTTP 200, 0 resets on Linux. Burst only: 63 rows / 22,899 bytes; 64.1 MB peak RSS. Log scopes differ. |
 | E6 Tier C / E8 | 0/15 local head; no witness | E6 0/16 local-only; E8 16/16 caught in the independently witnessed prefix, 0/16 in its local-only control. Unwitnessed tail remains unprotected. |
 
 `AXL/1  A824 · UNSHIPPED · NEED AXIOM: host review, final macOS E7, native proxy validation and genuine opt-in E3. No release authorized.`
@@ -159,3 +159,22 @@ At `3b5a692`, a short scheduling pause only when an admitted connection brings t
 | E8 | A823 E6 Tier C local-only: 0/15 detected | Final Linux: 16/16 witnessed-prefix edits rejected, 0/16 local-only on the matching control. The tail remains unwitnessed. |
 
 `AXL/1  A824 · UNSHIPPED · NEED AXIOM: export the branch, run E7 and the listen(128) regression on stock macOS, and record the native verdict. No push, merge or deployment by appbuilder.`
+
+## A824 accept-only follow-up — 2026-12-04 UTC
+
+AXIOM's stock macOS 27.2.1 / Python 3.14.8 comparison used `kern.ipc.somaxconn=128` without changing it. The public `f0b7fc6` baseline passed `python3 eval/run_all.py E7` in **3/3** archive runs: **540** HTTP 429, **60** HTTP 200, **0** resets and **0** other outcomes per run, from **24 MB idle to 31–36 MB peak RSS**. The often-cited **166 MB** was A823's **Linux** rerun of `f0b7fc6`, not its macOS result. No macOS RSS improvement is established.
+
+On the same host, `6aab1d0` failed unchanged E7 in **3/3** runs: **23**, **3** and **36** resets out of 600; **517**, **536** and **504** HTTP 429s, respectively. The second run also had **1** broken pipe. Each run logged **63 burst rows / 22,902 bytes** and held ordinary-page errors at **0**; peak RSS reached **33 MB**. The unchanged `listen(128)` regression also failed there (AXIOM diagnostic: **133/200** accepts; **113** HTTP 429, **20** HTTP 200, **61** resets, **4** broken pipes and **2** other socket errors). A separate, harsher host control released clients together on an event against a bare accept loop and reported **50–61** resets out of 200. That is not the stock E7 workload or a verdict for the new candidate. The baseline/candidate comparison establishes an E7 regression on that Mac; the control is not grounds for relabeling a failure. See the [archived AXIOM review observations](eval/receipts/A824-host-r4-review-20261204.json) for both revisions.
+
+The new candidate isolates kernel accepts from admission and refusal. With one dispatcher deliberately held, `python3 -W error -m unittest eval.test_accept_handoff` verifies that the accept loop continues accepting, stops when its handoff fills, and resumes after the watchdog expires a queued read. The isolation check failed on `6aab1d0` on Linux, even though the timing-based `listen(128)` test passed there. The shipped E7 workload, thresholds and existing `listen(128)` test are unchanged. Stock macOS acceptance of the new revision is pending a three-run E7 check and the unchanged regression; record failures as failures.
+
+Linux, Python 3.12.3 at `3e7c4b1`: three serial `python3 -W error eval/run_all.py E7` runs ([1](eval/receipts/A824-accept-linux-20261204T041104.853354Z.json), [2](eval/receipts/A824-accept-linux-20261204T041125.576913Z.json), [3](eval/receipts/A824-accept-linux-20261204T041147.265955Z.json)) exited **0**. Each got **540** HTTP 429, **60** HTTP 200, **0** resets, **0** other burst outcomes and **0** ordinary-page errors; burst growth was **63–64 rows / 22,899–23,270 bytes**, with **156.0–160.4 MB** peak server RSS. An [earlier same-engine E7 smoke](eval/receipts/A824-accept-linux-20261204T040902.360706Z.json) also passed. The [full Linux run](eval/receipts/A824-accept-linux-20261204T041555.582374Z.json) exited **0**, **9/9** passes, **1,327** intact synthetic rows, port released and **0** model calls. The [41 strict unit tests and demo](eval/receipts/A824-accept-checks-20261204.json) passed, including the unchanged capped-backlog check.
+
+| Eval | Before this follow-up | Verified after this follow-up |
+|---|---|---|
+| E7 macOS | `f0b7fc6` passed 3/3 at 31–36 MB peak; `6aab1d0` failed 3/3 at 23 / 3 / 36 resets | Not rerun on stock macOS; no improvement claimed. |
+| E7 Linux | `6aab1d0` passed its three focused runs; 63–64 burst rows | `3e7c4b1` passed 3/3 serial focused runs and the full-suite E7, all at zero resets; 63–64 burst rows. |
+| E3 / E10 | AXIOM E3 match counts: semantic 24/24 on each real rewrite row; word 0/24 on each | Linux scripted E3/E10 passed; no further model calls. |
+| E5 / E8 | Loopback grouping and spoof check passed; 16/16 witnessed-prefix fixtures caught, 0/16 local-only | Linux full run reproduced both results. |
+
+`AXL/1  A824 · UNSHIPPED · NEED AXIOM: export a824-upgrades, independently review, archive the r4 raw host outputs where available, and rerun E7 three times plus listen(128) on stock macOS before any push or merge. No sysctl changes.`

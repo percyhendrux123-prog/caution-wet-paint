@@ -1,0 +1,16 @@
+{
+  "date_utc": "2026-12-04",
+  "scope": "Synthetic localhost and socket-pair fixtures only. No external services, native proxy checks or model calls.",
+  "runtime": {"os": "Linux", "python": "3.12.3"},
+  "engine_revision": "3e7c4b1607c6083e1b111a1b6d432c7871d65b89",
+  "harness_revision": "3e7c4b1607c6083e1b111a1b6d432c7871d65b89",
+  "checks": [
+    {"command": "python3 -W error -m unittest discover -s eval", "exit": 0, "tests": 27, "observed": "Original 200-client listen(128) test, refusal-drain, fixed-window, stalled-ledger and new handoff isolation and expiry tests passed."},
+    {"command": "python3 -W error -m unittest discover -s claude-plugin/tests", "exit": 0, "tests": 11},
+    {"command": "python3 -W error -m unittest discover -s hermes-plugin/tests", "exit": 0, "tests": 3},
+    {"command": "python3 -W error run_demo.py", "exit": 0, "observed": "verified_local (12 synthetic rows); edited fixture rejected; token endpoint returned 401; trace fixture matched."},
+    {"command": "python3 -W error -m unittest -v eval.test_accept_handoff", "engine_revision": "6aab1d0b98127b42525aed32d3e3337a51199764", "exit": 1, "observed": "New admission-isolation test on the unchanged prior engine: accept loop waited for admission."},
+    {"command": "git diff --exit-code 6aab1d0 -- eval/e7_load.py eval/test_a824.py eval/run_all.py", "exit": 0, "observed": "Existing listen(128) test, E7 workload and pass mark, and runner unchanged."},
+    {"command": "hermes -p codereview chat --query-file eval/out/A824-accept-review-brief.md -Q", "exit": 127, "observed": "hermes: command not found. No native review verdict."}
+  ]
+}
