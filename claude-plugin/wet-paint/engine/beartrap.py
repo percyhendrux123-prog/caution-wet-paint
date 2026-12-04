@@ -8,8 +8,9 @@ import json
 import math
 import os
 from pathlib import Path
+import queue
 import re
-import selectors
+import select
 import socket
 import sys
 import threading
@@ -180,6 +181,7 @@ class Server(ThreadingHTTPServer):
     request_queue_size = 512
     max_pending_accepts = 256
     dispatch_workers = 4
+    accept_linger = 0.02  # seconds a burst batch may keep draining before admission wakes
     max_pending_buckets = 16
     max_reject_drains = 256
     reject_drain_secs = 0.2
@@ -203,8 +205,13 @@ class Server(ThreadingHTTPServer):
         self.active, self.guard = {}, threading.Lock()
         self.requests, self.reject_drains = deque(), deque()
         self.requests_ready = threading.Condition(self.guard)
+        # Accept handoff: deque append/popleft are atomic, and SimpleQueue is a C-level wakeup, so the
+        # accept loop takes no Python lock or Condition per connection. incoming_ready is never taken
+        # on the hot path; it remains for observers that wait on len(incoming).
         self.incoming = deque()
+        self.incoming_tokens = queue.SimpleQueue()
         self.incoming_ready = threading.Condition()
+        self.accept_lock = threading.Lock()  # start/stop handshake only
         self.accept_stop, self.accept_stopped = threading.Event(), threading.Event()
         self.accept_started = False
         self.window, self.counters = math.floor(time.monotonic() / interval), {'maze': 0, 'connection': 0}
@@ -228,57 +235,86 @@ class Server(ThreadingHTTPServer):
             raise
 
     def serve_forever(self, poll_interval=0.05):
-        """Drain ready accepts in batches; do not admit, respond or close here."""
+        """Accept-only loop with a lock-free bounded handoff. No admission, writes or closes here.
+
+        A burst is drained in one batch: a blocking accept() for the first connection, then
+        nonblocking accepts until the kernel queue is empty, and only then are the dispatchers woken.
+        Handing off each connection as it arrived woke admission threads mid-burst; they competed for
+        the GIL and slowed the drain enough to overflow a 128-entry listen queue on macOS.
+        """
+        with self.accept_lock:
+            if self.accept_stop.is_set():
+                return
+            self.accept_started = True
+        incoming, tokens, stop = self.incoming, self.incoming_tokens, self.accept_stop
+        limit, accept, listener = self.max_pending_accepts, self.get_request, self.socket
         try:
-            with selectors.DefaultSelector() as selector:
-                with self.incoming_ready:
-                    if self.accept_stop.is_set():
-                        return
-                    self.accept_started = True
-                    self.socket.setblocking(False)
-                    selector.register(self, selectors.EVENT_READ)
-                while not self.accept_stop.is_set():
-                    with self.incoming_ready:
-                        self.incoming_ready.wait_for(lambda: len(self.incoming) < self.max_pending_accepts
-                                                     or self.accept_stop.is_set())
-                    if self.accept_stop.is_set():
-                        break
+            while not stop.is_set():
+                room = limit - len(incoming)  # single producer: only falls while we wait
+                if room <= 0:
+                    stop.wait(0.001)  # dispatch pool saturated; the kernel backlog holds the rest
+                    continue
+                batch = []
+                listener.setblocking(True)  # wait in the syscall with the GIL released
+                while len(batch) < room:
                     try:
-                        request, addr = self.get_request()
+                        batch.append(accept())
                     except BlockingIOError:
-                        # Poll only between batches, when the kernel queue is empty.
-                        selector.select(poll_interval)
-                        continue
+                        # Kernel queue empty. Inside a burst, wait briefly (GIL released) for the next
+                        # arrival before waking admission; a lone connection is handed off at once.
+                        wait = self.accept_linger - (time.perf_counter() - started)
+                        if len(batch) > 1 and wait > 0 and select.select([listener], [], [], wait)[0]:
+                            continue
+                        break
                     except ConnectionAbortedError:
                         continue  # the peer left before accept completed
                     except OSError:
-                        self.accept_stop.wait(0.01)  # avoid a hot loop on resource exhaustion
-                        continue
-                    with self.incoming_ready:
-                        self.incoming.append((request, addr, time.monotonic() + self.read_secs))
-                        self.incoming_ready.notify()
+                        if not batch and not stop.is_set():
+                            stop.wait(0.01)  # avoid a hot loop on resource exhaustion
+                        break
+                    if len(batch) == 1:
+                        first = time.monotonic()  # the read deadline starts at the earliest accept
+                        started = time.perf_counter()
+                        listener.setblocking(False)
+                if stop.is_set():
+                    for request, _ in batch:
+                        self.shutdown_request(request)  # includes the shutdown wake-up connection
+                    break
+                if not batch:
+                    continue
+                deadline = first + self.read_secs
+                for request, addr in batch:
+                    incoming.append((request, addr, deadline))
+                for _ in batch:
+                    tokens.put(None)
         finally:
             self.accept_stopped.set()
 
     def shutdown(self):
-        with self.incoming_ready:
+        with self.accept_lock:
             self.accept_stop.set()
-            self.incoming_ready.notify_all()
             started = self.accept_started
-        if started:
-            self.accept_stopped.wait()
+        for _ in range(self.dispatch_workers):
+            self.incoming_tokens.put(None)
+        if not started:
+            return
+        # A blocking accept() has no portable interrupt, so wake it with one loopback connection.
+        while not self.accept_stopped.wait(0.05):
+            try:
+                socket.create_connection(self.server_address[:2], timeout=0.2).close()
+            except OSError:
+                pass
 
     def dispatch(self):
         # A small fixed pool owns admission and cap refusals, including socket writes.
         while True:
-            with self.incoming_ready:
-                self.incoming_ready.wait_for(lambda: self.incoming or self.accept_stop.is_set())
-                if self.accept_stop.is_set():
-                    return
-                was_full = len(self.incoming) == self.max_pending_accepts
+            self.incoming_tokens.get()
+            if self.accept_stop.is_set():
+                return
+            try:
                 request, addr, deadline = self.incoming.popleft()
-                if was_full:
-                    self.incoming_ready.notify_all()
+            except IndexError:
+                continue  # the watchdog already expired it
             try:
                 request.setblocking(True)  # accept() inheritance varies across platforms
                 self.process_request(request, addr, deadline)
@@ -390,12 +426,18 @@ class Server(ThreadingHTTPServer):
     def maintenance(self):
         while not self.done.wait(0.05):
             now = time.monotonic()
-            with self.incoming_ready:
-                expired = []
-                while self.incoming and self.incoming[0][2] <= now:
-                    expired.append(self.incoming.popleft()[0])
-                if expired:
-                    self.incoming_ready.notify_all()
+            expired = []
+            while True:  # lock-free: dispatchers may pop concurrently
+                try:
+                    if self.incoming[0][2] > now:
+                        break
+                    item = self.incoming.popleft()
+                except IndexError:
+                    break
+                if item[2] > now:  # a dispatcher took the expired head first
+                    self.incoming.appendleft(item)
+                    break
+                expired.append(item[0])
             for req in expired:
                 self.shutdown_request(req)
             with self.guard:
@@ -448,9 +490,11 @@ class Server(ThreadingHTTPServer):
                 req.close()
             self.requests_ready.notify_all()
             self.buckets_ready.notify_all()
-        with self.incoming_ready:
-            incoming, self.incoming = self.incoming, deque()
-        for req, _, _ in incoming:
+        while True:
+            try:
+                req = self.incoming.popleft()[0]
+            except IndexError:
+                break
             self.shutdown_request(req)
         if self.watchdog.is_alive():
             self.watchdog.join()
