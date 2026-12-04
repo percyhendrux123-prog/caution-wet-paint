@@ -227,15 +227,15 @@ class Server(ThreadingHTTPServer):
                 self.peak_handlers = max(self.peak_handlers, len(self.active))
                 self.requests.append((request, addr))
                 self.requests_ready.notify()
-                yield_to_workers = len(self.active) * 4 >= self.handlers * 3 and len(self.requests) > 1
+                near_capacity = len(self.active) * 4 >= self.handlers * 3
             else:
                 self._reject_locked('connection')
         if not admitted:
             self.reject_connection(request)
-        elif yield_to_workers:
-            # Under a burst, let ready workers clear parsed requests instead of
-            # filling the last slots while the accept thread keeps winning the GIL.
-            time.sleep(0)
+        elif near_capacity:
+            # Leave a short scheduling window for workers before taking the last
+            # slots. Hard-cap rejections above never pause or wait for a worker.
+            time.sleep(0.001)
 
     def reject_connection(self, request):
         # A fresh socket gets one tiny nonblocking response on the accept thread.
