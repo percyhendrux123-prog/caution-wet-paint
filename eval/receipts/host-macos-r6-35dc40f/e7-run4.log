@@ -1,0 +1,4 @@
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.042s, p95 0.003s over 141 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+
+Port 8798 free: True; chain intact: True (85 rows); AI calls: 0; results -> eval/results-20261204T045734.638452Z.json

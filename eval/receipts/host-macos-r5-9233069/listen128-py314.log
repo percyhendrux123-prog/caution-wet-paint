@@ -1,0 +1,9 @@
+    self.assertEqual(srv.accepted, clients, diagnostic)
+AssertionError: 135 != 200 : Counter({429: 115, 'ConnectionResetError': 65, 200: 20}); accepted=135, maze 429 writes=115, connection cap rejections=0
+FAILED (failures=1)
+    self.assertEqual(srv.accepted, clients, diagnostic)
+AssertionError: 134 != 200 : Counter({429: 114, 'ConnectionResetError': 65, 200: 20, 'BrokenPipeError': 1}); accepted=134, maze 429 writes=114, connection cap rejections=0
+FAILED (failures=1)
+    self.assertEqual(srv.accepted, clients, diagnostic)
+AssertionError: 136 != 200 : Counter({429: 116, 'ConnectionResetError': 64, 200: 20}); accepted=136, maze 429 writes=116, connection cap rejections=0
+FAILED (failures=1)

@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_200_simultaneous_connections_with_listen_128 (eval.test_a824.Hardening.test_200_simultaneous_connections_with_listen_128)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/eval/test_a824.py", line 373, in test_200_simultaneous_connections_with_listen_128
+    self.assertEqual(srv.accepted, clients, diagnostic)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 145 != 200 : Counter({429: 125, 'ConnectionResetError': 53, 200: 20, 'BrokenPipeError': 2}); accepted=145, maze 429 writes=125, connection cap rejections=0
+
+----------------------------------------------------------------------
+Ran 1 test in 5.265s
+
+FAILED (failures=1)

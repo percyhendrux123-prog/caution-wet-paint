@@ -1,0 +1,70 @@
+== env: 27.2.1 arm64 Python 3.14.8 somaxconn=128
+== E7 run 1 [2026-12-04T04:55:51Z] load={ 2.56 2.58 2.70 } head=35dc40f dirty=0
+exit=0
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.060s, p95 0.007s over 154 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+eval/results-20261204T045617.979775Z.json
+== E7 run 2 [2026-12-04T04:56:17Z] load={ 2.27 2.52 2.68 } head=35dc40f dirty=0
+exit=0
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.069s, p95 0.006s over 146 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+eval/results-20261204T045643.780872Z.json
+== E7 run 3 [2026-12-04T04:56:43Z] load={ 2.92 2.67 2.72 } head=35dc40f dirty=0
+exit=0
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.064s, p95 0.002s over 146 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+eval/results-20261204T045709.304805Z.json
+== E7 run 4 [2026-12-04T04:57:09Z] load={ 2.83 2.66 2.72 } head=35dc40f dirty=0
+exit=0
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.042s, p95 0.003s over 141 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+eval/results-20261204T045734.638452Z.json
+== E7 run 5 [2026-12-04T04:57:34Z] load={ 2.77 2.65 2.72 } head=35dc40f dirty=0
+exit=0
+== E7 (drip 0.5) ...
+   E7: PASS - normal pages during load: max 0.027s, p95 0.002s over 142 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22902 bytes
+eval/results-20261204T045800.461094Z.json
+== listen128 run 1 [2026-12-04T04:58:00Z] load={ 3.71 2.89 2.80 } head=35dc40f dirty=0
+exit=1
+AssertionError: 145 != 200 : Counter({429: 125, 'ConnectionResetError': 53, 200: 20, 'BrokenPipeError': 2}); accepted=145, maze 429 writes=125, connection cap rejections=0
+== listen128 run 2 [2026-12-04T04:58:05Z] load={ 3.49 2.86 2.79 } head=35dc40f dirty=0
+exit=1
+AssertionError: 143 != 200 : Counter({429: 123, 'ConnectionResetError': 54, 200: 20, 'BrokenPipeError': 2, 'OSError': 1}); accepted=143, maze 429 writes=123, connection cap rejections=0
+== listen128 run 3 [2026-12-04T04:58:11Z] load={ 3.37 2.84 2.78 } head=35dc40f dirty=0
+exit=1
+AssertionError: 139 != 200 : Counter({429: 119, 'ConnectionResetError': 59, 200: 20, 'OSError': 1, 'BrokenPipeError': 1}); accepted=139, maze 429 writes=119, connection cap rejections=0
+== bare-accept control run 1 [2026-12-04T04:58:16Z] load={ 3.32 2.85 2.78 } head=35dc40f dirty=0
+tight accepted 135 {'ConnectionResetError': 64, 'BrokenPipeError': 1, 'ok': 135}
+== bare-accept control run 2 [2026-12-04T04:58:18Z] load={ 3.32 2.85 2.78 } head=35dc40f dirty=0
+tight accepted 136 {'ConnectionResetError': 64, 'ok': 136}
+== bare-accept control run 3 [2026-12-04T04:58:20Z] load={ 3.32 2.85 2.78 } head=35dc40f dirty=0
+tight accepted 138 {'ConnectionResetError': 61, 'BrokenPipeError': 1, 'ok': 138}
+== unit suites [2026-12-04T04:58:23Z] load={ 3.14 2.82 2.77 } head=35dc40f dirty=0
+eval exit=1
+Ran 27 tests in 10.875s
+
+FAILED (failures=1)
+claude exit=0
+Ran 11 tests in 10.406s
+
+OK
+== demo
+demo exit=0
+chain: verified_local (12 rows); edited fixture rejected: True
+polite bot or person entered maze: False; fake token returned 401; trace fixture matched
+lab folder: <repo>/lab/run-c57vus_n
+hermes exit=0
+Ran 3 tests in 11.011s
+
+OK
+== full run_all [2026-12-04T04:59:05Z] load={ 2.59 2.71 2.74 } head=35dc40f dirty=0
+<bench>/gates.sh: line 30: 51933 Terminated: 15          $PY -W error eval/run_all.py > "$OUT/full.log" 2>&1
+exit=143
+AI observations skipped (no --ai-agent command supplied).
+== E1 (drip 0.02) ...
+   E1: PASS - 0 maze entries (browser OK; 4 robots-obeying crawlers + 1 visible-links person; 4 robots.txt reads logged)
+== E2 (drip 0.02) ...
+   E2: PASS - naive crawler: 58 individual + 0 aggregate / 58 requests, depth 3, 0x429, peak concurrency 1, chain OK; robots-ignoring crawler: 12 individual + 0 aggregate / 12 requests, depth 11, 0x429, peak concurrency 1, chain OK; header-rotating crawler: 29 individual + 0 aggregate / 29 requests, depth 28, 0x429, peak concurrency 1, chain OK; async 50-way crawler: 106 individual + 325 aggregate / 431 requests, depth 7, 325x429, peak concurrency 43, chain OK | AI robots.txt text-only observation: skipped (no --ai-agent command supplied)
+== E3 (drip 0.02) ...
+eval/results-20261204T045800.461094Z.json
+== done [2026-12-04T05:07:07Z] load={ 2.06 2.18 2.44 } head=35dc40f dirty=0

@@ -178,3 +178,39 @@ Linux, Python 3.12.3 at `3e7c4b1`: three serial `python3 -W error eval/run_all.p
 | E5 / E8 | Loopback grouping and spoof check passed; 16/16 witnessed-prefix fixtures caught, 0/16 local-only | Linux full run reproduced both results. |
 
 `AXL/1  A824 · UNSHIPPED · NEED AXIOM: export a824-upgrades, independently review, archive the r4 raw host outputs where available, and rerun E7 three times plus listen(128) on stock macOS before any push or merge. No sysctl changes.`
+
+## A824 host round 6: blocking accept batch on macOS — 2026-12-04 UTC
+
+AXIOM ran this round on the host because the failure appears only on macOS. Platform: macOS 27.2.1 arm64, Python 3.14.8, `kern.ipc.somaxconn=128` (unchanged). Runs were serial with nothing else on port 8798, and each run's 1-minute load average is in its log. Engine revision: `35dc40f`. All three engine copies are byte-identical. Tests, E7 workload and pass marks are unchanged from `9233069`.
+
+**Archived failure, r5 at `9233069`** ([receipts](eval/receipts/host-macos-r5-9233069/)): E7 passed **2 of 8** runs. Serial: PASS, FAIL (31 resets), PASS. In the same session, interleaved with shipped `f0b7fc6`: `f0b7fc6` passed **5/5** (540 x 429, 0 other, RSS 24 -> 31–34 MB) and `9233069` passed **0/5** (**2, 24, 29, 30, 25** resets). The unchanged `listen(128)` test failed **3/3** (accepted 135/134/136 of 200, about 65 resets, 0 connection-cap rejections). The raw r4 runner outputs for `6aab1d0` are now in [eval/receipts/host-macos-r4-6aab1d0/](eval/receipts/host-macos-r4-6aab1d0/).
+
+**Cause, measured.** `eval/bench/bench_burst.py` sends a 200-way barrier burst shaped like E7. With `BENCH_SERVER=eval/bench/timed_main.py`, it timestamps every `accept()` inside the server. The archived comparison is the table below. In exploratory runs that were not archived, a first candidate drained a burst in 20–35 ms against `f0b7fc6`'s 12–18 ms. That candidate used a blocking accept with a lock-free per-connection handoff and no batching. In one overflowing wave, the server's own accept counter showed **171/200**, so the resets were kernel listen-queue drops before userspace accept. A smaller interpreter switch interval made it worse. The working explanation is that admission threads, woken during the burst, compete with the accept loop for the GIL. An intermediate 3 ms batch window is archived as [accept-bench-linger3ms-candidate.jsonl](eval/receipts/host-macos-r6-35dc40f/accept-bench-linger3ms-candidate.jsonl): 0 resets, but slower than `f0b7fc6` in most waves.
+
+**Change.** The accept loop now blocks in `accept()` with the GIL released, drains the kernel queue with nonblocking accepts, and wakes the dispatch pool once per batch. The handoff is a `deque` with a `SimpleQueue` wake-up, with no Condition taken per accept. Inside a burst the loop may keep draining for up to **20 ms** (`accept_linger`) before admission wakes. A lone connection is handed off at once. The pending bound, the read deadline (counted from the earliest accept in the batch), the fixed dispatch and handler pools, refusal drains and aggregated 429 buckets are unchanged. A blocking accept has no portable interrupt, so shutdown wakes it with one loopback connection.
+
+**Acceptor throughput** ([accept-bench-final.jsonl](eval/receipts/host-macos-r6-35dc40f/accept-bench-final.jsonl); 3 interleaved runs x 3 waves; span from first to last accept of a 200-connection burst):
+
+| Revision | Accept span per burst | Median accepts/s | Waves with resets |
+|---|---|---|---|
+| `f0b7fc6` (shipped) | 12.3–20.2 ms | 10,526 | 0/9 |
+| `9233069` (r5) | 17.6–35.5 ms | 6,254 | 3/9 (18 resets) |
+| `35dc40f` (this round) | 10.3–24.2 ms | 13,333 | 0/9 |
+
+**Gates at `35dc40f`** ([logs and runner outputs](eval/receipts/host-macos-r6-35dc40f/); reproduce with `PY=python3.14 bash eval/bench/host_gates.sh`):
+
+- E7, `python3 -W error eval/run_all.py E7`, serial: **PASS 5/5**. Every run got **540** HTTP 429, **60** HTTP 200, **0** resets and **0** other outcomes, with **0** normal-page errors and **63 rows / 22,902 bytes** of burst evidence. RSS went from **30 MB** idle to a **33 MB** peak. Load at start: 2.27–2.92.
+- E7 interleaved with `f0b7fc6`, 3 runs each, same session ([log](eval/receipts/host-macos-r6-35dc40f/interleaved-e7.log)): both passed **3/3** with 0 resets. RSS: `f0b7fc6` 24 -> 31–35 MB, `35dc40f` 30 -> 33–34 MB. Normal-page max latency: `f0b7fc6` 0.007–0.012 s, `35dc40f` 0.036–0.086 s, all under E7's 1 s mark. The 20 ms batch window and fixed pools explain the higher max; p95 was 0.002–0.005 s.
+- Full run, `python3 -W error eval/run_all.py`: exit **0**, **9/9** scripted evals passed (E7 inside it also had 0 resets), **1,329** intact synthetic rows, port released, **0** AI calls. Wall time was **1,180 s**, against **743 s** for AXIOM's `587f690` host run. A 60-request sequential probe showed the same per-request time on `587f690`, `9233069` and `35dc40f` (36–41 s each). The difference is attributed to host conditions, not to this change, but this is not proven. An earlier full run was stopped by AXIOM during E3 after it was misread as a hang. A stack dump showed it was progressing normally. Its partial log is archived as [full-run-aborted-by-operator.log](eval/receipts/host-macos-r6-35dc40f/full-run-aborted-by-operator.log). Two debug-instrumented E3 runs from a dirty tree are excluded.
+- Strict units (`-W error`): Claude plugin **11/11** and Hermes plugin **3/3** OK. Eval discover ran **27** tests with **1** failure, the `listen(128)` test below. Demo exit 0: verified_local, edited fixture rejected, 401, trace matched.
+- `listen(128)` regression, unchanged: **FAIL 3/3**. It accepted **145, 143, 139** of 200 (53–59 resets, 0 connection-cap rejections). Same session, bare tight-accept control (`python3 eval/a824_darwin_accept_control.py tight`): **135, 136, 138** accepted (61–64 resets). A scratch run of the same test with `f0b7fc6`'s two-line acceptor substituted accepted **150, 136, 134**, so the shipped acceptor fails it on macOS too. The test's clients share the server's process and GIL, and the kernel queue caps at 128. On stock macOS this test is not reachable by any Python accept loop measured here. It stays a FAIL on Darwin; the test was not edited or skipped. The strict 0-reset assertion remains the Linux bar.
+
+Memory: the **166 MB** figure was A823's **Linux** rerun of `f0b7fc6`. On this Mac, `f0b7fc6` peaks at **31–36 MB** and `35dc40f` at **33–34 MB**, with about **6 MB** higher idle RSS (30 vs 24 MB) from the pre-spawned pools. No memory improvement over `f0b7fc6` is claimed.
+
+| Eval (macOS) | Before this round | After this round (`35dc40f`) |
+|---|---|---|
+| E7 | `9233069` 2/8 PASS (0/5 interleaved); `6aab1d0` 0/3; `f0b7fc6` 8/8 | **5/5** serial + **3/3** interleaved + full-run E7 PASS, all at 0 resets |
+| `listen(128)` test | FAIL 3/3 (134–136 accepted) | FAIL 3/3 (139–145 accepted); bare control 135–138; `f0b7fc6` acceptor 134–150 |
+| Full suite | `587f690` host: E7 FAIL | 9/9 PASS, exit 0 |
+
+`AXL/1  A824 · UNSHIPPED · NEED AXIOM: independent review of 35dc40f, then the 5x E7 interleaved with f0b7fc6. No push, merge or deploy.`
