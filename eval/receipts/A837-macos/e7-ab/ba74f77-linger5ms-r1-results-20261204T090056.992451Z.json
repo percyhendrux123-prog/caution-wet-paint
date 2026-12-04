@@ -1,0 +1,88 @@
+{
+  "ran_at": "2026-12-04T09:00:34.093810+00:00",
+  "total_secs": 22.9,
+  "port": 8798,
+  "port_free_after": true,
+  "live_log_rows": 85,
+  "live_log_chain_intact_at_end": true,
+  "ai_calls": 0,
+  "code_sha256_prefix": {
+    "paint.py": "5ae349be1577",
+    "beartrap.py": "6dc1029d6eae",
+    "evidence.py": "bbf2d1b12af9"
+  },
+  "results": [
+    {
+      "id": "E7",
+      "name": "Our cost",
+      "pass_mark": "normal pages < 1 s; cap returns 429 with zero resets; RSS < 200 MB",
+      "measured": "normal pages during load: max 0.014s, p95 0.002s over 211 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Darwin); server RSS 30 MB idle -> 33 MB peak; burst evidence 63 rows / 22905 bytes",
+      "pass": true,
+      "evidence": "3 waves x 200 simultaneous connections at drip 0.5; log rows added 85 (maze_hit 80); chain intact after: True",
+      "details": {
+        "waves": [
+          {
+            "wave": 1,
+            "wall_secs": 4.5,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.48
+          },
+          {
+            "wave": 2,
+            "wall_secs": 4.5,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.48
+          },
+          {
+            "wave": 3,
+            "wall_secs": 4.59,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 4.56
+          }
+        ],
+        "burst_connection_resets": 0,
+        "burst_other_outcomes": 0,
+        "platform": "Darwin",
+        "listen_backlog_requested": 512,
+        "ramped_200_exploratory": {
+          "200": 20,
+          "429": 180
+        },
+        "baseline_pages_before_load": 6,
+        "normal_pages_latency": {
+          "n": 211,
+          "max": 0.0141,
+          "median": 0.0011,
+          "p95": 0.0023,
+          "errors": []
+        },
+        "rss_mb": {
+          "idle": 30.3,
+          "peak": 33.3
+        },
+        "lat_pass": true,
+        "cap_pass": true,
+        "mem_pass": true,
+        "chain_intact_after": true,
+        "log_rows_added_with_ramp": 85,
+        "burst_rows": 63,
+        "burst_bytes": 22905,
+        "burst_rejection_buckets": 3,
+        "burst_aggregated_rejections": 540,
+        "burst_record_limits": true,
+        "peak_handlers": 73,
+        "retained_canaries_sampled": 3
+      },
+      "secs": 22.8
+    }
+  ]
+}

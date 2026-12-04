@@ -1,0 +1,77 @@
+{
+  "ran_at": "2026-12-04T09:01:19.572148+00:00",
+  "total_secs": 27.2,
+  "port": 8798,
+  "port_free_after": true,
+  "live_log_rows": 816,
+  "live_log_chain_intact_at_end": true,
+  "ai_calls": 0,
+  "code_sha256_prefix": {
+    "paint.py": "10f49e350c7d",
+    "beartrap.py": "47c1de2d4479",
+    "evidence.py": "b0f15521dad2"
+  },
+  "results": [
+    {
+      "id": "E7",
+      "name": "Our cost",
+      "pass_mark": "normal pages < 1 s; cap returns 429; RSS < 200 MB",
+      "measured": "normal pages during load: max 0.019s, p95 0.002s over 250 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 other); server RSS 24 MB idle -> 31 MB peak",
+      "pass": true,
+      "evidence": "3 waves x 200 simultaneous connections at drip 0.5; log rows added 816 (maze_hit 800); chain intact after: True",
+      "details": {
+        "waves": [
+          {
+            "wave": 1,
+            "wall_secs": 5.59,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 5.58
+          },
+          {
+            "wave": 2,
+            "wall_secs": 5.65,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 5.64
+          },
+          {
+            "wave": 3,
+            "wall_secs": 5.65,
+            "status_counts": {
+              "429": 180,
+              "200": 20
+            },
+            "max_held_secs": 5.63
+          }
+        ],
+        "ramped_200_exploratory": {
+          "200": 20,
+          "429": 180
+        },
+        "baseline_pages_before_load": 6,
+        "normal_pages_latency": {
+          "n": 250,
+          "max": 0.0186,
+          "median": 0.0011,
+          "p95": 0.002,
+          "errors": []
+        },
+        "rss_mb": {
+          "idle": 23.8,
+          "peak": 31.2
+        },
+        "lat_pass": true,
+        "cap_pass": true,
+        "mem_pass": true,
+        "chain_intact_after": true,
+        "log_rows_added": 816
+      },
+      "secs": 27.0
+    }
+  ]
+}

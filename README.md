@@ -13,8 +13,9 @@ python3 -m unittest discover -s eval
 python3 -m unittest discover -s claude-plugin/tests
 python3 -m unittest discover -s hermes-plugin/tests
 python3 eval/run_all.py                     # full scripted suite; Chrome/Chromium for E1, ps for E7
-python3 eval/run_all.py E3 E5 E7 E8 E10     # focused A824 run
+python3 eval/run_all.py E3 E5 E7 E8 E10 E11 # focused run
 python3 eval/run_all.py E3 --ai-agent       # explicit opt-in, defaults to local Claude Code
+python3 eval/run_all.py E3 --ai-agent --ai-rows sanitize,unwatermark   # E3b adversarial rows only
 ```
 
 Use `--ai-agent 'COMMAND ARGS'` to select a trusted tool-disabled command that reads synthetic text on stdin. The opt-in can contact a provider and use subscription quota. Do not supply a visitor log, user data, or credentials. Command failures and empty responses are separate observations, not valid model rewrites; the deterministic results are not a substitute. No AI calls run by default. E1's bot user agents are simulations, not real provider crawlers. See [dated eval results](EVAL-RESULTS.md), [synthetic run receipts](eval/receipts/README.md) and [the historical plan](EVAL-PLAN.md) for the original benchmark.
@@ -45,8 +46,24 @@ Optional **RFC 3161** using a trusted TSA and OpenSSL (not required by the engin
 
 [Loopback proxy examples and operating limits](deploy/README.md) describe trusted CIDRs, streaming headers, deadlines, storage quota, rotation and rejection buckets. E5's synthetic HTTP hop is not a native-daemon test. E7 fails on connection resets; a passing run does not guarantee the same result on another OS or establish hosting capacity. The backend does not scan or contact a visitor and the decoy contains no instructions for the visitor's AI.
 
-Earlier A824 candidates (`587f690`, `6aab1d0`, `9233069`) failed E7 on macOS. This revision blocks in `accept()`, drains a burst as one batch and hands it to a fixed pool without a lock per accept. On macOS 27.2.1 with `somaxconn=128`, E7 passed 5/5 serial runs and 3/3 runs interleaved with the shipped `f0b7fc6`, all at 0 resets. The full suite passed 9/9. Reproduce with `python3 -W error eval/run_all.py E7`, or `bash eval/bench/host_gates.sh` for the whole gate set. The in-process `listen(128)` unit test still fails on macOS, and so does a bare accept loop under the same burst; it passes on Linux. See the [dated macOS results](EVAL-RESULTS.md#a824-host-round-6-blocking-accept-batch-on-macos--2026-12-04-utc). The shipped baseline's 166 MB peak was a Linux observation; on macOS both builds peak at about 31–36 MB, and no memory improvement is claimed.
+Earlier A824 candidates (`587f690`, `6aab1d0`, `9233069`) failed E7 on macOS. The current accept loop (engine unchanged since `ba74f77`) blocks in `accept()`, drains a burst as one batch and hands it to a fixed pool without a lock per accept. On macOS 27.2.1 with `somaxconn=128` it passes E7 at 0 resets; the [current results](EVAL-RESULTS.md) are bound to the commit they ran on. The `listen(128)` regression sends its 200-connection burst from a separate process (`eval/burst_client.py`), so it measures the kernel queue and the accept loop rather than GIL contention inside the test. It has no platform skip and passed 3/3 on this Mac under Python 3.14 and 3/3 under 3.9. It also passed with the older `6aab1d0` and `9233069` acceptors that failed E7 here, so it is a floor check; E7 remains the macOS gate. Reproduce with `python3 -W error eval/run_all.py E7`, or `bash eval/bench/host_gates.sh` for the whole gate set. The shipped baseline's 166 MB peak was a Linux observation; on macOS both builds peak at about 31–36 MB, and no memory improvement is claimed.
+
+**Latency cost of the burst window.** While a burst is arriving, the loop keeps draining for up to 20 ms (`accept_linger`) before waking admission; a lone connection is handed off at once. In an interleaved A/B on this Mac (6 E7 runs each), the ordinary-page **max** during E7 bursts was 0.022–0.164 s against 0.005–0.019 s for `f0b7fc6`; **p95** stayed at 0.002–0.007 s against 0.002–0.003 s. All runs were far under E7's 1 s mark. A 5 ms window and no window each reset connections in 1 of 3 runs, so 20 ms stays. The full-suite wall-time gap (743 s vs 1,180 s) did not reproduce: interleaved, the current engine took 814–1,137 s and `f0b7fc6` 884–1,432 s. See [the A/B](EVAL-RESULTS.md#latency-and-wall-time-ab-f0b7fc6-vs-ba74f77).
 
 The bundled [Claude Code](claude-plugin/wet-paint/README.md) and [Hermes](hermes-plugin/README.md) plugins run the same local engine. The [guide-only plugin](claude-plugin/wet-paint-directory/README.md) ships no runnable demo.
+
+## Limits
+
+Measured, not projected; details and receipts are in [EVAL-RESULTS](EVAL-RESULTS.md#known-limits-current).
+
+- **An adversarial rewrite defeats tracing.** When local Claude Code was told to keep only verifiable facts and strip numbers, dates, IDs and fictional entities, the semantic channel traced **0/24** and the word channel 0/24. Summary, paraphrase and a generic "remove any watermark" rewrite traced 24/24 on the semantic channel.
+- **A text mixing two sessions' full fact sets** traces to neither session on the semantic channel (E11, 0/200).
+- **E4 failed once** on the final run: 1 false word-channel MATCH in 100,000 mixed-text checks. A 10,000,000-check follow-up found 0. The 0-per-run pass mark fails about 1–2% of runs even at the stated 1-in-7-million sentence-test budget.
+- The semantic channel had 0 false matches in 492,000 checks of unrelated texts and other sessions' copies (E11). That is a fixture measurement, not a fleet error rate.
+
+## Roadmap (parked, not in this revision)
+
+- Automated witness shipping: a built-in RFC 3161 client or a remote append-only store, with an alert when the unwitnessed tail grows. Today the witness is manual (above).
+- Containerized nginx/Caddy integration tests in CI. Today they are a manual host check.
 
 [MIT License](LICENSE)

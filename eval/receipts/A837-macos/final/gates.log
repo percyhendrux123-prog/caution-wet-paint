@@ -1,0 +1,10 @@
+start 2026-12-04T11:44:23Z head=8b7e956de2ce7512ba3d91a2eee0a76b659a956c dirty=0 load={ 2.00 1.82 1.75 } 27.2.1 Python 3.14.8 somaxconn=128
+full exit=1
+listen128 run1 exit=0 listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+listen128 run2 exit=0 listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+listen128 run3 exit=0 listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+eval units exit=0 Ran 30 tests in 11.012s
+claude units exit=0 Ran 11 tests in 10.048s
+hermes units exit=0 Ran 3 tests in 9.354s
+demo exit=0
+end 2026-12-04T12:05:09Z head=8b7e956de2ce7512ba3d91a2eee0a76b659a956c dirty=0

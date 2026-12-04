@@ -1,0 +1,11 @@
+# A837 sensitivity check, 2026-12-04 ~09:00Z, macOS 27.2.1, python3.14.8, somaxconn=128.
+# New out-of-process listen(128) test run against older beartrap.py revisions (rest of tree at ba74f77+test change).
+== 6aab1d0 beartrap (failed E7 on macOS 3/3 in r4)
+run1 {200: 20, 429: 180}; accepted=200 OK
+run2 {200: 20, 429: 180}; accepted=200 OK
+run3 {200: 20, 429: 180}; accepted=200 OK
+== 9233069 beartrap (failed E7 on macOS 6/8 in r5)
+run1 {200: 20, 429: 180}; accepted=200 OK
+run2 {200: 20, 429: 180}; accepted=200 OK
+run3 {200: 20, 429: 180}; accepted=200 OK
+# Conclusion: the out-of-process test does not reproduce the macOS E7 regression; E7 remains the macOS gate.

@@ -1,0 +1,151 @@
+{
+  "per_text_checks": 500000,
+  "seg_alpha": 1.4332578593959725e-07,
+  "texts": [
+    {
+      "text": 0,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 9.45e-07,
+      "unique_slots": 66
+    },
+    {
+      "text": 1,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 1.89e-06,
+      "unique_slots": 70
+    },
+    {
+      "text": 2,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.53e-05,
+      "unique_slots": 67
+    },
+    {
+      "text": 3,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 7.1e-06,
+      "unique_slots": 69
+    },
+    {
+      "text": 4,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 6.11e-06,
+      "unique_slots": 66
+    },
+    {
+      "text": 5,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 3.59e-06,
+      "unique_slots": 59
+    },
+    {
+      "text": 6,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 3.17e-06,
+      "unique_slots": 66
+    },
+    {
+      "text": 7,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 1.59e-07,
+      "unique_slots": 67
+    },
+    {
+      "text": 8,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 3.59e-06,
+      "unique_slots": 68
+    },
+    {
+      "text": 9,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.27e-07,
+      "unique_slots": 71
+    },
+    {
+      "text": 10,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 5.51e-07,
+      "unique_slots": 67
+    },
+    {
+      "text": 11,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 3.43e-06,
+      "unique_slots": 65
+    },
+    {
+      "text": 12,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.78e-06,
+      "unique_slots": 65
+    },
+    {
+      "text": 13,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 7.97e-06,
+      "unique_slots": 65
+    },
+    {
+      "text": 14,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 7.94e-06,
+      "unique_slots": 65
+    },
+    {
+      "text": 15,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.75e-06,
+      "unique_slots": 67
+    },
+    {
+      "text": 16,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.13e-06,
+      "unique_slots": 72
+    },
+    {
+      "text": 17,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 2.48e-06,
+      "unique_slots": 69
+    },
+    {
+      "text": 18,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 5.72e-06,
+      "unique_slots": 57
+    },
+    {
+      "text": 19,
+      "checks": 500000,
+      "false_match": 0,
+      "lowest_seg_p": 1.52e-07,
+      "unique_slots": 69
+    }
+  ],
+  "total_checks": 10000000,
+  "false_matches": 0,
+  "matches": [],
+  "secs": 599.9,
+  "expected_at_alpha": 1.4333
+}
