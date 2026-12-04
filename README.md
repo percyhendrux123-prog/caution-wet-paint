@@ -63,6 +63,8 @@ Measured, not projected; details and receipts are in [EVAL-RESULTS](EVAL-RESULTS
 - **An adversarial rewrite defeats tracing.** When local Claude Code was told to keep only verifiable facts and strip numbers, dates, IDs and fictional entities, the semantic channel traced **0/24** and the word channel 0/24. Summary, paraphrase and a generic "remove any watermark" rewrite traced 24/24 on the semantic channel.
 - **A text mixing two sessions' full fact sets** traces to neither session on the semantic channel (E11, 0/200).
 - **E4 failed once** at `8b7e956`: 1 false word-channel MATCH in 100,000 mixed-text checks, under a 0-per-run mark that fails about 1–2% of clean runs. From `32fecde` E4 uses a calibrated count mark plus an end-to-end tail-exactness test (decision A837-F1); that run passed with 0 false MATCH in 278,460 null checks (0.014 expected). 278k checks bound the per-check rate at 1.1e-5, not 1 in 3.5M; the budget rests on the exactness test.
+- **The plugin boundary does not stop a rollback.** Restoring an older log and head together still verifies locally; only an independent witness catches it (A844, T7). Refusal logs stop at 1 MiB; in a fuzz run that was 6,806 entries, and later refusals went unlogged.
+- **10,000 fuzzed appends** (A844) left a chain that `evidence.py verify` accepts (`verified_local`, 4,087 rows on macOS, 4,173 on CI) with every refusal logged below the cap.
 - The semantic channel had 0 false matches in 492,000 checks of unrelated texts and other sessions' copies (E11). That is a fixture measurement, not a fleet error rate.
 
 ## Roadmap (parked, not in this revision)

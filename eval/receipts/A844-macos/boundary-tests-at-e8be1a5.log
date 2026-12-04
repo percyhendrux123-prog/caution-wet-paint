@@ -1,0 +1,32 @@
+commit e8be1a5f6fb366c164d71c88e7f51c72ba1fb3fc dirty=0
+test_fuzzed_appends_leave_a_verifiable_chain (eval.test_boundary.Fuzz) ... 
+A844 fuzz: 10000 cases, 4087 appended, 5913 refused, 5913 refusals logged (910875 bytes); evidence.py verify -> verified_local (4087 rows)
+ok
+test_fuzzed_tool_arguments_never_escape_the_allow_list (eval.test_boundary.Fuzz) ... ok
+ok
+test_malformed_ledger_line_is_invalid (eval.test_boundary.T1MalformedInput) ... ok
+test_oversized_event_field_is_refused (eval.test_boundary.T2Oversized) ... ok
+test_oversized_tool_argument_and_trace_file_are_refused (eval.test_boundary.T2Oversized) ... ok
+test_control_characters_in_tool_arguments_are_refused (eval.test_boundary.T3ControlCharacters) ... ok
+test_newline_and_control_characters_in_event_are_refused (eval.test_boundary.T3ControlCharacters) ... ok
+test_caller_cannot_supply_chain_fields (eval.test_boundary.T4ChainFieldInjection) ... ok
+test_hook_refuses_extra_arguments (eval.test_boundary.T4ChainFieldInjection) ... ok
+test_refusal_is_logged_outside_the_chain_without_the_value (eval.test_boundary.T4ChainFieldInjection) ... ok
+test_unknown_event_and_unknown_field_are_refused (eval.test_boundary.T4ChainFieldInjection) ... ok
+test_dotdot_symlink_and_device_paths_are_refused (eval.test_boundary.T5PathTraversal) ... ok
+test_engine_copy_does_not_follow_a_planted_symlink (eval.test_boundary.T5PathTraversal) ... ok
+test_hostile_home_is_refused (eval.test_boundary.T5PathTraversal) ... ok
+test_loose_or_traversing_lab_is_refused (eval.test_boundary.T5PathTraversal) ... ok
+test_parallel_processes_keep_one_valid_chain (eval.test_boundary.T6ConcurrentWriters) ... ok
+test_duplicate_key_shadow_is_invalid (eval.test_boundary.T7Replay) ... ok
+test_non_canonical_reencoding_is_invalid (eval.test_boundary.T7Replay) ... ok
+test_reappended_row_is_invalid (eval.test_boundary.T7Replay) ... ok
+test_rollback_is_caught_only_by_an_independent_witness (eval.test_boundary.T7Replay) ... ok
+test_loose_ledger_dir_and_key_refuse_to_start (eval.test_boundary.T8Permissions) ... ok
+test_new_files_are_owner_only (eval.test_boundary.T8Permissions) ... ok
+test_hook_never_opens_or_forwards_a_key_path (eval.test_boundary.T9NoKeyPathInHook) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 9.017s
+
+OK

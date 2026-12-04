@@ -1,5 +1,41 @@
 # Red Paint eval results
 
+## A844 plugin boundary
+
+**Code under test: `e8be1a5f6fb366c164d71c88e7f51c72ba1fb3fc`** (clean tree). Threat map: [BOUNDARY.md](BOUNDARY.md). Tests: `eval/test_boundary.py`.
+
+**Full suite, `python3 -W error eval/run_all.py`, 2026-12-04 15:26–15:42 UTC, macOS 27.2.1, Python 3.14.8: exit 0, 10/10 passed.** [Receipt](eval/receipts/A844-macos/results-20261204T154248.340903Z.json) (`commit.dirty: false`), [runner log](eval/receipts/A844-macos/full.log). 982 s, 1,328 intact rows, port released, 0 AI calls. Unit suites at the same commit: `eval` 62/62, Claude plugin 11/11, Hermes plugin 3/3 on Python 3.14.8 and on 3.9.6. CI (Ubuntu, Python 3.9): [push run 47364641486](https://github.com/percyhendrux123-prog/caution-wet-paint/actions/runs/47364641486), green, including the new engine-identity step.
+
+**Fuzz.** 10,000 random events (35% well-formed, the rest mutated: chain fields, oversize, control characters, wrong types, unknown keys, non-string keys, deep nesting, bad IPs, non-objects) through `ChainLog.append`, then `evidence.py verify` as a subprocess: macOS 3.14.8 4,087 appended, 5,913 refused and logged, `verified_local` (4,087 rows) ([log](eval/receipts/A844-macos/boundary-tests-at-e8be1a5.log)); CI 3.9 4,173 appended, 5,827 refused, `verified_local` (4,173 rows). The seed is fixed; the split differs because the random module's draws differ across Python versions. A second 10,000-case run sends random arguments to the runner's validator: nothing outside the per-tool allow-list got through.
+
+**Before and after.** "Before" is the same test file run against `d31fb89` ([log](eval/receipts/A844-macos/boundary-tests-at-d31fb89.log)) plus a direct probe of the old `ChainLog`.
+
+| # | Threat | Before (`d31fb89`) | After (`e8be1a5`) | Blocked by |
+|---|---|---|---|---|
+| T1 | Malformed tool arguments (string, list, number) | Hook crashed with `AttributeError` (exit 1); nothing logged | Refused, exit 2, logged off-chain | `wetpaint.check_args` (object only, exact keys) |
+| T1 | Malformed ledger line | `invalid` | `invalid` | verifier (unchanged) |
+| T2 | Oversized event field | Refused only above the 16 KiB row limit | Refused at 1,024 characters per string, row still capped at 16 KiB | `ledger.check_event` |
+| T2 | Oversized tool argument or trace file | Accepted (path of any length; file of any size read whole) | Refused: path over 1,024 characters, file over 1 MiB | `check_args`, `read_trace_input`, `evidence.py` `MAX_TRACE` |
+| T3 | Newline / NUL / ESC / U+2028 in an event | Accepted (JSON-escaped, chain intact) | Refused | `check_event` |
+| T3 | Control characters in a tool path | Accepted | Refused | `check_args` |
+| T4 | Caller-supplied `ts` | **Accepted: forged timestamp written into a verified chain** | Refused (`chain_field:ts`) | `check_event`; `append` sets `ts` after caller fields |
+| T4 | Caller-supplied `hash` | **Accepted and corrupted the chain: verify became `invalid` and later appends were refused** | Refused (`chain_field:hash`) | `check_event` |
+| T4 | Caller-supplied `prev` / `seq` | `prev` silently overwritten; no `seq` existed | Refused | `check_event`; `seq` computed in `ledger.py` |
+| T4 | Unknown event type, unknown field, extra key in `fp` | Accepted | Refused | `EVIDENCE_SCHEMA` exact field sets |
+| T4 | Extra tool argument (`prev`, `hash`, `home`, `witness`) | Silently ignored | Refused | `check_args` |
+| T5 | `..` component, symlinked file, `/dev/zero`, FIFO as trace input | Passed to the engine | Refused | `check_args`, `read_trace_input` (`O_NOFOLLOW`, regular file only) |
+| T5 | Lab folder 0755 or reached through `..` | Passed to the engine (engine refused the loose folder with `io_failure`) | Refused at the hook, exit 2 | `check_lab` (0700, owner, not a symlink) |
+| T5 | World-writable or symlinked `--home`; planted symlink in the engine copy | Accepted; `shutil.copyfile` followed the symlink | Refused; copy opens with `O_NOFOLLOW` | `prepare`, `_owner_dir` |
+| T6 | Four processes appending 150 rows each | `verified_local`, 600 rows (already safe: `flock` + `O_APPEND`) | `verified_local`, 600 rows, `seq` 1..600 contiguous | ledger lock (unchanged) + `seq` |
+| T7 | Re-appended row | `invalid` | `invalid` | chain (unchanged) |
+| T7 | Duplicate-key shadow row (`{"sid": "fff…", …, "sid": real}`) | **`verified_local`: attacker bytes in a verified file** | `invalid` | verifier canonical-bytes check |
+| T7 | Non-canonical re-encoding of a row | `verified_local` | `invalid` | verifier canonical-bytes check |
+| T7 | Rollback to an older log + head | `verified_local` locally; witness `invalid` | Same | independent witness only (documented limit) |
+| T8 | Ledger 0644, lab 0755, key 0640 | Refused (already enforced) | Refused | `private_open`, `private_dir`, `read_key` |
+| T9 | Key path in hook process, argv or environment | None opened or passed; an inherited `RP_*` variable other than `RP_LAB` reached the engine | None opened or passed; `RP_*`, `BEARTRAP_*`, `WET_PAINT_*` scrubbed; key subcommands unreachable | runner argv allow-list, `_env` |
+
+The rejection logs (`evidence.jsonl.rejects`, `<home>/boundary-rejects.jsonl`) hold reason, byte length and SHA-256 only, are 0600, and stop at 1 MiB. In the first fuzz draft (about 91% refused) the cap was reached after 6,806 entries (1,048,469 bytes); refusals continued and were not logged past that point.
+
 ## Current results
 
 **Code under test: `32fecde112a482fcea6102053f91b7f602714d07`** (clean tree; the receipt records `commit.dirty: false`). This commit adopts decision A837-F1: E4's null checks now use a calibrated count mark (below) and a new hard unit test checks the sentence test's tail end to end. Engine files (`paint.py`, `beartrap.py`, `evidence.py`, `ledger.py`, `semantic.py`) are byte-identical to `ba74f77`; `SEG_ALPHA` and the whole-text rule are unchanged. Later commits add only documentation and receipts.

@@ -1,0 +1,59 @@
+test_fuzzed_appends_leave_a_verifiable_chain (eval.test_boundary.Fuzz) ... ERROR
+test_fuzzed_tool_arguments_never_escape_the_allow_list (eval.test_boundary.Fuzz) ... ERROR
+test_hook_refuses_non_object_arguments (eval.test_boundary.T1MalformedInput) ... test_malformed_ledger_line_is_invalid (eval.test_boundary.T1MalformedInput) ... ok
+test_oversized_event_field_is_refused (eval.test_boundary.T2Oversized) ... ok
+test_oversized_tool_argument_and_trace_file_are_refused (eval.test_boundary.T2Oversized) ... FAIL
+test_control_characters_in_tool_arguments_are_refused (eval.test_boundary.T3ControlCharacters) ... test_newline_and_control_characters_in_event_are_refused (eval.test_boundary.T3ControlCharacters) ... test_caller_cannot_supply_chain_fields (eval.test_boundary.T4ChainFieldInjection) ... FAIL
+test_hook_refuses_extra_arguments (eval.test_boundary.T4ChainFieldInjection) ... test_refusal_is_logged_outside_the_chain_without_the_value (eval.test_boundary.T4ChainFieldInjection) ... FAIL
+test_unknown_event_and_unknown_field_are_refused (eval.test_boundary.T4ChainFieldInjection) ... FAIL
+test_dotdot_symlink_and_device_paths_are_refused (eval.test_boundary.T5PathTraversal) ... FAIL
+test_engine_copy_does_not_follow_a_planted_symlink (eval.test_boundary.T5PathTraversal) ... FAIL
+test_hostile_home_is_refused (eval.test_boundary.T5PathTraversal) ... FAIL
+test_loose_or_traversing_lab_is_refused (eval.test_boundary.T5PathTraversal) ... FAIL
+test_parallel_processes_keep_one_valid_chain (eval.test_boundary.T6ConcurrentWriters) ... FAIL
+test_duplicate_key_shadow_is_invalid (eval.test_boundary.T7Replay) ... FAIL
+test_non_canonical_reencoding_is_invalid (eval.test_boundary.T7Replay) ... FAIL
+test_reappended_row_is_invalid (eval.test_boundary.T7Replay) ... ok
+test_rollback_is_caught_only_by_an_independent_witness (eval.test_boundary.T7Replay) ... ok
+test_loose_ledger_dir_and_key_refuse_to_start (eval.test_boundary.T8Permissions) ... ERROR
+test_new_files_are_owner_only (eval.test_boundary.T8Permissions) ... FAIL
+test_hook_never_opens_or_forwards_a_key_path (eval.test_boundary.T9NoKeyPathInHook) ... ok
+TypeError: 'int' object is not a mapping
+    except ledger.SchemaError:
+AttributeError: module 'ledger' has no attribute 'SchemaError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'check_args'
+    except wp.BoundaryError:
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'wetpaint_under_test' has no attribute 'BoundaryError'
+AttributeError: module 'ledger' has no attribute 'SchemaError'
+AssertionError: 1 != 2 : {'ok': False, 'exit_code': 1, 'output': "wet_paint_trace failed: AttributeError: 'str' object has no attribute 'get'"}
+AssertionError: 1 != 2 : {'ok': False, 'exit_code': 1, 'output': "wet_paint_trace failed: AttributeError: 'list' object has no attribute 'get'"}
+AssertionError: 1 != 2 : {'ok': False, 'exit_code': 1, 'output': "wet_paint_trace failed: AttributeError: 'int' object has no attribute 'get'"}
+AssertionError: 1 != 2 : {'ok': False, 'exit_code': 1, 'output': "wet_paint_trace failed: AttributeError: 'str' object has no attribute 'get'"}
+AssertionError: Tuples differ: (2, False) != (2, True)
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: '847ced41644905d7d5993d3eb106ca5bb7fba937857ac1a64f49862e25830fda' != 'b0fd2239c95557fa098fd04a8b44deba71399bb6138eb4bfeb91e30c0f7d1e39'
+AssertionError: ValueError not raised
+AssertionError: ValueError not raised
+AssertionError: 5 != 2 : {"state": "io_failure"}
+AssertionError: OSError not raised
+AssertionError: 3 != 2 : {"state": "incomplete", "rows": 0}
+AssertionError: 5 != 2 : {"state": "io_failure", "rows": 0}
+AssertionError: Lists differ: [None, None, None, None, None, None, None,[3553 chars]None] != [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13[2845 chars] 600]
+AssertionError: 'verified_local' != 'invalid'
+AssertionError: 'verified_local' != 'invalid'
+AssertionError: ValueError not raised
+Ran 24 tests in 7.166s
+FAILED (failures=23, errors=10)
