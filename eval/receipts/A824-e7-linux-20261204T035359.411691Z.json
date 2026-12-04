@@ -1,0 +1,139 @@
+{
+  "scope": "Synthetic localhost; Linux Space only, no native proxies or model calls.",
+  "command": [
+    "python3",
+    "-W",
+    "error",
+    "eval/run_all.py",
+    "E7"
+  ],
+  "process_exit": 0,
+  "engine_revision": "3b5a692f8a82e5a23b9d6a309c997d348d4ec095",
+  "harness_revision": "3b5a692f8a82e5a23b9d6a309c997d348d4ec095",
+  "runtime": {
+    "os": "Linux",
+    "python": "3.12.3",
+    "chromium": "156.0.8078.47"
+  },
+  "engine_sha256": {
+    "beartrap.py": "e0e281ee4d79343efe9f2f819525d2c48950b18b450831b70f720ff8ee5e77d0",
+    "evidence.py": "2e0a31d90a9c21956a6c8600fa82a054e143a33841ab4b3349e10a056e6ddf34",
+    "ledger.py": "41f36a0544b444aed872dc0d999498fb8095f3dbbe3904018a176382cd439fa0",
+    "paint.py": "5ae349be1577ae42084236d93f628c6f9463d6acffea758cb5c54d2d49c1801c",
+    "run_demo.py": "a8719a75615f0275d8a1bcded45779afa5083da7f5543d6c084b12643ed7b795",
+    "semantic.py": "2d324df3ffa0e5430944fd182db6fa1470df1efdeeeb341cb903d11d45e767da"
+  },
+  "harness_sha256": {
+    "eval/common.py": "b36af0a0fd3c75f9253120c8505e90da9d51062971c8bc2ab39e33ea55c542cb",
+    "eval/e10_semantic.py": "2d0351c6eadede0f8c5e4fa1b4663c09815d971dd3d4854fa1e9603be814eab9",
+    "eval/e1_collateral.py": "17f696fca8bfc4285448cb26c3d5377db58cafc03b4703385c82920b34d95bca",
+    "eval/e2_attackers.py": "41af868c6370558e19c5f55b4f12e90334489e33e0499aebe187c3e20aa2e61e",
+    "eval/e3_tracing.py": "990cf0aa56f7112a1389bcc19ec92bb2703997ce76895436065d95d8557c7054",
+    "eval/e4_false_accusations.py": "807df5c7572e51e6b2800693e6076fb2bca715b75cfb937da90df2f0b15c59be",
+    "eval/e5_evasion.py": "1d1c470530c9868a8be0b78d0c72e9669f11ca0ad7a3e70351d59aa9d469597d",
+    "eval/e6_integrity.py": "2ebdc5e3d1f149d9e3b4429167e8dc8cfdd6e561e422aa46f6bb36a4a27a5ed3",
+    "eval/e7_load.py": "326cb4330099749cbfa151c0c81a3a02ebb77527e30f5ac1b3fc201ce38b02ca",
+    "eval/e8_witness.py": "26be14ac6611c924d875a98dd7b981d4ad86b16ece0fa4f97fbab5e721a63833",
+    "eval/prefix_e6_clean.py": "9337ea760e659cfcc94fe1934a4e434a01f4610822fc493d928170dac84405fc",
+    "eval/run_all.py": "90c4cbf0750e5a5d34bbc77f8fbc6478c94fc8dff9581deca18504c04fcf30c8",
+    "eval/test_a824.py": "a57700356fe54e91496b252137702595b984e4838e6f82fd24c141456614eca7",
+    "eval/test_packaging.py": "3521b64b8ffbc2f60b5ce26b315eea288f694238f205eb41c279af018cdafea2"
+  },
+  "fixture_sha256": {
+    "eval/fixtures/book-repair.txt": "01d482ca9644e1799e66ac856bc647a76f09ded8431517fd6168e5a1bef74648",
+    "eval/fixtures/clay-workshop.txt": "43cd5d557581386e286cd45411377bd3d072c8378e01aa74c2f6d1489081131f",
+    "eval/fixtures/starlight.txt": "321d0ab027c86f6d44fb91eea2763d55fcd236bffc25fc3d2e7c6edd060c6785",
+    "eval/fixtures/trail-garden.txt": "fb6a4fd0491ae5ab17a9f3d4bff84e570fa65e3a283c6cde2b331991a52f49d1"
+  },
+  "fixture_notes": "Bundled neutral prose, runtime pydoc and synthetic loopback. E7 burst excludes extra ramp and counts transport errors separately. E6 samples distinct positions in this run; E8 fixes 16 positions and E10 fixes 24 texts per row.",
+  "original_summary": "results-20261204T035359.411691Z.json",
+  "original_summary_sha256": "0d7e60600eb70117aed37534ace90c3c1325f97899cf6b34832737185e41cedd",
+  "results": {
+    "ran_at": "2026-12-04T03:53:38.845233+00:00",
+    "total_secs": 20.6,
+    "port": 8798,
+    "port_free_after": true,
+    "live_log_rows": 86,
+    "live_log_chain_intact_at_end": true,
+    "ai_calls": 0,
+    "code_sha256_prefix": {
+      "paint.py": "5ae349be1577",
+      "beartrap.py": "e0e281ee4d79",
+      "evidence.py": "2e0a31d90a9c"
+    },
+    "results": [
+      {
+        "id": "E7",
+        "name": "Our cost",
+        "pass_mark": "normal pages < 1 s; cap returns 429 with zero resets; RSS < 200 MB",
+        "measured": "normal pages during load: max 0.071s, p95 0.003s over 380 requests (0 errors); 429s: 540 of 600 (60 served, max 20 per wave, 0 connection resets, 0 other on Linux); server RSS 153 MB idle -> 153 MB peak; burst evidence 64 rows / 23270 bytes",
+        "pass": true,
+        "evidence": "3 waves x 200 simultaneous connections at drip 0.5; log rows added 86 (maze_hit 80); chain intact after: True",
+        "details": {
+          "waves": [
+            {
+              "wave": 1,
+              "wall_secs": 4.08,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.04
+            },
+            {
+              "wave": 2,
+              "wall_secs": 4.07,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.04
+            },
+            {
+              "wave": 3,
+              "wall_secs": 4.06,
+              "status_counts": {
+                "429": 180,
+                "200": 20
+              },
+              "max_held_secs": 4.03
+            }
+          ],
+          "burst_connection_resets": 0,
+          "burst_other_outcomes": 0,
+          "platform": "Linux",
+          "listen_backlog_requested": 512,
+          "ramped_200_exploratory": {
+            "200": 20,
+            "429": 180
+          },
+          "baseline_pages_before_load": 10,
+          "normal_pages_latency": {
+            "n": 380,
+            "max": 0.071,
+            "median": 0.0015,
+            "p95": 0.0028,
+            "errors": []
+          },
+          "rss_mb": {
+            "idle": 152.8,
+            "peak": 153.3
+          },
+          "lat_pass": true,
+          "cap_pass": true,
+          "mem_pass": true,
+          "chain_intact_after": true,
+          "log_rows_added_with_ramp": 86,
+          "burst_rows": 64,
+          "burst_bytes": 23270,
+          "burst_rejection_buckets": 4,
+          "burst_aggregated_rejections": 540,
+          "burst_record_limits": true,
+          "peak_handlers": 79,
+          "retained_canaries_sampled": 3
+        },
+        "secs": 20.5
+      }
+    ]
+  }
+}
