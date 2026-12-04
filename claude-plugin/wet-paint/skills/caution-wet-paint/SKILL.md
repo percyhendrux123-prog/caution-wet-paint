@@ -13,7 +13,7 @@ Caution: Wet Paint is a local demo that marks fictional archive responses with w
 - Trace a suspect file: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" trace <file> --home "${CLAUDE_PLUGIN_DATA}"`
 - Check the log chain: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" verify --home "${CLAUDE_PLUGIN_DATA}"`
 
-Add `--lab <folder>` to trace or verify against a lab folder of the user's own (one holding `paint.key` and `evidence.jsonl`). The same steps are the `/axiom-wet-paint:demo`, `/axiom-wet-paint:trace` and `/axiom-wet-paint:verify` commands.
+Add `--lab <folder>` to trace or verify against a lab folder of the user's own (one holding `paint.key` and `evidence.jsonl`; it must be owner-only, 0700). The same steps are the `/axiom-wet-paint:demo`, `/axiom-wet-paint:trace` and `/axiom-wet-paint:verify` commands.
 
 ## How to talk about results
 

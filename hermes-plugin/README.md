@@ -18,7 +18,7 @@ Then start a new session and ask Hermes to run the Wet Paint demo. Needs Python 
 | `wet_paint_trace` | Reports candidate counts, ambiguity and separate word and fictional-fact results (`path`, optional `lab`). |
 | `wet_paint_verify` | Checks the log's hash chain and end record (optional `lab`). |
 
-`lab` points at a lab folder of your own (one holding `paint.key` and `evidence.jsonl`).
+`lab` points at a lab folder of your own (one holding `paint.key` and `evidence.jsonl`). It must be an owner-only (0700) folder; anything else is refused. Trace files must be regular UTF-8 files up to 1 MiB.
 
 ## Disclosures
 

@@ -14,7 +14,7 @@ def run():
     with tempfile.TemporaryDirectory() as working, tempfile.TemporaryDirectory() as retained:
         lab = Path(working)
         path = lab / 'evidence.jsonl'
-        log = ChainLog(path)
+        log = ChainLog(path, schema={'fictional': {'i': lambda v: type(v) is int}, 'unwitnessed': {}})
         def cli(*args):
             import os
             p = subprocess.run([sys.executable, str(Path(C.ROOT, 'evidence.py')), *map(str, args)],

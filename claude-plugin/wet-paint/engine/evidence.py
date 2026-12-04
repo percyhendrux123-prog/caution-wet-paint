@@ -12,6 +12,7 @@ from paint import canary_fact, detect, semantic_facts, semantic_decode
 from semantic import symbols
 
 HERE = Path(__file__).resolve().parent
+MAX_TRACE = 1 << 20  # bytes of suspect text; larger input is refused, not truncated
 def default_lab():
     if 'RP_LAB' in os.environ:
         return Path(os.environ['RP_LAB'])
@@ -159,7 +160,11 @@ def main():
             print(json.dumps({'created': str(keypath)}))
             return 0
         elif args.cmd == 'trace':
-            rows = trace(args.file.read_text(encoding='utf-8'))
+            with args.file.open('rb') as stream:
+                data = stream.read(MAX_TRACE + 1)
+            if len(data) > MAX_TRACE:
+                raise ValueError('trace input exceeds limit')
+            rows = trace(data.decode('utf-8'))
             print(json.dumps({'candidates': len(rows), 'results': rows}))
             return 0
         else:

@@ -17,7 +17,7 @@ import threading
 import time
 from urllib.parse import urlsplit
 
-from ledger import ChainLog, private_dir, read_key
+from ledger import ChainLog, SchemaError, private_dir, read_key
 from paint import canary_fact, canary_key, painted_paragraph, semantic_facts
 
 HOME = '''<html><head><title>Field Notes</title></head><body>
@@ -419,6 +419,10 @@ class Server(ThreadingHTTPServer):
         try:
             if self.log.append(event) is not None:
                 return
+        except SchemaError as exc:
+            # Refused at the ledger boundary and logged outside the chain; storage keeps running.
+            print(f'evidence event refused: {exc}', file=sys.stderr, flush=True)
+            return
         except (OSError, ValueError) as exc:
             print(f'evidence stopped: {type(exc).__name__}', file=sys.stderr, flush=True)
         self.storage_full = True

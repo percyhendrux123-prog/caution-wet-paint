@@ -22,6 +22,12 @@ jobs:
         with:
           python-version: '3.9'
       - run: google-chrome --version
+      - name: engine copies and runners are identical
+        run: |
+          for f in ledger.py evidence.py beartrap.py paint.py semantic.py run_demo.py; do
+            cmp "$f" "hermes-plugin/engine/$f" && cmp "$f" "claude-plugin/wet-paint/engine/$f"
+          done
+          cmp hermes-plugin/scripts/wetpaint.py claude-plugin/wet-paint/scripts/wetpaint.py
       - run: python3 -m unittest discover -s eval -v
       - run: python3 -m unittest discover -s claude-plugin/tests -v
       - run: python3 -m unittest discover -s hermes-plugin/tests -v

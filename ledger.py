@@ -91,13 +91,121 @@ def _checkpoint_mac(meta, key):
     return hmac.digest(key, b'wet-paint checkpoint v1\0' + wire(meta), 'sha256').hex()
 
 
+# Boundary schema. Chain fields are computed here only; a caller that supplies one is rejected.
+CHAIN_FIELDS = frozenset({'ts', 'seq', 'prev', 'hash'})
+MAX_ROW = 16384
+MAX_REJECTS = 1 << 20
+FIELD = re.compile(r'[a-z][a-z0-9_]{0,31}\Z')
+CONTROL = re.compile(r'[\x00-\x1f\x7f\u2028\u2029]')
+
+
+class SchemaError(ValueError):
+    """An event broke the append schema. Logged outside the chain; never coerced."""
+
+
+def _int(lo, hi):
+    return lambda v: type(v) is int and lo <= v <= hi
+
+
+def _text(pattern):
+    rx = re.compile(pattern)
+    return lambda v: type(v) is str and rx.fullmatch(v) is not None
+
+
+def _ip(v):
+    import ipaddress
+    try:
+        return type(v) is str and len(v) <= 45 and str(ipaddress.ip_address(v)) == v
+    except ValueError:
+        return False
+
+
+def _record(spec):
+    return lambda v: type(v) is dict and set(v) == set(spec) and all(check(v[k]) for k, check in spec.items())
+
+
+SID = _text(r'[0-9a-f]{24}')
+COUNT = _int(0, 2 ** 40)
+FP = _record({'ip': _ip, 'ua': _text(r'[0-9a-f]{16}')})
+STATUS = _int(100, 599)
+FLAG = lambda v: type(v) is bool  # noqa: E731
+EVIDENCE_SCHEMA = {
+    'robots_read': {'sid': SID, 'fp': FP, 'status': STATUS, 'complete': FLAG},
+    'maze_hit': {'sid': SID, 'path': _text(r'/archive/[0-9]{1,5}(?:-[0-9a-f]{6})?'),
+                 'depth': _int(0, 99999), 'fp': FP, 'status': STATUS, 'complete': FLAG},
+    'CANARY_KEY_USED': {'sid': SID, 'served_to': lambda v: v is None or SID(v), 'fp': FP,
+                        'status': STATUS, 'complete': FLAG},
+    'rejected_429': {'count': COUNT, 'by_reason': _record({'maze': COUNT, 'connection': COUNT}),
+                     'bucket_started_monotonic': _int(-2 ** 62, 2 ** 62), 'interval_seconds': _int(1, 3600),
+                     'peak_handlers': _int(0, 256), 'retained_canaries': _int(0, 10000)},
+}
+
+
+def _clean(value, depth=0):
+    """Generic limits applied under every schema: JSON types only, no control characters, bounded."""
+    if value is None or type(value) in (bool, int):
+        return type(value) is not int or abs(value) < 2 ** 63
+    if type(value) is str:
+        return len(value) <= 1024 and CONTROL.search(value) is None
+    if type(value) is dict and depth < 3:
+        return len(value) <= 32 and all(type(k) is str and FIELD.fullmatch(k) and _clean(v, depth + 1)
+                                        for k, v in value.items())
+    return False
+
+
+def check_event(event, schema):
+    """Return None when the event is acceptable, else a short reason code (never the value)."""
+    if type(event) is not dict:
+        return 'not_an_object'
+    if not all(type(k) is str for k in event):
+        return 'bad_field_name'
+    if CHAIN_FIELDS & set(event):
+        return 'chain_field:' + sorted(CHAIN_FIELDS & set(event))[0]
+    if not all(k == 'event' or FIELD.fullmatch(k) for k in event):
+        return 'bad_field_name'
+    name = event.get('event')
+    if type(name) is not str or name not in schema:
+        return 'unknown_event'
+    spec = schema[name]
+    fields = set(event) - {'event'}
+    if fields - set(spec):
+        return 'unknown_field:' + sorted(fields - set(spec))[0]
+    if set(spec) - fields:
+        return 'missing_field:' + sorted(set(spec) - fields)[0]
+    if not _clean({k: v for k, v in event.items() if k != 'event'}):
+        return 'bad_value'
+    for key, check in spec.items():
+        if not check(event[key]):
+            return 'bad_field:' + key
+    return None
+
+
 class ChainLog:
-    def __init__(self, path, max_bytes=None):
+    def __init__(self, path, max_bytes=None, schema=None):
         self.path = os.fspath(path)
         self.head_path = self.path + '.head'
         self.lock_path = self.path + '.lock'
+        self.rejects_path = self.path + '.rejects'
         self.max_bytes = max_bytes
+        self.schema = EVIDENCE_SCHEMA if schema is None else schema
         self._position = None
+
+    def _reject(self, reason, event):
+        """Record a refused append outside the chain: reason, size and digest, never the raw value."""
+        try:
+            payload = json.dumps(event, sort_keys=True, default=repr).encode('utf-8', 'backslashreplace')
+        except (ValueError, TypeError, RecursionError):
+            payload = repr(type(event)).encode()
+        line = wire({'ts': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'reason': reason[:80],
+                     'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest()}) + b'\n'
+        try:
+            private_dir(Path(self.path).parent)
+            with private_open(self.rejects_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND) as f:
+                if os.fstat(f.fileno()).st_size + len(line) <= MAX_REJECTS:
+                    synced_write(f, line)
+        except OSError:
+            pass  # the refusal stands even if it cannot be logged
+        raise SchemaError(reason)
 
     @contextmanager
     def _locked(self, exclusive):
@@ -119,6 +227,7 @@ class ChainLog:
 
     def _scan(self, witness=None, resume=None, collect=False):
         prev, n, offset, scanned = ZERO, 0, 0, 0
+        sequenced = False
         witnessed = None
         rows = []
         digest = hashlib.sha256()
@@ -150,8 +259,11 @@ class ChainLog:
                     f.seek(max(0, offset - 16385))
                     last = f.read(offset - f.tell()).splitlines()[-1]
                     row = json.loads(last)
-                    if row.pop('hash') != prev or hashlib.sha256(wire(row)).hexdigest() != prev:
+                    if (not isinstance(row, dict) or last != wire(row)
+                            or row.pop('hash') != prev or hashlib.sha256(wire(row)).hexdigest() != prev
+                            or row.get('seq', n) != n):
                         return result('invalid')
+                    sequenced = 'seq' in row
                 while line := f.readline(16385):
                     offset += len(line)
                     if len(line) > 16384:
@@ -161,11 +273,17 @@ class ChainLog:
                     n += 1
                     scanned += 1
                     row = json.loads(line)
-                    if not isinstance(row, dict):
+                    # Canonical bytes only: rejects duplicate keys, re-encodings and padding.
+                    if not isinstance(row, dict) or line != wire(row) + b'\n':
                         return result('invalid')
                     claimed = row.pop('hash')
                     if row['prev'] != prev or hashlib.sha256(wire(row)).hexdigest() != claimed:
                         return result('invalid')
+                    # Rows from this revision carry seq; once present it is required and contiguous.
+                    if 'seq' in row or sequenced:
+                        if type(row.get('seq')) is not int or row['seq'] != n:
+                            return result('invalid')
+                        sequenced = True
                     prev = claimed
                     if witness is not None and hmac.compare_digest(bytes.fromhex(prev), witness):
                         witnessed = n
@@ -225,6 +343,10 @@ class ChainLog:
             self._ready()
 
     def append(self, event):
+        reason = check_event(event, self.schema)
+        if reason is not None:
+            self._reject(reason, event)
+        event = json.loads(wire(event))  # private canonical copy; later caller mutation cannot reach the row
         with self._locked(True):
             # Another cooperating writer may have advanced it. Revalidate before using its tip.
             if self._position is not None:
@@ -235,11 +357,12 @@ class ChainLog:
             if self._position is None:
                 self._ready()
             n, tip, size = self._position
-            row = {'ts': time.strftime('%Y-%m-%dT%H:%M:%S%z'), **event, 'prev': tip}
+            # Chain fields are set here, after the caller's fields, and only here.
+            row = {**event, 'ts': time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'seq': n + 1, 'prev': tip}
             row['hash'] = hashlib.sha256(wire(row)).hexdigest()
             line = wire(row) + b'\n'
-            if len(line) > 16384:
-                raise ValueError('row exceeds evidence record limit')
+            if len(line) > MAX_ROW:
+                self._reject('row_too_large', event)
             if self.max_bytes is not None and size + len(line) > self.max_bytes:
                 return None
             self._position = None

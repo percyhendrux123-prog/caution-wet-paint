@@ -25,7 +25,11 @@ class Hardening(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.lab = Path(self.temp.name)
         self.path = self.lab / 'evidence.jsonl'
-        self.log = ChainLog(str(self.path))
+        any_value = lambda v: True  # noqa: E731  fixture rows; generic limits and chain fields still apply
+        self.log = ChainLog(str(self.path), schema={
+            **{name: {} for name in ('fixture', 'first', 'boundary', 'second')},
+            'maze_hit': dict.fromkeys(('sid', 'status', 'complete'), any_value),
+            'CANARY_KEY_USED': dict.fromkeys(('sid', 'served_to', 'status', 'complete'), any_value)})
 
     def cli(self, *args):
         return subprocess.run([sys.executable, str(ROOT / 'evidence.py'), *args],

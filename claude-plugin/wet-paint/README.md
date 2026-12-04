@@ -20,7 +20,7 @@ Needs Python 3.9 or later on your PATH as `python3`. No packages, account, model
 | `/axiom-wet-paint:verify` | Checks the log's hash chain and its end record. |
 | `caution-wet-paint` skill | Lets Claude explain what the project does and its limits, and run the same three steps when you ask. |
 
-`trace` and `verify` take `--lab <folder>` for a lab folder of your own (one holding `paint.key` and `evidence.jsonl`).
+`trace` and `verify` take `--lab <folder>` for a lab folder of your own (one holding `paint.key` and `evidence.jsonl`). It must be an owner-only (0700) folder; anything else is refused. Trace files must be regular UTF-8 files up to 1 MiB.
 
 ## What it touches
 
