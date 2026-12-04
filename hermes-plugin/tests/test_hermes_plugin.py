@@ -5,6 +5,7 @@ Run from the repository root:  python3 -m unittest discover -s hermes-plugin/tes
 import importlib.util
 import json
 import os
+from pathlib import Path
 import shutil
 import sys
 import tempfile
@@ -54,7 +55,7 @@ class HermesPlugin(unittest.TestCase):
 
     def test_registers_three_tools_matching_the_manifest(self):
         self.assertEqual(sorted(self.ctx.tools), ["wet_paint_demo", "wet_paint_trace", "wet_paint_verify"])
-        manifest = open(os.path.join(PLUGIN, "plugin.yaml")).read()
+        manifest = Path(PLUGIN, "plugin.yaml").read_text(encoding="utf-8")
         for name, (toolset, schema, _) in self.ctx.tools.items():
             self.assertEqual(toolset, "wet_paint")
             self.assertEqual(schema["name"], name)

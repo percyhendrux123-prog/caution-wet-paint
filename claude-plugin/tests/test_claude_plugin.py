@@ -5,6 +5,7 @@ Run from the repository root:  python3 -m unittest discover -s claude-plugin/tes
 import filecmp
 import json
 import os
+from pathlib import Path
 import re
 import struct
 import subprocess
@@ -17,7 +18,7 @@ PLUGIN = os.path.join(ROOT, "claude-plugin", "wet-paint")
 GUIDE = os.path.join(ROOT, "claude-plugin", "wet-paint-directory")
 HERMES = os.path.join(ROOT, "hermes-plugin")
 RUNNER = os.path.join(PLUGIN, "scripts", "wetpaint.py")
-ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py")
+ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py", "ledger.py", "semantic.py")
 
 
 def tree(path):
@@ -44,7 +45,7 @@ class Layout(unittest.TestCase):
         self.assertTrue(filecmp.cmp(RUNNER, os.path.join(HERMES, "scripts", "wetpaint.py"), shallow=False))
 
     def test_manifest_and_marketplace(self):
-        m = json.load(open(os.path.join(PLUGIN, ".claude-plugin", "plugin.json")))
+        m = json.loads(Path(PLUGIN, ".claude-plugin", "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(m["name"], "axiom-wet-paint")
         self.assertEqual(m["displayName"], "Deploy Axiom Caution: Wet Paint")
         self.assertEqual(m["version"], "0.1.0")
@@ -54,7 +55,7 @@ class Layout(unittest.TestCase):
             head = f.read(24)
         self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n")
         self.assertEqual(struct.unpack(">II", head[16:24]), (1024, 1024))
-        mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+        mk = json.loads(Path(ROOT, ".claude-plugin", "marketplace.json").read_text(encoding="utf-8"))
         self.assertEqual(mk["plugins"][0]["name"], m["name"])
         self.assertEqual(os.path.normpath(os.path.join(ROOT, mk["plugins"][0]["source"])), PLUGIN)
         for f in ("README.md", "LICENSE", "PRIVACY.md"):
@@ -62,14 +63,14 @@ class Layout(unittest.TestCase):
 
     def test_commands_call_the_bundled_runner(self):
         for name in ("demo", "trace", "verify"):
-            text = open(os.path.join(PLUGIN, "commands", name + ".md")).read()
+            text = Path(PLUGIN, "commands", name + ".md").read_text(encoding="utf-8")
             with self.subTest(name=name):
                 self.assertIn('"${CLAUDE_PLUGIN_ROOT}/scripts/wetpaint.py" ' + name, text)
                 self.assertIn('--home "${CLAUDE_PLUGIN_DATA}"', text)
                 self.assertRegex(text, r"(?m)^description: .+")
 
     def test_runner_makes_no_outside_network_calls(self):
-        src = open(RUNNER).read()
+        src = Path(RUNNER).read_text(encoding="utf-8")
         for word in ("urllib", "socket", "http.client", "requests"):
             self.assertNotIn(word, src)
 
@@ -80,7 +81,7 @@ class FrontmatterQuoting(unittest.TestCase):
             for path in tree(base):
                 if not path.endswith(".md") or not (path.startswith("commands") or path.startswith("skills")):
                     continue
-                text = open(os.path.join(base, path)).read()
+                text = Path(base, path).read_text(encoding="utf-8")
                 head = text.split("---", 2)[1]
                 for line in head.splitlines():
                     key, _, value = line.partition(": ")
@@ -108,17 +109,17 @@ class GuideEdition(unittest.TestCase):
     def test_no_pre_approved_tools_hooks_or_servers(self):
         for f in tree(GUIDE):
             if f.endswith(".md"):
-                text = open(os.path.join(GUIDE, f)).read()
+                text = Path(GUIDE, f).read_text(encoding="utf-8")
                 with self.subTest(f=f):
                     self.assertNotRegex(text, r"(?m)^allowed-?[tT]ools")
                     self.assertNotIn("CLAUDE_PLUGIN_ROOT", text)
                     self.assertNotIn("curl ", text)
                     self.assertNotIn("| sh", text)
-        m = json.load(open(os.path.join(GUIDE, ".claude-plugin", "plugin.json")))
+        m = json.loads(Path(GUIDE, ".claude-plugin", "plugin.json").read_text(encoding="utf-8"))
         for k in ("hooks", "mcpServers", "lspServers", "commands", "agents"):
             self.assertNotIn(k, m)
         self.assertEqual(m["name"], "axiom-wet-paint-guide")
-        mk = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")))
+        mk = json.loads(Path(ROOT, ".claude-plugin", "marketplace.json").read_text(encoding="utf-8"))
         guide = [p for p in mk["plugins"] if p["name"] == m["name"]]
         self.assertEqual(len(guide), 1)
         self.assertEqual(os.path.normpath(os.path.join(ROOT, guide[0]["source"])), GUIDE)

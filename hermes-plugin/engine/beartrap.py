@@ -1,5 +1,5 @@
 """Loopback fictional decoy. Requests and server writes are not evidence of identity or receipt."""
-from collections import OrderedDict
+from collections import OrderedDict, deque
 import hashlib
 import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -144,7 +144,7 @@ class Trap(BaseHTTPRequestHandler):
             srv.reject('maze')
             return self._send(429, ['slow down'])
         try:
-            if srv.storage_full:
+            if srv.storage_full or srv.counter_overflow:
                 return self._send(503, ['evidence unavailable'])
             sid, fp = fingerprint(self)
             key = srv.key
@@ -178,6 +178,7 @@ class Server(ThreadingHTTPServer):
     # The kernel may clamp this finite listen backlog. There is no userspace pending queue.
     request_queue_size = 256
     daemon_threads = True
+    max_pending_buckets = 16
 
     def __init__(self, port, lab, *, drip=0.5, trusted=(), handlers=96,
                  slots=20, max_depth=40, read_secs=2, write_secs=8, interval=5,
@@ -198,9 +199,14 @@ class Server(ThreadingHTTPServer):
         self.active, self.guard = {}, threading.Lock()
         self.window, self.counters = math.floor(time.monotonic() / interval), {'maze': 0, 'connection': 0}
         self.storage_full = False
+        self.counter_overflow = False
+        self.pending = deque()
+        self.buckets_ready = threading.Condition(self.guard)
         self.done = threading.Event()
         super().__init__(('127.0.0.1', port), Trap)
+        self.counter_writer = threading.Thread(target=self.flush_buckets, daemon=True)
         self.watchdog = threading.Thread(target=self.maintenance, daemon=True)
+        self.counter_writer.start()
         self.watchdog.start()
 
     def process_request(self, request, addr):
@@ -209,8 +215,9 @@ class Server(ThreadingHTTPServer):
             if admitted:
                 self.active[request] = time.monotonic() + self.read_secs
                 self.peak_handlers = max(self.peak_handlers, len(self.active))
+            else:
+                self._reject_locked('connection')
         if not admitted:
-            self.reject('connection')
             try:
                 request.setblocking(False)
                 try:
@@ -245,7 +252,30 @@ class Server(ThreadingHTTPServer):
 
     def reject(self, reason):
         with self.guard:
+            self._reject_locked(reason)
+
+    def _reject_locked(self, reason):
+        self._roll_bucket(time.monotonic())
+        if not (self.done.is_set() or self.storage_full or self.counter_overflow):
             self.counters[reason] += 1
+
+    def _roll_bucket(self, now):
+        """Under guard: close the previous admission window without any storage I/O."""
+        window = math.floor(now / self.interval)
+        if self.window == window or self.done.is_set():
+            return
+        counts = self.counters
+        if any(counts.values()) and not (self.storage_full or self.counter_overflow):
+            if len(self.pending) == self.max_pending_buckets:
+                # Do not merge windows or overwrite data to hide a storage outage.
+                self.counter_overflow = True
+            else:
+                self.pending.append(dict(event='rejected_429', count=sum(counts.values()), by_reason=counts,
+                                         bucket_started_monotonic=self.window * self.interval,
+                                         interval_seconds=self.interval, peak_handlers=self.peak_handlers,
+                                         retained_canaries=self.canaries.size(now)))
+                self.buckets_ready.notify()
+        self.window, self.counters = window, dict.fromkeys(counts, 0)
 
     def record(self, **event):
         if self.storage_full:
@@ -259,29 +289,37 @@ class Server(ThreadingHTTPServer):
 
     def maintenance(self):
         while not self.done.wait(0.05):
-            now = time.monotonic()
-            counts = None
             with self.guard:
+                now = time.monotonic()
                 for req, deadline in self.active.items():
                     if deadline <= now:
                         try:
                             req.shutdown(socket.SHUT_RDWR)
                         except OSError:
                             pass
-                window = math.floor(now / self.interval)
-                if self.window != window:
-                    counts, self.counters = self.counters, dict.fromkeys(self.counters, 0)
-                    self.window = window
-                peak = self.peak_handlers
-            size = self.canaries.size(now)
-            if counts is not None and any(counts.values()):
-                self.record(event='rejected_429', count=sum(counts.values()), by_reason=counts,
-                            interval_seconds=self.interval, peak_handlers=peak, retained_canaries=size)
+                self._roll_bucket(now)
+            self.canaries.size()
+
+    def flush_buckets(self):
+        while True:
+            with self.buckets_ready:
+                self.buckets_ready.wait_for(lambda: self.pending or self.done.is_set())
+                if not self.pending:
+                    return
+                bucket = self.pending.popleft()
+            self.record(**bucket)  # May block; never hold the socket/deadline lock here.
 
     def server_close(self):
-        self.done.set()
+        # TCPServer also calls this on bind failure, before any workers started.
         super().server_close()
+        if not hasattr(self, 'watchdog'):
+            return
+        with self.buckets_ready:
+            self._roll_bucket(time.monotonic())
+            self.done.set()
+            self.buckets_ready.notify_all()
         self.watchdog.join()
+        self.counter_writer.join(timeout=1)
 
 
 def main():

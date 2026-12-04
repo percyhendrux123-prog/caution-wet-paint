@@ -1,10 +1,15 @@
+import http.client
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -118,3 +123,136 @@ class Hardening(unittest.TestCase):
         self.assertIsNone(cache.get('0', now=3))
         self.assertEqual(cache.get('2', now=3), '2')
         self.assertEqual(cache.size(now=8), 0)
+
+    def test_socket_deadlines_continue_while_counter_append_waits(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        reading, read_peer = socket.socketpair()
+        writing, write_peer = socket.socketpair()
+        entered, release = threading.Event(), threading.Event()
+        instant = [10.0]
+
+        with reading, read_peer, writing, write_peer, patch('beartrap.time', wraps=time) as clock:
+            clock.monotonic.side_effect = lambda: instant[0]
+            with Server(0, self.lab, interval=1) as srv:
+                def stalled_append(_event):
+                    entered.set()
+                    release.wait(5)
+                    return {}
+
+                try:
+                    with patch.object(srv.log, 'append', stalled_append):
+                        srv.reject('maze')
+                        instant[0] = 11.0
+                        self.assertTrue(entered.wait(2), 'bucket did not reach the writer')
+                        with srv.guard:
+                            srv.active[reading] = 11.2
+                            srv.active[writing] = 12.0
+                        self.assertTrue(srv.write_phase(writing))
+                        instant[0] = 20.0
+                        for peer in (read_peer, write_peer):
+                            peer.settimeout(1)
+                            try:
+                                self.assertEqual(peer.recv(1), b'')
+                            except TimeoutError:
+                                self.fail('socket deadline was not enforced while ledger append waited')
+                        self.assertFalse(release.is_set())
+                finally:
+                    release.set()
+
+    def test_rejections_are_assigned_by_admission_time_while_writer_waits(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        entered, release, flushed = (threading.Event() for _ in range(3))
+        instant = [10.0]
+        with patch('beartrap.time', wraps=time) as clock:
+            clock.monotonic.side_effect = lambda: instant[0]
+            with Server(0, self.lab, interval=2) as srv:
+                append = srv.log.append
+
+                def stalled_append(event):
+                    if not entered.is_set():
+                        entered.set()
+                        release.wait(5)
+                    row = append(event)
+                    if event.get('bucket_started_monotonic') == 16:
+                        flushed.set()
+                    return row
+
+                try:
+                    with patch.object(srv.log, 'append', stalled_append):
+                        srv.reject('maze')
+                        instant[0] = 12.0
+                        self.assertTrue(entered.wait(2))
+                        srv.reject('maze')
+                        instant[0] = 13.999
+                        srv.reject('connection')
+                        instant[0] = 16.0  # interval [14,16) is empty
+                        srv.reject('connection')
+                        instant[0] = 18.0
+                        release.set()
+                        self.assertTrue(flushed.wait(2), 'closed admission buckets were not written')
+                        checked, rows = srv.log.snapshot()
+                        self.assertEqual(checked['state'], 'verified_local')
+                        self.assertEqual([(r['bucket_started_monotonic'], r['by_reason']) for r in rows], [
+                            (10, {'maze': 1, 'connection': 0}),
+                            (12, {'maze': 1, 'connection': 1}),
+                            (16, {'maze': 0, 'connection': 1}),
+                        ])
+                finally:
+                    release.set()
+
+    def test_stalled_writer_cannot_grow_handoff_or_hide_counter_loss(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        entered, release = threading.Event(), threading.Event()
+        instant = [10.0]
+        with patch('beartrap.time', wraps=time) as clock:
+            clock.monotonic.side_effect = lambda: instant[0]
+            with Server(0, self.lab, interval=1) as srv:
+                append = srv.log.append
+
+                def stalled_append(event):
+                    entered.set()
+                    release.wait(5)
+                    return append(event)
+
+                with patch.object(srv.log, 'append', stalled_append):
+                    try:
+                        srv.reject('maze')
+                        instant[0] = 11.0
+                        self.assertTrue(entered.wait(2))
+                        for i in range(11, 30):
+                            instant[0] = float(i)
+                            srv.reject('maze')
+                        with srv.guard:
+                            self.assertTrue(srv.counter_overflow)
+                            self.assertEqual(len(srv.pending), 16)
+                        handler = threading.Thread(target=srv.handle_request, daemon=True)
+                        handler.start()
+                        client = http.client.HTTPConnection('127.0.0.1', srv.server_port, timeout=1)
+                        try:
+                            client.request('GET', '/archive/0')
+                            response = client.getresponse()
+                            self.assertEqual(response.status, 503)
+                            self.assertIn(b'evidence unavailable', response.read())
+                        finally:
+                            client.close()
+                            handler.join(2)
+                    finally:
+                        release.set()
+                    srv.server_close()
+                checked, rows = srv.log.snapshot()
+                self.assertEqual(checked['state'], 'verified_local')
+                self.assertEqual([r['bucket_started_monotonic'] for r in rows], list(range(10, 27)))
+
+    def test_bind_error_remains_an_oserror(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        with Server(0, self.lab) as srv:
+            with self.assertRaises(OSError):
+                Server(srv.server_port, self.lab)

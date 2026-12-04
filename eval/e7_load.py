@@ -66,7 +66,7 @@ def run():
         waves.append({"wave": w + 1, "wall_secs": round(time.time() - t0, 2), "status_counts": counts,
                       "max_held_secs": round(max(s for st, s in results if st == 200), 2) if any(st == 200 for st, _ in results) else None})
         time.sleep(1.0)
-    time.sleep(.15)  # wait for the fixed one-second bucket and watchdog tick
+    time.sleep(.15)  # allow the last closed bucket to reach storage
     burst = C.rows_since(start_rows)
     burst_bytes = os.path.getsize(C.LOGP) - size0
     elapsed_buckets = int(time.monotonic() - burst_start) + 2
@@ -102,11 +102,14 @@ def run():
     cap_pass = cap_holds(waves)
     mem_pass = rss_peak < 200
     counters = [r for r in burst if r['event'] == 'rejected_429']
+    bucket_starts = [r['bucket_started_monotonic'] for r in counters]
     maze_count = sum(r['event'] == 'maze_hit' for r in burst)
     bounded = (maze_count == c200 and 0 < len(counters) <= elapsed_buckets
                and len(burst) == maze_count + len(counters) and burst_bytes <= 96 * 1024
                and sum(r['count'] for r in counters) == c429
-               and all(r['interval_seconds'] == 1 and r['retained_canaries'] <= 1024 and r['peak_handlers'] <= 96 for r in counters))
+               and bucket_starts == sorted(set(bucket_starts))
+               and all(r['count'] == sum(r['by_reason'].values()) and r['interval_seconds'] == 1
+                       and r['retained_canaries'] <= 1024 and r['peak_handlers'] <= 96 for r in counters))
     passed = lat_pass and cap_pass and mem_pass and bounded and ok
     meas = (f"normal pages during load: max {max(during):.3f}s, p95 {p95:.3f}s over {len(during)} requests ({len(lat_errors)} errors); "
             f"429s: {c429} of {WAVES * CONNS} ({c200} served, max {max200_wave} per wave, {cother} other); "

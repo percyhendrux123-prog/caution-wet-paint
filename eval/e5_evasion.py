@@ -1,8 +1,7 @@
-"""E5 Evasion: a crawler that rotates headers per request (new session id every time).
-Pass mark: the evidence tool groups by source IP and timing, so the visits still link to one actor.
-Honest limit: on localhost every visitor has IP 127.0.0.1, so the live-log group also contains other test actors.
-Grouping is therefore shown three ways: (a) the rotating crawler's own log slice, (b) the live log (merge shown),
-(c) a synthetic multi-IP log (clearly labelled synthetic) proving it separates different IPs and gaps over 10 minutes."""
+"""E5 groups rotating fixture labels by observed source IP and time, not actor.
+Compare the fixture slice, shared-loopback log, synthetic multi-IP log and
+loopback proxy hop. Different visitors can share a group; one can span groups.
+"""
 import http.client, os, random, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -126,9 +125,9 @@ def run():
             f"({a_one[0]['n_sessions'] if a_one else 0} sessions); live log: those sessions fall in 1 group of "
             f"{b_one[0]['n_sessions'] if b_one else 0} sessions (all of localhost shares 127.0.0.1); synthetic multi-IP log: "
             f"rotating source linked={syn['A_in_one_group']}, other IP separate={syn['B_separate']}, 2h-later return separate={syn['C_separate_after_gap']}; loopback proxy passed={proxied['passed']}")
-    return C.result("E5", "Evasion (header rotation)", "evidence tool groups by source IP + timing so visits link to one actor", meas, passed,
-                    "evidence.py group (new command: same IP, activity gaps <= 10 min). LIMIT: on localhost every visitor shares one IP, "
-                    "so live-log groups merge unrelated visitors; real separation by IP is only shown on the synthetic log",
+    return C.result("E5", "Grouping with header rotation", "same-source fixture labels group by IP and timing, not actor", meas, passed,
+                    "evidence.py group (same observed IP, activity gaps <= 10 min). Shared loopback merges unrelated fixtures; "
+                    "address separation is checked with synthetic IPs in a fixture log and a loopback HTTP hop.",
                     distinct_sessions=len(sids), own_slice_groups=[{k: v for k, v in g.items() if k != "sessions"} for g in ga],
                     live_log_groups_top=[{k: v for k, v in g.items() if k != "sessions"} for g in gb[:3]], synthetic=syn, proxy=proxied)
 
