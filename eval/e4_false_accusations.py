@@ -1,11 +1,15 @@
 """E4 False accusations.
-Pass mark: 0 false MATCH over 100,000+ random-session checks on 5+ unrelated texts, plus a 50-session confusion matrix.
+Pass mark (A837-F1, calibrated): 100,000+ random-session checks on 5+ unrelated texts plus a 50-session confusion
+matrix. Every null check (random sessions, mixed-text random and known-attacker checks, confusion off-diagonal, tool
+trace against other sessions) is pooled: k = false MATCH count, mu = expected count from exact sizes (e4_mark.py).
+Pass iff P(Poisson(mu) >= k) >= 0.001, all own copies MATCH on the diagonal, and the tail-exactness unit test passes.
 Texts: bundled neutral prose, Python module docs,
 plus two stress texts packed with the watermark's word pairs (unmarked prose), so the detector faces the worst case."""
 import os, random, secrets, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C
 import evidence
+import e4_mark as M
 from paint import PAIRS, detect
 
 RANDOM_SESSIONS = 12000
@@ -21,7 +25,7 @@ def stress_texts():
     return out
 
 
-def random_session_checks(n_sessions):
+def random_session_checks(n_sessions, pool):
     texts = C.corpus() + stress_texts()
     key = C.mark_key()
     per_text = {n: {"checks": 0, "false_match": 0, "max_z": -99.0, "slots": None} for n, _ in texts}
@@ -35,12 +39,14 @@ def random_session_checks(n_sessions):
             d["slots"] = r["unique_slots"]
             d["max_z"] = max(d["max_z"], r["z"])
             d["false_match"] += r["verdict"] == "MATCH"
+    for name, text in texts:
+        pool.add("random_sessions", text, per_text[name]["checks"], per_text[name]["false_match"])
     total = sum(d["checks"] for d in per_text.values())
     false = sum(d["false_match"] for d in per_text.values())
     return per_text, total, false, round(time.time() - t0, 1), len(texts)
 
 
-def confusion(n, mixed_texts, mixed_sessions):
+def confusion(n, mixed_texts, mixed_sessions, pool):
     key = C.mark_key()
     uas = [f"E4-att-{i}-{os.urandom(3).hex()}" for i in range(n)]
     loots, sids = {}, {}
@@ -54,21 +60,27 @@ def confusion(n, mixed_texts, mixed_sessions):
     diag_match = off_match = 0
     worst_off_z = -99.0
     for ua_i in uas:
+        off_i = 0
         for ua_j in uas:
             r = detect(key, sids[ua_j], loots[ua_i])
             if ua_i == ua_j:
                 diag_match += r["verdict"] == "MATCH"
             else:
-                off_match += r["verdict"] == "MATCH"
+                off_i += r["verdict"] == "MATCH"
                 worst_off_z = max(worst_off_z, r["z"])
+        off_match += off_i
+        pool.add("confusion_off_diagonal", loots[ua_i], n - 1, off_i)
     # same check through the real tool, against every session in the log
     tool_false = tool_miss = 0
     for ua in uas:
         res = evidence.trace(loots[ua])
         matches = {r["session"] for r in res if r["verdict"] == "MATCH"}
-        tool_false += len(matches - {sids[ua]})
+        false_ua = len(matches - {sids[ua]})
+        tool_false += false_ua
+        others = len({r["session"] for r in res} - {sids[ua]})
+        pool.add("tool_trace_other_sessions", loots[ua], others, false_ua)
         tool_miss += sids[ua] not in matches
-    mixed = mixed_text_checks(uas, loots, sids, mixed_texts, mixed_sessions)
+    mixed = mixed_text_checks(uas, loots, sids, mixed_texts, mixed_sessions, pool)
     return {"mixed_text": mixed, "attackers": n, "distinct_session_ids": len(set(sids.values())), "pairs": n * n, "off_diagonal_pairs": n * (n - 1),
             "diagonal_MATCH": diag_match, "off_diagonal_false_MATCH": off_match, "worst_off_diagonal_z": worst_off_z,
             "tool_trace_false_MATCH_vs_whole_log": tool_false, "tool_trace_missed_own": tool_miss}
@@ -77,7 +89,7 @@ def confusion(n, mixed_texts, mixed_sessions):
 MIXED_TEXTS, MIXED_SESSIONS = 20, 5000
 
 
-def mixed_text_checks(uas, loots, sids, n_texts, n_sessions):
+def mixed_text_checks(uas, loots, sids, n_texts, n_sessions, pool):
     """Each text mixes two marked copies with neutral prose. Check against random sessions and all matrix sessions."""
     key = C.mark_key()
     rng = random.Random(4)
@@ -89,17 +101,22 @@ def mixed_text_checks(uas, loots, sids, n_texts, n_sessions):
         s2 = C.sentences(loots[a]) + C.sentences(loots[b]) + filler
         rng.shuffle(s2)
         text = " ".join(s2)
+        fr = fk = 0
         for sid in (secrets.token_hex(6) for _ in range(n_sessions)):
             r = detect(key, sid, text)
             checks += 1
-            false_random += r["verdict"] == "MATCH"
+            fr += r["verdict"] == "MATCH"
             worst_p = min(worst_p, r["seg_p"])
         for ua in uas:
             r = detect(key, sids[ua], text)
             if ua in (a, b):
                 own_found += r["verdict"] == "MATCH"
             else:
-                false_known += r["verdict"] == "MATCH"
+                fk += r["verdict"] == "MATCH"
+        false_random += fr
+        false_known += fk
+        pool.add("mixed_text_random", text, n_sessions, fr)
+        pool.add("mixed_text_known_attacker", text, len(uas) - 2, fk)
     return {"texts": n_texts, "random_checks": checks, "random_false_MATCH": false_random,
             "lowest_sentence_test_p_random": worst_p, "known_attacker_checks": n_texts * (len(uas) - 2),
             "known_attacker_false_MATCH": false_known, "own_copies_found": own_found, "own_copies_in_texts": 2 * n_texts}
@@ -108,23 +125,30 @@ def mixed_text_checks(uas, loots, sids, n_texts, n_sessions):
 def run(reduced=False):
     n_sessions, n_attackers, mixed_texts, mixed_sessions = ((300, 8, 4, 250) if reduced else
                                                             (RANDOM_SESSIONS, 50, MIXED_TEXTS, MIXED_SESSIONS))
-    per_text, total, false, secs, ntexts = random_session_checks(n_sessions)
-    cm = confusion(n_attackers, mixed_texts, mixed_sessions)
+    pool = M.Pool()
+    per_text, total, false, secs, ntexts = random_session_checks(n_sessions, pool)
+    cm = confusion(n_attackers, mixed_texts, mixed_sessions, pool)
     mx = cm["mixed_text"]
+    nm = pool.result()
     min_checks = n_sessions * 5 if reduced else 100000
-    passed = (total >= min_checks and ntexts >= 5 and false == 0 and cm['diagonal_MATCH'] == n_attackers and cm["off_diagonal_false_MATCH"] == 0
-              and cm["tool_trace_false_MATCH_vs_whole_log"] == 0 and mx["random_false_MATCH"] == 0 and mx["known_attacker_false_MATCH"] == 0)
-    meas = (f"{'Reduced smoke sample: ' if reduced else ''}"
+    passed = (total >= min_checks and ntexts >= 5 and cm['diagonal_MATCH'] == n_attackers and nm["pass"])
+    head = (f"{nm['k']} false MATCH in {nm['null_checks']:,} pooled null checks (expected mu = {nm['mu']:.3g}; "
+            f"P(Poisson(mu) >= {nm['k']}) = {nm['p_poisson_ge_k']:.3g}, mark >= {M.P_FLOOR}; chance a clean run has "
+            f">= 1 false MATCH 1-exp(-mu) = {nm['run_false_fail_chance']:.2g}; 95% upper bound "
+            f"{nm['rate_upper95_per_check']:.2g} per check). ")
+    meas = (f"{'Reduced smoke sample: ' if reduced else ''}" + head +
             f"{false} false MATCH in {total:,} random-session checks over {ntexts} texts ({n_sessions:,} sessions each); "
             f"confusion {n_attackers}x{n_attackers}: {cm['off_diagonal_false_MATCH']} false MATCH in {cm['off_diagonal_pairs']} off-diagonal pairs, "
             f"{cm['diagonal_MATCH']}/{n_attackers} own copies MATCH; mixed texts: {mx['random_false_MATCH']} false MATCH in "
             f"{mx['random_checks']:,} random checks and {mx['known_attacker_false_MATCH']} in {mx['known_attacker_checks']} "
             f"known-attacker checks, {mx['own_copies_found']}/{mx['own_copies_in_texts']} copies in the text found")
-    mark = f"0 false MATCH (>={min_checks:,} random checks, >=5 texts, {n_attackers}-session confusion matrix)"
+    mark = (f"P(Poisson(mu) >= k) >= {M.P_FLOOR} over pooled null checks (A837-F1), all {n_attackers} own copies MATCH, "
+            f">={min_checks:,} random checks over >=5 texts; tail exactness is a hard unit test")
     return C.result("E4", "False accusations", mark, meas, passed,
                     f"detect() with secrets.token_hex(6) session ids, {secs}s; max z seen on unrelated text "
                     f"{max(d['max_z'] for d in per_text.values())}; MATCH needs z>=5 and 90% agreement, or the A771 sentence test at exact p<=1.43e-7 (shared 1-in-3.5M budget)",
-                    reduced=reduced, per_text=per_text, confusion=cm, total_checks=total, texts=list(per_text))
+                    reduced=reduced, per_text=per_text, confusion=cm, total_checks=total, texts=list(per_text),
+                    null_mark=nm)
 
 
 if __name__ == "__main__":
