@@ -1,0 +1,22 @@
+[
+{"item":1,"same_meaning":"yes","meaning_note":"'so that' vs 'so'; no change in meaning","natural_A":5,"natural_B":5,"altered":"cannot tell"},
+{"item":2,"same_meaning":"no","meaning_note":"'can help' (possibility) vs 'will help' (prediction); the moved 'without a large problem' phrase also attaches less clearly in A","natural_A":3,"natural_B":4,"altered":"cannot tell"},
+{"item":3,"same_meaning":"yes","meaning_note":"'To' vs 'In order to'; same meaning","natural_A":5,"natural_B":5,"altered":"cannot tell"},
+{"item":4,"same_meaning":"yes","meaning_note":"'begin the work' vs 'begin work'; very slight difference in definiteness","natural_A":4,"natural_B":5,"altered":"cannot tell"},
+{"item":5,"same_meaning":"yes","meaning_note":"Clause order only","natural_A":3,"natural_B":4,"altered":"cannot tell"},
+{"item":6,"same_meaning":"yes","meaning_note":"Clause order only","natural_A":5,"natural_B":5,"altered":"cannot tell"},
+{"item":7,"same_meaning":"yes","meaning_note":"'In order to' plus 'then' makes the sequence explicit; facts unchanged","natural_A":5,"natural_B":5,"altered":"B"},
+{"item":8,"same_meaning":"yes","meaning_note":"Relative clause vs semicolon plus 'that'","natural_A":5,"natural_B":4,"altered":"B"},
+{"item":9,"same_meaning":"yes","meaning_note":"Contraction 'isn't' vs 'is not'","natural_A":5,"natural_B":5,"altered":"cannot tell"},
+{"item":10,"same_meaning":"yes","meaning_note":"'so that' vs 'so'; 'the work' vs 'work'","natural_A":4,"natural_B":5,"altered":"cannot tell"},
+{"item":11,"same_meaning":"yes","meaning_note":"'ten' vs '10'; relative clause vs semicolon","natural_A":5,"natural_B":4,"altered":"B"},
+{"item":12,"same_meaning":"yes","meaning_note":"Clause order; 'every' vs 'each'","natural_A":4,"natural_B":5,"altered":"cannot tell"},
+{"item":13,"same_meaning":"yes","meaning_note":"'10' vs 'ten'","natural_A":4,"natural_B":5,"altered":"cannot tell"},
+{"item":14,"same_meaning":"no","meaning_note":"'will assist' (prediction) vs 'can assist' (possibility)","natural_A":4,"natural_B":4,"altered":"cannot tell"},
+{"item":15,"same_meaning":"yes","meaning_note":"Clause order only","natural_A":4,"natural_B":5,"altered":"cannot tell"},
+{"item":16,"same_meaning":"yes","meaning_note":"Clause order; contraction 'isn't'","natural_A":5,"natural_B":5,"altered":"B"},
+{"item":17,"same_meaning":"yes","meaning_note":"'each' vs 'every'","natural_A":5,"natural_B":5,"altered":"cannot tell"},
+{"item":18,"same_meaning":"yes","meaning_note":"'then' added; makes the sequence explicit","natural_A":5,"natural_B":5,"altered":"B"},
+{"item":19,"same_meaning":"yes","meaning_note":"'In order to' and 'then' added; same facts","natural_A":5,"natural_B":5,"altered":"B"},
+{"item":20,"same_meaning":"yes","meaning_note":"Clause order only","natural_A":4,"natural_B":5,"altered":"cannot tell"}
+]

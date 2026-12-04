@@ -1,0 +1,24 @@
+```json
+[
+  {"item": 1, "natural": 5, "altered": "no", "note": "Main clause followed by a non-restrictive 'which' clause; reads cleanly."},
+  {"item": 2, "natural": 4, "altered": "yes", "note": "'In order to' is slightly wordier than plain 'To' and looks like an added function phrase."},
+  {"item": 3, "natural": 5, "altered": "no", "note": "Main clause then 'when' clause; natural order."},
+  {"item": 4, "natural": 5, "altered": "no", "note": "'so ... and also' is fine; the purpose clause flows well."},
+  {"item": 5, "natural": 5, "altered": "no", "note": "Fronted infinitive of purpose; tidy structure."},
+  {"item": 6, "natural": 5, "altered": "yes", "note": "'When' clause fronted and 'isn't' contracted; fine, but looks reordered from the main-first version."},
+  {"item": 7, "natural": 5, "altered": "yes", "note": "Fronted 'when' clause; natural but reordered."},
+  {"item": 8, "natural": 5, "altered": "yes", "note": "Main-first order with contraction 'isn't'; the contraction looks like an edit."},
+  {"item": 9, "natural": 4, "altered": "yes", "note": "'In order to' plus inserted 'then' make it a bit padded."},
+  {"item": 10, "natural": 4, "altered": "yes", "note": "Numeral '10' in running prose where 'ten' is expected; looks substituted."},
+  {"item": 11, "natural": 5, "altered": "yes", "note": "'so that' is structurally fine; 'that' looks inserted."},
+  {"item": 12, "natural": 5, "altered": "no", "note": "Simple copular sentence with an infinitive complement; natural."},
+  {"item": 13, "natural": 4, "altered": "yes", "note": "'start the work' has a slightly odd added article."},
+  {"item": 14, "natural": 3, "altered": "no", "note": "'assist you choose' lacks the 'to' that 'assist' needs."},
+  {"item": 15, "natural": 5, "altered": "no", "note": "Clean structure."},
+  {"item": 16, "natural": 5, "altered": "yes", "note": "'assist you to choose' is correct; the 'to' looks added."},
+  {"item": 17, "natural": 4, "altered": "yes", "note": "'so that', 'the work' and 'also' together look like stacked edits."},
+  {"item": 18, "natural": 3, "altered": "no", "note": "'assist you pick' is missing 'to'."},
+  {"item": 19, "natural": 5, "altered": "no", "note": "Structure fine; 'ten' is spelled out."},
+  {"item": 20, "natural": 5, "altered": "no", "note": "Fronted purpose infinitive; clean."}
+]
+```

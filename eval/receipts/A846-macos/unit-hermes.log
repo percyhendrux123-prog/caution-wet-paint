@@ -1,0 +1,9 @@
+test_demo_then_trace_and_verify (test_hermes_plugin.HermesPlugin) ... ok
+test_missing_inputs_fail_cleanly (test_hermes_plugin.HermesPlugin) ... wet_paint_trace refused: path is required
+ok
+test_registers_three_tools_matching_the_manifest (test_hermes_plugin.HermesPlugin) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.100s
+
+OK

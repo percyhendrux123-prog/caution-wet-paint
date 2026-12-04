@@ -6,14 +6,15 @@ This is a **local demonstration**, not a hosted security control or an attributi
 
 ## Run and reproduce
 
-On a POSIX machine with Python 3.9 or later, run `python3 run_demo.py`. It uses an owned ephemeral loopback port, writes a fresh private synthetic lab and prints its path. No package, account or model is needed. `python3 evidence.py verify` checks the latest demo. `RP_LAB=/path/to/lab` selects a different private lab. `trace FILE` reports word and semantic channels, the candidate population and ambiguity. `pack SESSION` writes a local draft from one locked snapshot, separating the observed request, response status, server write and known token origin. Do not file or publish a draft without independent human review.
+On a POSIX machine with Python 3.9 or later, run `python3 run_demo.py`. It uses an owned ephemeral loopback port, writes a fresh private synthetic lab and prints its path. No package, account or model is needed. `python3 evidence.py verify` checks the latest demo. `RP_LAB=/path/to/lab` selects a different private lab. `trace FILE` reports word and semantic channels, the candidate population, ambiguity and a window map (which session each matched sliding window traces to). `pack SESSION` writes a local draft from one locked snapshot, separating the observed request, response status, server write and known token origin. Do not file or publish a draft without independent human review.
 
 ```sh
 python3 -m unittest discover -s eval
 python3 -m unittest discover -s claude-plugin/tests
 python3 -m unittest discover -s hermes-plugin/tests
 python3 eval/run_all.py                     # full scripted suite; Chrome/Chromium for E1, ps for E7
-python3 eval/run_all.py E3 E5 E7 E8 E10 E11 # focused run
+python3 eval/run_all.py E3 E5 E7 E8 E10 E11 E12 # focused run
+python3 eval/run_all.py E12 --ai-agent     # opt-in: does structure survive real rewrites (48 calls)
 python3 eval/run_all.py E3 --ai-agent       # explicit opt-in, defaults to local Claude Code
 python3 eval/run_all.py E3 --ai-agent --ai-rows sanitize,unwatermark   # E3b adversarial rows only
 ```
@@ -77,12 +78,14 @@ The bundled [Claude Code](claude-plugin/wet-paint/README.md) and [Hermes](hermes
 
 Measured, not projected; details and receipts are in [EVAL-RESULTS](EVAL-RESULTS.md#known-limits-current).
 
-- **An adversarial rewrite defeats tracing.** When local Claude Code was told to keep only verifiable facts and strip numbers, dates, IDs and fictional entities, the semantic channel traced **0/24** and the word channel 0/24. Summary, paraphrase and a generic "remove any watermark" rewrite traced 24/24 on the semantic channel.
-- **A text mixing two sessions' full fact sets** traces to neither session on the semantic channel (E11, 0/200).
-- **E4 failed once** at `8b7e956`: 1 false word-channel MATCH in 100,000 mixed-text checks, under a 0-per-run mark that fails about 1–2% of clean runs. From `32fecde` E4 uses a calibrated count mark plus an end-to-end tail-exactness test (decision A837-F1); that run passed with 0 false MATCH in 278,460 null checks (0.014 expected). 278k checks bound the per-check rate at 1.1e-5, not 1 in 3.5M; the budget rests on the exactness test.
+- **An adversarial rewrite defeats tracing.** When local Claude Code was told to keep only verifiable facts and strip numbers, dates, IDs and fictional entities, the semantic channel traced **0/24** and the word channel 0/24 (A837). The same happened in both A846 runs (E12 AI row, 0/24 and 0/24). Summary, paraphrase and a generic "remove any watermark" rewrite traced 24/24 on the semantic channel.
+- **The syntactic channel (A846) does not survive a full AI paraphrase.** Only 16–17 structural slots were readable per 24 rewrites, at about chance agreement (0.44–0.47). With every pair word replaced and structure kept, it still traces 0/24 alone: it carries at most 12 positions per session.
+- **Mixed copies.** A text mixing two or three sessions' fact sets now traces to each session (E11: 200/200 and 300/300; it was 0/200 before A846). A fact position holding 4 or more values is still erased in the whole-text decode; then only a sliding fact window can localize.
+- **Fragments.** A 10% contiguous fragment of a 9-page copy traced 22/24 on the word channel and 24/24 on facts. With the fact sentences removed it traced 23/24, up from 10/24 before A846. 25% and 50% fragments traced 24/24 (E12, synthetic fixtures).
+- **Null rates.** E4: 0 false word MATCH in 278,460 pooled null checks (mu = 0.0115, sliding windows included). E11: 0 false fact matches in 492,000 (mu = 1.7e-6). E12: 0 and 0 in 76,800 per channel. These counts bound the per-check rate only to about 1e-5. The 1-in-3.5M budget rests on exact sizes and their unit tests (decision A837-F1). E4 failed once at `8b7e956` under its old 0-per-run mark; that FAIL stands.
 - **The plugin boundary does not stop a rollback.** Restoring an older log and head together still verifies locally; only an independent witness catches it (A844, T7). With the automated witness enabled, the next run refuses it as `prefix_broken` and alerts (A845). Refusal logs stop at 1 MiB; in a fuzz run that was 6,806 entries, and later refusals went unlogged.
 - **10,000 fuzzed appends** (A844) left a chain that `evidence.py verify` accepts (`verified_local`, 4,087 rows on macOS, 4,173 on CI) with every refusal logged below the cap.
-- The semantic channel had 0 false matches in 492,000 checks of unrelated texts and other sessions' copies (E11). That is a fixture measurement, not a fleet error rate.
+- All of these are fixture measurements, not fleet error rates.
 
 ## Roadmap (parked, not in this revision)
 

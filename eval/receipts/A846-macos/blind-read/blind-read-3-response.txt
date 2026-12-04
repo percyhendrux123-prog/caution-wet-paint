@@ -1,0 +1,24 @@
+```json
+[
+  {"item": 1, "natural": 5, "altered": "yes", "note": "Grammatical; 'primary' reads like a substituted synonym."},
+  {"item": 2, "natural": 4, "altered": "yes", "note": "Grammatical; 'In order to buy time' is slightly wordy, and 'entire'/'display' look like swaps."},
+  {"item": 3, "natural": 4, "altered": "yes", "note": "Grammatical; 'identical log' and 'little problem' read like swapped synonyms."},
+  {"item": 4, "natural": 5, "altered": "yes", "note": "Grammatical and fluent; 'plain'/'crew' look like possible swaps."},
+  {"item": 5, "natural": 5, "altered": "yes", "note": "Grammatical; it is a synonym variant of 20."},
+  {"item": 6, "natural": 5, "altered": "yes", "note": "Grammatical; the clauses are reordered and the nouns swapped."},
+  {"item": 7, "natural": 5, "altered": "no", "note": "Clean and natural."},
+  {"item": 8, "natural": 5, "altered": "yes", "note": "Grammatical; 'identical log' looks like a swap."},
+  {"item": 9, "natural": 4, "altered": "yes", "note": "Grammatical but wordy ('In order to', 'and then')."},
+  {"item": 10, "natural": 5, "altered": "yes", "note": "Grammar is fine apart from the word choice we were told to ignore."},
+  {"item": 11, "natural": 5, "altered": "no", "note": "Grammar is fine; 'quick' and 'too' are word-choice issues we were told to ignore."},
+  {"item": 12, "natural": 4, "altered": "yes", "note": "Grammatical; 'finish of the day' is slightly off for 'end of the day'."},
+  {"item": 13, "natural": 4, "altered": "yes", "note": "Grammatical; 'start the work' adds an awkward article."},
+  {"item": 14, "natural": 3, "altered": "no", "note": "'assist you choose' is missing 'to'; the adverb 'often' is awkwardly placed."},
+  {"item": 15, "natural": 5, "altered": "yes", "note": "Grammatical and fluent; it is a synonym variant of 12."},
+  {"item": 16, "natural": 4, "altered": "yes", "note": "Grammatical with 'to'; the phrasing is a bit stiff."},
+  {"item": 17, "natural": 4, "altered": "yes", "note": "Grammatical; 'start the work' is slightly awkward."},
+  {"item": 18, "natural": 3, "altered": "yes", "note": "'assist you pick' is missing 'to'."},
+  {"item": 19, "natural": 5, "altered": "yes", "note": "Grammar is fine apart from the word choice we were told to ignore."},
+  {"item": 20, "natural": 5, "altered": "no", "note": "Clean and grammatical."}
+]
+```

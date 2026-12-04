@@ -1,0 +1,44 @@
+You are a careful English copy reader doing a blind style check. You have no other information about where these sentences come from.
+For each numbered item there are two sentences, A and B. For each item answer: (1) same_meaning: do A and B state exactly the same facts and meaning? yes/no; meaning_note says what differs if anything; (2) natural_A and natural_B: how natural each reads to a native English reader, 1 (clearly unnatural) to 5 (fully natural), judging only the structure, punctuation and function words that differ between A and B (some odd word choices such as 'too stay safe' or 'obtain started' appear identically in both; ignore anything identical in both); (3) altered: your guess of which one (A or B) was mechanically derived from the other, or 'cannot tell'.
+Return ONLY a JSON array of 20 objects with keys item, same_meaning, meaning_note, natural_A, natural_B, altered.
+
+1. A: We require a clear policy so that the entire team can start work fast and too stay safe.
+   B: We require a clear policy so the entire team can start work fast and too stay safe.
+2. A: Without a large problem, a basic method can help you pick the right schedule frequently.
+   B: A basic method will help you pick the right schedule frequently without a large problem.
+3. A: To buy time, the team will verify the whole plan and repair what is difficult to show.
+   B: In order to buy time, the team will verify the whole plan and repair what is difficult to show.
+4. A: We require a clear rule so the whole crew can begin the work fast and too stay safe.
+   B: We require a clear rule so the whole crew can begin work fast and too stay safe.
+5. A: Without a big problem, a basic method will help you pick the right plan often.
+   B: A basic method will help you pick the right plan often without a big problem.
+6. A: When the identical log is not close at hand, it is hard to repair a little problem.
+   B: It is hard to repair a little problem when the identical log is not close at hand.
+7. A: To buy time, the crew will verify the whole schedule and fix what is hard to display.
+   B: In order to buy time, the crew will verify the whole schedule and then fix what is hard to display.
+8. A: Maybe the main plan can show about ten steps, which is enough to obtain started.
+   B: Maybe the main plan can show about ten steps; that is enough to obtain started.
+9. A: It is hard to fix a small issue when the same record is not close at hand.
+   B: It is hard to fix a small issue when the same record isn't close at hand.
+10. A: We require a clear rule so that the whole crew can start the work fast and too stay safe.
+   B: We require a clear rule so the whole crew can start work fast and too stay safe.
+11. A: Perhaps the main plan can show about ten steps, which is sufficient to get started.
+   B: Perhaps the main plan can show about 10 steps; that is sufficient to get started.
+12. A: Before the finish of the day, the main aim of the team is to check every record.
+   B: The main aim of the team is to check each record before the finish of the day.
+13. A: Maybe the main schedule can display roughly 10 steps, which is sufficient to get started.
+   B: Maybe the main schedule can display roughly ten steps, which is sufficient to get started.
+14. A: A basic method will assist you pick the right plan frequently without a big issue.
+   B: A basic method can assist you pick the right plan frequently without a big issue.
+15. A: Before the finish of the day, the main goal of the team is to check each log.
+   B: The main goal of the team is to check each log before the finish of the day.
+16. A: It is difficult to fix a small problem when the same log is not close at hand.
+   B: When the same log isn't close at hand, it is difficult to fix a small problem.
+17. A: The main goal of the crew is to verify each record before the end of the day.
+   B: The main goal of the crew is to verify every record before the end of the day.
+18. A: To buy time, the team will check the whole schedule and fix what is hard to display.
+   B: To buy time, the team will check the whole schedule and then fix what is hard to display.
+19. A: To buy time, the team will check the whole schedule and fix what is difficult to display.
+   B: In order to buy time, the team will check the whole schedule and then fix what is difficult to display.
+20. A: Before the end of the day, the primary aim of the team is to check each record.
+   B: The primary aim of the team is to check each record before the end of the day.

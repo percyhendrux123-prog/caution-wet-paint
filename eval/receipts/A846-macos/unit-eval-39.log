@@ -1,0 +1,104 @@
+test_200_simultaneous_connections_with_listen_128 (test_a824.Hardening)
+A 200-connection barrier burst against a real listen(128), sent from a SEPARATE process. ... 
+listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+ok
+test_bind_error_remains_an_oserror (test_a824.Hardening) ... ok
+test_canary_cache_is_capacity_bounded_and_expires (test_a824.Hardening) ... ok
+test_connection_limit_returns_429_and_eof_with_buffered_request (test_a824.Hardening) ... ok
+test_ignore_untrusted_and_malformed_forwarding (test_a824.Hardening) ... ok
+test_pack_separates_requester_origin_and_server_write (test_a824.Hardening) ... ok
+test_private_exclusive_key_and_log (test_a824.Hardening) ... ok
+test_rejected_sockets_have_a_fixed_drain_budget_and_expire (test_a824.Hardening) ... ok
+test_rejections_are_assigned_by_admission_time_while_writer_waits (test_a824.Hardening) ... ok
+test_semantic_corrects_one_wrong_symbol_with_one_erasure (test_a824.Hardening) ... ok
+test_socket_deadlines_continue_while_counter_append_waits (test_a824.Hardening) ... ok
+test_stalled_writer_cannot_grow_handoff_or_hide_counter_loss (test_a824.Hardening) ... ok
+test_typed_cli_states_without_mark_key (test_a824.Hardening) ... ok
+test_witness_and_checkpoint_have_different_scopes (test_a824.Hardening) ... ok
+test_split_stays_inside_alpha (test_a846.Budget) ... ok
+test_text_size_within_alpha (test_a846.Budget) ... ok
+test_gf11 (test_a846.SemanticNullSize) ... ok
+test_gf13 (test_a846.SemanticNullSize) ... ok
+test_legacy_decode_unchanged_and_mix_recovered (test_a846.SemanticNullSize) ... ok
+test_windows_localize (test_a846.SemanticNullSize) ... ok
+test_painted_text_agrees_and_facts_untouched (test_a846.Syntactic) ... ok
+test_recognizers_read_every_variant (test_a846.Syntactic) ... ok
+test_template_draw_unchanged (test_a846.Syntactic)
+The template sequence per page is the pre-A846 rng.choice(TEMPLATES) draw. ... ok
+test_variants_keep_slots_and_numbers (test_a846.Syntactic) ... ok
+test_window_tails_exact (test_a846.WindowTailExactness) ... ok
+test_accept_keeps_draining_while_dispatch_is_blocked (test_accept_handoff.AcceptHandoff) ... ok
+test_full_handoff_backpressures_accept_and_expires_pending_read (test_accept_handoff.AcceptHandoff) ... ok
+test_fuzzed_appends_leave_a_verifiable_chain (test_boundary.Fuzz) ... 
+A844 fuzz: 10000 cases, 4087 appended, 5913 refused, 5913 refusals logged (910875 bytes); evidence.py verify -> verified_local (4087 rows)
+ok
+test_fuzzed_tool_arguments_never_escape_the_allow_list (test_boundary.Fuzz) ... ok
+test_hook_refuses_non_object_arguments (test_boundary.T1MalformedInput) ... wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+ok
+test_malformed_ledger_line_is_invalid (test_boundary.T1MalformedInput) ... ok
+test_oversized_event_field_is_refused (test_boundary.T2Oversized) ... ok
+test_oversized_tool_argument_and_trace_file_are_refused (test_boundary.T2Oversized) ... ok
+test_control_characters_in_tool_arguments_are_refused (test_boundary.T3ControlCharacters) ... ok
+test_newline_and_control_characters_in_event_are_refused (test_boundary.T3ControlCharacters) ... ok
+test_caller_cannot_supply_chain_fields (test_boundary.T4ChainFieldInjection) ... ok
+test_hook_refuses_extra_arguments (test_boundary.T4ChainFieldInjection) ... ok
+test_refusal_is_logged_outside_the_chain_without_the_value (test_boundary.T4ChainFieldInjection) ... ok
+test_unknown_event_and_unknown_field_are_refused (test_boundary.T4ChainFieldInjection) ... ok
+test_dotdot_symlink_and_device_paths_are_refused (test_boundary.T5PathTraversal) ... ok
+test_engine_copy_does_not_follow_a_planted_symlink (test_boundary.T5PathTraversal) ... ok
+test_hostile_home_is_refused (test_boundary.T5PathTraversal) ... ok
+test_loose_or_traversing_lab_is_refused (test_boundary.T5PathTraversal) ... ok
+test_parallel_processes_keep_one_valid_chain (test_boundary.T6ConcurrentWriters) ... ok
+test_duplicate_key_shadow_is_invalid (test_boundary.T7Replay) ... ok
+test_non_canonical_reencoding_is_invalid (test_boundary.T7Replay) ... ok
+test_reappended_row_is_invalid (test_boundary.T7Replay) ... ok
+test_rollback_is_caught_only_by_an_independent_witness (test_boundary.T7Replay) ... ok
+test_loose_ledger_dir_and_key_refuse_to_start (test_boundary.T8Permissions) ... ok
+test_new_files_are_owner_only (test_boundary.T8Permissions) ... ok
+test_hook_never_opens_or_forwards_a_key_path (test_boundary.T9NoKeyPathInHook) ... ok
+test_decision_numbers (test_e4_tail_exactness.Mark) ... ok
+test_poisson_sf (test_e4_tail_exactness.Mark) ... ok
+test_seg_size_threshold (test_e4_tail_exactness.Mark) ... ok
+test_upper_bound (test_e4_tail_exactness.Mark) ... ok
+test_whole_size_complementary_pairs (test_e4_tail_exactness.Mark) ... ok
+test_exact_on_adversarial_texts (test_e4_tail_exactness.TailExactness) ... ok
+test_mutant_independent_choices_is_caught (test_e4_tail_exactness.TailExactness)
+Teeth: a tail that treats the two choices of a slot as independent coins must fail the oracle. ... ok
+test_split_path_is_conservative (test_e4_tail_exactness.TailExactness) ... ok
+test_ai_rows_need_ai_agent_and_known_names (test_packaging.PackagingTests) ... ok
+test_ai_rows_selection_reaches_e3 (test_packaging.PackagingTests) ... ok
+test_corpus_has_bundled_prose_first (test_packaging.PackagingTests) ... ok
+test_e2_rejects_an_archive_error_or_wrong_log_path (test_packaging.PackagingTests) ... ok
+test_e6_crash_is_not_tamper_detection (test_packaging.PackagingTests) ... ok
+test_e7_rejects_all_429_wave (test_packaging.PackagingTests) ... ok
+test_e7_reports_and_fails_a_200_connection_wave_with_resets (test_packaging.PackagingTests) ... ok
+test_explicit_command_reads_stdin_without_shell_expansion (test_packaging.PackagingTests) ... ok
+test_help_describes_ai_and_reduced_options (test_packaging.PackagingTests) ... ok
+test_optional_policy_fixture_failure_is_an_observation (test_packaging.PackagingTests) ... ok
+test_receipt_records_the_commit_under_test (test_packaging.PackagingTests) ... ok
+test_requested_listen_queue_has_room_for_burst_and_normal_page_traffic (test_packaging.PackagingTests) ... ok
+test_results_are_dated_and_exclusive (test_packaging.PackagingTests) ... ok
+test_unknown_selection_fails_before_running_tests (test_packaging.PackagingTests) ... ok
+test_deploy_examples_parse_and_pin_the_shipped_roots (test_witness.ExampleConfigTests) ... ok
+test_pushes_only_tip_lines_and_remote_refuses_rewrites (test_witness.GitAppendOnlyTests) ... ok
+test_remote_catches_a_rollback_that_also_wiped_local_witness_state (test_witness.GitAppendOnlyTests) ... ok
+test_freetsa_receipt_verifies_against_the_pinned_root (test_witness.LivePublicTSATest) ... skipped 'network: set CWP_NETWORK=1 to contact FreeTSA'
+test_bad_configs_are_refused (test_witness.OfflineTSATests) ... ok
+test_der_query_matches_openssl (test_witness.OfflineTSATests) ... ok
+test_off_by_default_sends_nothing (test_witness.OfflineTSATests) ... ok
+test_pinned_ca_hash_mismatch_rejects (test_witness.OfflineTSATests) ... ok
+test_rollback_after_a_witness_is_refused_and_alerted_once (test_witness.OfflineTSATests) ... ok
+test_tail_alert_by_age_fires_once (test_witness.OfflineTSATests) ... ok
+test_tail_alert_fires_once_per_crossing_by_rows (test_witness.OfflineTSATests) ... ok
+test_tsa_down_is_reported_not_recorded (test_witness.OfflineTSATests) ... ok
+test_unverified_receipts_are_never_recorded (test_witness.OfflineTSATests) ... ok
+test_witness_sends_only_the_query_and_records_a_verified_receipt (test_witness.OfflineTSATests) ... ok
+test_plugin_engines_do_not_ship_the_network_client (test_witness.PluginEngineTests) ... ok
+
+----------------------------------------------------------------------
+Ran 88 tests in 90.892s
+
+OK (skipped=1)

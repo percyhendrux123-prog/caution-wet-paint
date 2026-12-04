@@ -1,0 +1,25 @@
+You are a careful English copy reader. Below are 20 short sentences from a draft document. You have no other information about them.
+Some odd word choices recur in the draft (for example 'too stay safe', 'obtain started', 'quick' used as an adverb); ignore word choice. Judge how natural each sentence's grammar and punctuation read to a native English reader.
+For each sentence give: natural (1 = clearly unnatural, 5 = fully natural), altered ('yes' if you believe this sentence was produced by mechanically editing another version of it, else 'no'), note (short).
+Return ONLY a JSON array of 20 objects with keys item, natural, altered, note.
+
+1. Perhaps the primary plan can display about ten steps, which is sufficient to get started.
+2. In order to buy time, the team will check the entire plan and fix what is hard to display.
+3. It is difficult to fix a little problem when the identical log is not close at hand.
+4. We need a plain rule so the entire crew can begin work fast and also stay safe.
+5. To buy time, the crew will verify the entire plan and repair what is hard to show.
+6. When the identical record isn't near at hand, it is difficult to fix a little issue.
+7. When the same log is not near at hand, it is hard to repair a small problem.
+8. It is hard to fix a small issue when the identical log isn't near at hand.
+9. In order to buy time, the team will verify the entire schedule and then repair what is difficult to display.
+10. Perhaps the main plan can display about 10 steps, which is enough to obtain started.
+11. We need a clear rule so that the whole team can begin work quick and too stay safe.
+12. The main goal of the crew is to check each log before the finish of the day.
+13. We require a plain policy so the entire crew can start the work fast and too stay safe.
+14. A simple method will assist you choose the right plan often without a large problem.
+15. The main goal of the crew is to verify each record before the end of the day.
+16. A basic method will assist you to choose the right schedule frequently without a large problem.
+17. We require a clear policy so that the whole team can start the work fast and also stay safe.
+18. A simple method will assist you pick the right plan often without a large issue.
+19. Perhaps the main schedule can display roughly ten steps, which is enough to obtain started.
+20. To buy time, the team will check the entire plan and repair what is difficult to display.

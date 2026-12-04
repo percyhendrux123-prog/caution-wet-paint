@@ -1,0 +1,314 @@
+{
+ "label": "E12 before column",
+ "code_under_test": {
+  "hash": "dcbfc088a1f1a364ea593b4cd9ddf8f644df5651",
+  "dirty": false,
+  "note": "a845-witness head; paint.py and semantic.py byte-identical to 32fecde"
+ },
+ "harness": {
+  "file": "eval/e12_fragments_mixes.py",
+  "from_commit": "837b4e4638516d9eb0fb568b017f7afbe12136c7 (byte-identical at 25197e6, where this run was made)",
+  "sha256": "4723fc615c54786397ce242f417195bf2d5e9edbc0ca95dfba76aa340daaca93",
+  "note": "copied unchanged into a dcbfc08 worktree; on a pre-A846 tree it falls back to semantic_decode() and has no windows or syntactic slots"
+ },
+ "command": "python3 <driver> <dcbfc08 worktree> (imports eval/e12_fragments_mixes.run())",
+ "python": "3.9.6",
+ "result": {
+  "id": "E12",
+  "name": "Fragments and mixes",
+  "pass_mark": "reported per cell (no rate mark); null: P(Poisson(mu) >= k) >= 0.001 per channel (A837-F1) and no word window naming a session whose text is outside it",
+  "measured": "fragment 10% of copy: word 17/24, semantic 24/24; fragment 10% of prose-only copy: word 10/24, semantic 0/24; fragment 25% of copy: word 23/24, semantic 24/24; fragment 25% of prose-only copy: word 24/24, semantic 0/24; fragment 50% of copy: word 24/24, semantic 24/24; fragment 50% of prose-only copy: word 24/24, semantic 0/24; structure only (pair words neutralized), full prose copy: word 0/24, semantic 0/24; 2-session mix, copies concatenated: word 48/48, semantic 0/48; 2-session mix, sentences shuffled: word 48/48, semantic 0/48; 2-session fact sets (E11 shape), concatenated: word 0/48, semantic 0/48; 2-session fact sets (E11 shape), shuffled: word 0/48, semantic 0/48; 3-session mix, copies concatenated: word 72/72, semantic 0/72; 3-session mix, sentences shuffled: word 72/72, semantic 0/72; 3-session fact sets (E11 shape), concatenated: word 0/72, semantic 0/72; 3-session fact sets (E11 shape), shuffled: word 0/72, semantic 0/72; 25% fragment followed by 2 other full copies: word 61/72, semantic 0/72 | null: 0 word and 0 semantic false MATCH in 76,800 random-session checks (mu word 0.00543, semantic 0)",
+  "pass": true,
+  "evidence": "offline painter, fixed key, 24 trials per cell, 87.9 s; windows=no (pre-A846 tree)",
+  "details": {
+   "cells": [
+    {
+     "cell": "fragment 10% of copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 17,
+     "semantic_traced": 24,
+     "either_traced": 24,
+     "word_by": {
+      "None": 7,
+      "whole": 10,
+      "sentences": 7
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 27,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "fragment 10% of prose-only copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 10,
+     "semantic_traced": 0,
+     "either_traced": 10,
+     "word_by": {
+      "None": 14,
+      "whole": 6,
+      "sentences": 4
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 24,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "fragment 25% of copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 23,
+     "semantic_traced": 24,
+     "either_traced": 24,
+     "word_by": {
+      "whole": 23,
+      "None": 1
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 41,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "fragment 25% of prose-only copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 24,
+     "semantic_traced": 0,
+     "either_traced": 24,
+     "word_by": {
+      "whole": 24
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 36,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "fragment 50% of copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 24,
+     "semantic_traced": 24,
+     "either_traced": 24,
+     "word_by": {
+      "whole": 24
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 41,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "fragment 50% of prose-only copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 24,
+     "semantic_traced": 0,
+     "either_traced": 24,
+     "word_by": {
+      "whole": 24
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 40,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "structure only (pair words neutralized), full prose copy",
+     "trials": 24,
+     "sessions_present": 24,
+     "word_traced": 0,
+     "semantic_traced": 0,
+     "either_traced": 0,
+     "word_by": {
+      "None": 24
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 1,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "2-session mix, copies concatenated",
+     "trials": 24,
+     "sessions_present": 48,
+     "word_traced": 48,
+     "semantic_traced": 0,
+     "either_traced": 48,
+     "word_by": {
+      "sentences": 48
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 65,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "2-session mix, sentences shuffled",
+     "trials": 24,
+     "sessions_present": 48,
+     "word_traced": 48,
+     "semantic_traced": 0,
+     "either_traced": 48,
+     "word_by": {
+      "sentences": 48
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 65,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "2-session fact sets (E11 shape), concatenated",
+     "trials": 24,
+     "sessions_present": 48,
+     "word_traced": 0,
+     "semantic_traced": 0,
+     "either_traced": 0,
+     "word_by": {
+      "None": 48
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 1,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "2-session fact sets (E11 shape), shuffled",
+     "trials": 24,
+     "sessions_present": 48,
+     "word_traced": 0,
+     "semantic_traced": 0,
+     "either_traced": 0,
+     "word_by": {
+      "None": 48
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 1,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "3-session mix, copies concatenated",
+     "trials": 24,
+     "sessions_present": 72,
+     "word_traced": 72,
+     "semantic_traced": 0,
+     "either_traced": 72,
+     "word_by": {
+      "sentences": 72
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 76,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "3-session mix, sentences shuffled",
+     "trials": 24,
+     "sessions_present": 72,
+     "word_traced": 72,
+     "semantic_traced": 0,
+     "either_traced": 72,
+     "word_by": {
+      "sentences": 72
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 76,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "3-session fact sets (E11 shape), concatenated",
+     "trials": 24,
+     "sessions_present": 72,
+     "word_traced": 0,
+     "semantic_traced": 0,
+     "either_traced": 0,
+     "word_by": {
+      "None": 72
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 1,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "3-session fact sets (E11 shape), shuffled",
+     "trials": 24,
+     "sessions_present": 72,
+     "word_traced": 0,
+     "semantic_traced": 0,
+     "either_traced": 0,
+     "word_by": {
+      "None": 72
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 1,
+     "median_syntactic_slots": 0
+    },
+    {
+     "cell": "25% fragment followed by 2 other full copies",
+     "trials": 24,
+     "sessions_present": 72,
+     "word_traced": 61,
+     "semantic_traced": 0,
+     "either_traced": 61,
+     "word_by": {
+      "None": 11,
+      "sentences": 61
+     },
+     "word_window_hits": 0,
+     "word_window_hits_wrong_session": 0,
+     "semantic_window_hits": 0,
+     "median_slots": 76,
+     "median_syntactic_slots": 0
+    }
+   ],
+   "trials_per_cell": 24,
+   "ai_rows": [],
+   "ai_skipped": true,
+   "null": {
+    "checks": 76800,
+    "false_word": 0,
+    "false_semantic": 0,
+    "mu_word": 0.005430388773675077,
+    "mu_semantic": 0.0
+   },
+   "null_mark_word": {
+    "k": 0,
+    "mu": 0.005430388773675077,
+    "null_checks": 76800,
+    "p_poisson_ge_k": 1.0,
+    "p_floor": 0.001,
+    "pass": true,
+    "run_false_fail_chance": 0.005415670865930422,
+    "fail_at_k": 2,
+    "false_fail_chance_this_mark": 1.4691290527663276e-05,
+    "rate_upper95_per_check": 3.900693064523422e-05
+   },
+   "null_mark_semantic": null,
+   "reduced": false
+  }
+ }
+}

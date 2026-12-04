@@ -1,0 +1,202 @@
+[
+ {
+  "item": 1,
+  "template": 4,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "Perhaps the primary plan can display about ten steps, which is sufficient to get started."
+ },
+ {
+  "item": 2,
+  "template": 5,
+  "variant": [
+   1,
+   0
+  ],
+  "is_variant": true,
+  "text": "In order to buy time, the team will check the entire plan and fix what is hard to display."
+ },
+ {
+  "item": 3,
+  "template": 3,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "It is difficult to fix a little problem when the identical log is not close at hand."
+ },
+ {
+  "item": 4,
+  "template": 2,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "We need a plain rule so the entire crew can begin work fast and also stay safe."
+ },
+ {
+  "item": 5,
+  "template": 5,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "To buy time, the crew will verify the entire plan and repair what is hard to show."
+ },
+ {
+  "item": 6,
+  "template": 3,
+  "variant": [
+   1,
+   1
+  ],
+  "is_variant": true,
+  "text": "When the identical record isn't near at hand, it is difficult to fix a little issue."
+ },
+ {
+  "item": 7,
+  "template": 3,
+  "variant": [
+   1,
+   0
+  ],
+  "is_variant": true,
+  "text": "When the same log is not near at hand, it is hard to repair a small problem."
+ },
+ {
+  "item": 8,
+  "template": 3,
+  "variant": [
+   0,
+   1
+  ],
+  "is_variant": true,
+  "text": "It is hard to fix a small issue when the identical log isn't near at hand."
+ },
+ {
+  "item": 9,
+  "template": 5,
+  "variant": [
+   1,
+   1
+  ],
+  "is_variant": true,
+  "text": "In order to buy time, the team will verify the entire schedule and then repair what is difficult to display."
+ },
+ {
+  "item": 10,
+  "template": 4,
+  "variant": [
+   0,
+   1
+  ],
+  "is_variant": true,
+  "text": "Perhaps the main plan can display about 10 steps, which is enough to obtain started."
+ },
+ {
+  "item": 11,
+  "template": 2,
+  "variant": [
+   1,
+   0
+  ],
+  "is_variant": true,
+  "text": "We need a clear rule so that the whole team can begin work quick and too stay safe."
+ },
+ {
+  "item": 12,
+  "template": 0,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "The main goal of the crew is to check each log before the finish of the day."
+ },
+ {
+  "item": 13,
+  "template": 2,
+  "variant": [
+   0,
+   1
+  ],
+  "is_variant": true,
+  "text": "We require a plain policy so the entire crew can start the work fast and too stay safe."
+ },
+ {
+  "item": 14,
+  "template": 1,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "A simple method will assist you choose the right plan often without a large problem."
+ },
+ {
+  "item": 15,
+  "template": 0,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "The main goal of the crew is to verify each record before the end of the day."
+ },
+ {
+  "item": 16,
+  "template": 1,
+  "variant": [
+   0,
+   1
+  ],
+  "is_variant": true,
+  "text": "A basic method will assist you to choose the right schedule frequently without a large problem."
+ },
+ {
+  "item": 17,
+  "template": 2,
+  "variant": [
+   1,
+   1
+  ],
+  "is_variant": true,
+  "text": "We require a clear policy so that the whole team can start the work fast and also stay safe."
+ },
+ {
+  "item": 18,
+  "template": 1,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "A simple method will assist you pick the right plan often without a large issue."
+ },
+ {
+  "item": 19,
+  "template": 4,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "Perhaps the main schedule can display roughly ten steps, which is enough to obtain started."
+ },
+ {
+  "item": 20,
+  "template": 5,
+  "variant": [
+   0,
+   0
+  ],
+  "is_variant": false,
+  "text": "To buy time, the team will check the entire plan and repair what is difficult to display."
+ }
+]

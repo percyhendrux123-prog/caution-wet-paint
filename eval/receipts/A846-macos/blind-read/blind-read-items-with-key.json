@@ -1,0 +1,222 @@
+[
+ {
+  "item": 1,
+  "template": 2,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "We require a clear policy so that the entire team can start work fast and too stay safe.",
+  "B": "We require a clear policy so the entire team can start work fast and too stay safe.",
+  "variant_is": "A"
+ },
+ {
+  "item": 2,
+  "template": 1,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "Without a large problem, a basic method can help you pick the right schedule frequently.",
+  "B": "A basic method will help you pick the right schedule frequently without a large problem.",
+  "variant_is": "A"
+ },
+ {
+  "item": 3,
+  "template": 5,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "To buy time, the team will verify the whole plan and repair what is difficult to show.",
+  "B": "In order to buy time, the team will verify the whole plan and repair what is difficult to show.",
+  "variant_is": "B"
+ },
+ {
+  "item": 4,
+  "template": 2,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "We require a clear rule so the whole crew can begin the work fast and too stay safe.",
+  "B": "We require a clear rule so the whole crew can begin work fast and too stay safe.",
+  "variant_is": "A"
+ },
+ {
+  "item": 5,
+  "template": 1,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "Without a big problem, a basic method will help you pick the right plan often.",
+  "B": "A basic method will help you pick the right plan often without a big problem.",
+  "variant_is": "A"
+ },
+ {
+  "item": 6,
+  "template": 3,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "When the identical log is not close at hand, it is hard to repair a little problem.",
+  "B": "It is hard to repair a little problem when the identical log is not close at hand.",
+  "variant_is": "A"
+ },
+ {
+  "item": 7,
+  "template": 5,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "To buy time, the crew will verify the whole schedule and fix what is hard to display.",
+  "B": "In order to buy time, the crew will verify the whole schedule and then fix what is hard to display.",
+  "variant_is": "B"
+ },
+ {
+  "item": 8,
+  "template": 4,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "Maybe the main plan can show about ten steps, which is enough to obtain started.",
+  "B": "Maybe the main plan can show about ten steps; that is enough to obtain started.",
+  "variant_is": "B"
+ },
+ {
+  "item": 9,
+  "template": 3,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "It is hard to fix a small issue when the same record is not close at hand.",
+  "B": "It is hard to fix a small issue when the same record isn't close at hand.",
+  "variant_is": "B"
+ },
+ {
+  "item": 10,
+  "template": 2,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "We require a clear rule so that the whole crew can start the work fast and too stay safe.",
+  "B": "We require a clear rule so the whole crew can start work fast and too stay safe.",
+  "variant_is": "A"
+ },
+ {
+  "item": 11,
+  "template": 4,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "Perhaps the main plan can show about ten steps, which is sufficient to get started.",
+  "B": "Perhaps the main plan can show about 10 steps; that is sufficient to get started.",
+  "variant_is": "B"
+ },
+ {
+  "item": 12,
+  "template": 0,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "Before the finish of the day, the main aim of the team is to check every record.",
+  "B": "The main aim of the team is to check each record before the finish of the day.",
+  "variant_is": "A"
+ },
+ {
+  "item": 13,
+  "template": 4,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "Maybe the main schedule can display roughly 10 steps, which is sufficient to get started.",
+  "B": "Maybe the main schedule can display roughly ten steps, which is sufficient to get started.",
+  "variant_is": "A"
+ },
+ {
+  "item": 14,
+  "template": 1,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "A basic method will assist you pick the right plan frequently without a big issue.",
+  "B": "A basic method can assist you pick the right plan frequently without a big issue.",
+  "variant_is": "B"
+ },
+ {
+  "item": 15,
+  "template": 0,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "Before the finish of the day, the main goal of the team is to check each log.",
+  "B": "The main goal of the team is to check each log before the finish of the day.",
+  "variant_is": "A"
+ },
+ {
+  "item": 16,
+  "template": 3,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "It is difficult to fix a small problem when the same log is not close at hand.",
+  "B": "When the same log isn't close at hand, it is difficult to fix a small problem.",
+  "variant_is": "B"
+ },
+ {
+  "item": 17,
+  "template": 0,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "The main goal of the crew is to verify each record before the end of the day.",
+  "B": "The main goal of the crew is to verify every record before the end of the day.",
+  "variant_is": "B"
+ },
+ {
+  "item": 18,
+  "template": 5,
+  "variant": [
+   0,
+   1
+  ],
+  "A": "To buy time, the team will check the whole schedule and fix what is hard to display.",
+  "B": "To buy time, the team will check the whole schedule and then fix what is hard to display.",
+  "variant_is": "B"
+ },
+ {
+  "item": 19,
+  "template": 5,
+  "variant": [
+   1,
+   1
+  ],
+  "A": "To buy time, the team will check the whole schedule and fix what is difficult to display.",
+  "B": "In order to buy time, the team will check the whole schedule and then fix what is difficult to display.",
+  "variant_is": "B"
+ },
+ {
+  "item": 20,
+  "template": 0,
+  "variant": [
+   1,
+   0
+  ],
+  "A": "Before the end of the day, the primary aim of the team is to check each record.",
+  "B": "The primary aim of the team is to check each record before the end of the day.",
+  "variant_is": "A"
+ }
+]

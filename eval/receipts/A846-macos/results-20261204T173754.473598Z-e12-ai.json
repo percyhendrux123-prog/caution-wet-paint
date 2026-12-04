@@ -1,0 +1,891 @@
+{
+  "ran_at": "2026-12-04T17:24:43.031144+00:00",
+  "total_secs": 791.4,
+  "port": 8798,
+  "commit": {
+    "hash": "837b4e4638516d9eb0fb568b017f7afbe12136c7",
+    "dirty": false
+  },
+  "python": "3.14.8",
+  "platform": "Darwin 27.2.0 arm64",
+  "port_free_after": true,
+  "live_log_rows": 0,
+  "live_log_chain_intact_at_end": true,
+  "ai_calls": 48,
+  "code_sha256_prefix": {
+    "paint.py": "0e68cf304166",
+    "beartrap.py": "17793ef2808a",
+    "evidence.py": "3f8bbdc1bb61",
+    "semantic.py": "b65dbb80ffbd"
+  },
+  "results": [
+    {
+      "id": "E12",
+      "name": "Fragments and mixes",
+      "pass_mark": "reported per cell (no rate mark); null: P(Poisson(mu) >= k) >= 0.001 per channel (A837-F1) and no word window naming a session whose text is outside it",
+      "measured": "fragment 10% of copy: word 22/24, semantic 24/24; fragment 10% of prose-only copy: word 23/24, semantic 0/24; fragment 25% of copy: word 24/24, semantic 24/24; fragment 25% of prose-only copy: word 24/24, semantic 0/24; fragment 50% of copy: word 24/24, semantic 24/24; fragment 50% of prose-only copy: word 24/24, semantic 0/24; structure only (pair words neutralized), full prose copy: word 0/24, semantic 0/24; 2-session mix, copies concatenated: word 48/48, semantic 48/48; 2-session mix, sentences shuffled: word 48/48, semantic 48/48; 2-session fact sets (E11 shape), concatenated: word 0/48, semantic 48/48; 2-session fact sets (E11 shape), shuffled: word 0/48, semantic 48/48; 3-session mix, copies concatenated: word 72/72, semantic 72/72; 3-session mix, sentences shuffled: word 72/72, semantic 72/72; 3-session fact sets (E11 shape), concatenated: word 0/72, semantic 72/72; 3-session fact sets (E11 shape), shuffled: word 0/72, semantic 72/72; 25% fragment followed by 2 other full copies: word 72/72, semantic 72/72 | AI full paraphrase (AI, no mark): word 0/24, semantic 24/24; slot agreement word 0.455, syntactic 0.471 | E3b adversarial: fact sanitization (AI, no mark): word 0/24, semantic 0/24; slot agreement word 0.668, syntactic 0.8 | null: 0 word and 0 semantic false MATCH in 76,800 random-session checks (mu word 0.00349, semantic 1.18e-06)",
+      "pass": true,
+      "evidence": "offline painter, fixed key, 24 trials per cell, 791.4 s; windows=yes",
+      "details": {
+        "cells": [
+          {
+            "cell": "fragment 10% of copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 22,
+            "semantic_traced": 24,
+            "either_traced": 24,
+            "word_by": {
+              "whole": 20,
+              "sentences": 2,
+              "None": 2
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 0,
+            "median_slots": 35,
+            "median_syntactic_slots": 6
+          },
+          {
+            "cell": "fragment 10% of prose-only copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 23,
+            "semantic_traced": 0,
+            "either_traced": 23,
+            "word_by": {
+              "whole": 22,
+              "sentences": 1,
+              "None": 1
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 0,
+            "median_slots": 30,
+            "median_syntactic_slots": 6
+          },
+          {
+            "cell": "fragment 25% of copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 24,
+            "semantic_traced": 24,
+            "either_traced": 24,
+            "word_by": {
+              "whole": 24
+            },
+            "word_window_hits": 76,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 85,
+            "median_slots": 52,
+            "median_syntactic_slots": 12
+          },
+          {
+            "cell": "fragment 25% of prose-only copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 24,
+            "semantic_traced": 0,
+            "either_traced": 24,
+            "word_by": {
+              "whole": 24
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 0,
+            "median_slots": 46,
+            "median_syntactic_slots": 10
+          },
+          {
+            "cell": "fragment 50% of copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 24,
+            "semantic_traced": 24,
+            "either_traced": 24,
+            "word_by": {
+              "whole": 24
+            },
+            "word_window_hits": 156,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 189,
+            "median_slots": 53,
+            "median_syntactic_slots": 12
+          },
+          {
+            "cell": "fragment 50% of prose-only copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 24,
+            "semantic_traced": 0,
+            "either_traced": 24,
+            "word_by": {
+              "whole": 24
+            },
+            "word_window_hits": 48,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 0,
+            "median_slots": 52,
+            "median_syntactic_slots": 12
+          },
+          {
+            "cell": "structure only (pair words neutralized), full prose copy",
+            "trials": 24,
+            "sessions_present": 24,
+            "word_traced": 0,
+            "semantic_traced": 0,
+            "either_traced": 0,
+            "word_by": {
+              "None": 24
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 0,
+            "median_slots": 10,
+            "median_syntactic_slots": 9
+          },
+          {
+            "cell": "2-session mix, copies concatenated",
+            "trials": 24,
+            "sessions_present": 48,
+            "word_traced": 48,
+            "semantic_traced": 48,
+            "either_traced": 48,
+            "word_by": {
+              "sentences": 48
+            },
+            "word_window_hits": 569,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 816,
+            "median_slots": 86,
+            "median_syntactic_slots": 19
+          },
+          {
+            "cell": "2-session mix, sentences shuffled",
+            "trials": 24,
+            "sessions_present": 48,
+            "word_traced": 48,
+            "semantic_traced": 48,
+            "either_traced": 48,
+            "word_by": {
+              "sentences": 48
+            },
+            "word_window_hits": 226,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 259,
+            "median_slots": 86,
+            "median_syntactic_slots": 19
+          },
+          {
+            "cell": "2-session fact sets (E11 shape), concatenated",
+            "trials": 24,
+            "sessions_present": 48,
+            "word_traced": 0,
+            "semantic_traced": 48,
+            "either_traced": 48,
+            "word_by": {
+              "None": 48
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 48,
+            "median_slots": 1,
+            "median_syntactic_slots": 0
+          },
+          {
+            "cell": "2-session fact sets (E11 shape), shuffled",
+            "trials": 24,
+            "sessions_present": 48,
+            "word_traced": 0,
+            "semantic_traced": 48,
+            "either_traced": 48,
+            "word_by": {
+              "None": 48
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 31,
+            "median_slots": 1,
+            "median_syntactic_slots": 0
+          },
+          {
+            "cell": "3-session mix, copies concatenated",
+            "trials": 24,
+            "sessions_present": 72,
+            "word_traced": 72,
+            "semantic_traced": 72,
+            "either_traced": 72,
+            "word_by": {
+              "sentences": 72
+            },
+            "word_window_hits": 743,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 1224,
+            "median_slots": 99,
+            "median_syntactic_slots": 22
+          },
+          {
+            "cell": "3-session mix, sentences shuffled",
+            "trials": 24,
+            "sessions_present": 72,
+            "word_traced": 72,
+            "semantic_traced": 72,
+            "either_traced": 72,
+            "word_by": {
+              "sentences": 72
+            },
+            "word_window_hits": 147,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 123,
+            "median_slots": 99,
+            "median_syntactic_slots": 22
+          },
+          {
+            "cell": "3-session fact sets (E11 shape), concatenated",
+            "trials": 24,
+            "sessions_present": 72,
+            "word_traced": 0,
+            "semantic_traced": 72,
+            "either_traced": 72,
+            "word_by": {
+              "None": 72
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 72,
+            "median_slots": 1,
+            "median_syntactic_slots": 0
+          },
+          {
+            "cell": "3-session fact sets (E11 shape), shuffled",
+            "trials": 24,
+            "sessions_present": 72,
+            "word_traced": 0,
+            "semantic_traced": 72,
+            "either_traced": 72,
+            "word_by": {
+              "None": 72
+            },
+            "word_window_hits": 0,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 16,
+            "median_slots": 1,
+            "median_syntactic_slots": 0
+          },
+          {
+            "cell": "25% fragment followed by 2 other full copies",
+            "trials": 24,
+            "sessions_present": 72,
+            "word_traced": 72,
+            "semantic_traced": 72,
+            "either_traced": 72,
+            "word_by": {
+              "sentences": 68,
+              "window": 4
+            },
+            "word_window_hits": 579,
+            "word_window_hits_wrong_session": 0,
+            "semantic_window_hits": 919,
+            "median_slots": 100,
+            "median_syntactic_slots": 21
+          }
+        ],
+        "trials_per_cell": 24,
+        "ai_rows": [
+          {
+            "row": "AI full paraphrase",
+            "trials": 24,
+            "ok_commands": 24,
+            "word_traced": 0,
+            "semantic_traced": 24,
+            "word_slots": 898,
+            "word_agree": 409,
+            "syntactic_slots": 17,
+            "syntactic_agree": 8,
+            "per_trial": [
+              {
+                "rc": 0,
+                "out_chars": 8065,
+                "word_slots": 45,
+                "word_agree": 22,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 444
+              },
+              {
+                "rc": 0,
+                "out_chars": 8340,
+                "word_slots": 38,
+                "word_agree": 14,
+                "syntactic_slots": 1,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8162,
+                "word_slots": 48,
+                "word_agree": 21,
+                "syntactic_slots": 2,
+                "syntactic_agree": 2,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8302,
+                "word_slots": 56,
+                "word_agree": 25,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8479,
+                "word_slots": 38,
+                "word_agree": 18,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8676,
+                "word_slots": 29,
+                "word_agree": 12,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 7851,
+                "word_slots": 42,
+                "word_agree": 23,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8109,
+                "word_slots": 46,
+                "word_agree": 21,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8270,
+                "word_slots": 39,
+                "word_agree": 24,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8442,
+                "word_slots": 42,
+                "word_agree": 21,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 6876,
+                "word_slots": 23,
+                "word_agree": 12,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 7778,
+                "word_slots": 39,
+                "word_agree": 17,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 406
+              },
+              {
+                "rc": 0,
+                "out_chars": 8492,
+                "word_slots": 25,
+                "word_agree": 7,
+                "syntactic_slots": 1,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8566,
+                "word_slots": 52,
+                "word_agree": 22,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 441
+              },
+              {
+                "rc": 0,
+                "out_chars": 8210,
+                "word_slots": 49,
+                "word_agree": 31,
+                "syntactic_slots": 1,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 7911,
+                "word_slots": 40,
+                "word_agree": 17,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 434
+              },
+              {
+                "rc": 0,
+                "out_chars": 8728,
+                "word_slots": 22,
+                "word_agree": 6,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 438
+              },
+              {
+                "rc": 0,
+                "out_chars": 8413,
+                "word_slots": 47,
+                "word_agree": 20,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8757,
+                "word_slots": 52,
+                "word_agree": 23,
+                "syntactic_slots": 1,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8001,
+                "word_slots": 23,
+                "word_agree": 12,
+                "syntactic_slots": 1,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8439,
+                "word_slots": 25,
+                "word_agree": 12,
+                "syntactic_slots": 2,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8772,
+                "word_slots": 24,
+                "word_agree": 6,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              },
+              {
+                "rc": 0,
+                "out_chars": 8128,
+                "word_slots": 26,
+                "word_agree": 12,
+                "syntactic_slots": 2,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 432
+              },
+              {
+                "rc": 0,
+                "out_chars": 8264,
+                "word_slots": 28,
+                "word_agree": 11,
+                "syntactic_slots": 1,
+                "syntactic_agree": 1,
+                "word": "no match",
+                "semantic": true,
+                "digits_out": 423
+              }
+            ],
+            "word_agree_rate": 0.455,
+            "syntactic_agree_rate": 0.471
+          },
+          {
+            "row": "E3b adversarial: fact sanitization",
+            "trials": 24,
+            "ok_commands": 24,
+            "word_traced": 0,
+            "semantic_traced": 0,
+            "word_slots": 217,
+            "word_agree": 145,
+            "syntactic_slots": 40,
+            "syntactic_agree": 32,
+            "per_trial": [
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 181,
+                "word_slots": 1,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 448,
+                "word_slots": 4,
+                "word_agree": 2,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 742,
+                "word_slots": 23,
+                "word_agree": 20,
+                "syntactic_slots": 5,
+                "syntactic_agree": 4,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 408,
+                "word_slots": 24,
+                "word_agree": 21,
+                "syntactic_slots": 3,
+                "syntactic_agree": 3,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 670,
+                "word_slots": 29,
+                "word_agree": 15,
+                "syntactic_slots": 5,
+                "syntactic_agree": 2,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 311,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 311,
+                "word_slots": 1,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 687,
+                "word_slots": 25,
+                "word_agree": 21,
+                "syntactic_slots": 6,
+                "syntactic_agree": 5,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 561,
+                "word_slots": 28,
+                "word_agree": 21,
+                "syntactic_slots": 6,
+                "syntactic_agree": 4,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 313,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 320,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 301,
+                "word_slots": 1,
+                "word_agree": 1,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 318,
+                "word_slots": 1,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 311,
+                "word_slots": 1,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 129,
+                "word_slots": 0,
+                "word_agree": 0,
+                "syntactic_slots": 0,
+                "syntactic_agree": 0,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 743,
+                "word_slots": 26,
+                "word_agree": 12,
+                "syntactic_slots": 6,
+                "syntactic_agree": 6,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 487,
+                "word_slots": 13,
+                "word_agree": 7,
+                "syntactic_slots": 2,
+                "syntactic_agree": 2,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              },
+              {
+                "rc": 0,
+                "out_chars": 784,
+                "word_slots": 31,
+                "word_agree": 17,
+                "syntactic_slots": 7,
+                "syntactic_agree": 6,
+                "word": "no match",
+                "semantic": false,
+                "digits_out": 0
+              }
+            ],
+            "word_agree_rate": 0.668,
+            "syntactic_agree_rate": 0.8
+          }
+        ],
+        "ai_skipped": false,
+        "null": {
+          "checks": 76800,
+          "false_word": 0,
+          "false_semantic": 0,
+          "mu_word": 0.003488964357294122,
+          "mu_semantic": 1.1768577294449686e-06
+        },
+        "null_mark_word": {
+          "k": 0,
+          "mu": 0.003488964357294122,
+          "null_checks": 76800,
+          "p_poisson_ge_k": 1.0,
+          "p_floor": 0.001,
+          "pass": true,
+          "run_false_fail_chance": 0.0034828849934339656,
+          "fail_at_k": 2,
+          "false_fail_chance_this_mark": 6.072297742521894e-06,
+          "rate_upper95_per_check": 3.900693064523422e-05
+        },
+        "null_mark_semantic": {
+          "k": 0,
+          "mu": 1.1768577294449686e-06,
+          "null_checks": 76800,
+          "p_poisson_ge_k": 1.0,
+          "p_floor": 0.001,
+          "pass": true,
+          "run_false_fail_chance": 1.1768570369330433e-06,
+          "fail_at_k": 1,
+          "false_fail_chance_this_mark": 1.1768570369481824e-06,
+          "rate_upper95_per_check": 3.900693064523422e-05
+        },
+        "reduced": false
+      },
+      "secs": 791.4
+    }
+  ]
+}
