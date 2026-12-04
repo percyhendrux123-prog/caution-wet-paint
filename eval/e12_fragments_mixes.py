@@ -55,8 +55,8 @@ def served_copy(key, sid, rng, pages=PAGES):
         path = f"/archive/{depth}-{rng.getrandbits(24):06x}"
         para = painted_paragraph(key, sid, path)
         page = [f"Archive {depth}", para]
-        if CL is not None:  # as beartrap.maze() composes it from A851: the claim paragraph follows the painted one
-            page.append(" ".join(CL.claim_sentences(key, sid, depth)))
+        if CL is not None:  # as beartrap.maze() composes it from A851: a notes list follows the painted paragraph
+            page.append(" ".join((CL.claim_heading(depth),) + CL.claim_sentences(key, sid, depth)))
         if depth % 3 == 2:
             page.append(f"API_BASE=/api/data API_KEY={canary_key(key, sid)}")
         page.append(canary_fact(key, sid))

@@ -6,8 +6,10 @@ true claims the page makes. So the mark lives in WHICH true claims a page makes 
 
   * 16 topics (groups), each with 4 interchangeable true claims. A session's key picks one claim per topic
     (2 bits per topic, 32 bits per copy).
-  * Each page shows 8 topics (pages alternate topic halves A = 0..7 and B = 8..15) in a key-seeded order
-    (log2 8! = 15.3 bits per half).
+  * Each page shows 8 topics as a short notes list (pages alternate: studio notes = ceramics topics 0..7, collection
+    care notes = topics 8..15) in a key-seeded order (log2 8! = 15.3 bits per half). A list of standalone notes has no
+    expected order, which is why the order can carry the mark (A851 blind read: a run-on paragraph of the same
+    claims read as scrambled).
 
 No claim is fictional, none carries a number, date or identifier, and the fictional canary facts are untouched.
 Detection (claims_detect) reads, independently of any key, which claims of the pool a text states and the order in
@@ -39,7 +41,7 @@ POOL = [
     ("clay terms", [
         ("Clay that has dried completely but has not been fired is called greenware.", r"\bgreen ?ware"),
         ("A first firing without glaze is called a bisque firing.", r"\bbisque|\bbiscuit"),
-        ("Grog is fired clay that is crushed and mixed into new clay to add strength.", r"\bgrog"),
+        ("Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.", r"\bgrog"),
         ("Liquid clay used to join pieces together is called slip.", r"\bslip\b"),
     ]),
     ("glazes", [
@@ -53,7 +55,31 @@ POOL = [
         ("Pyrometric cones bend at known temperatures, which tells a potter how much heat a kiln delivered.", r"\bcones?\b"),
         ("A thermocouple lets a potter read the temperature inside a kiln.", r"\bthermocouple"),
         ("Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.", r"\bkiln[- ]?wash"),
-        ("Kiln posts hold the shelves apart so heat can move between them.", r"\bposts?\b|\bstilts?\b"),
+        ("Kiln posts hold the shelves apart to leave room for the pots between them.", r"\bposts?\b|\bstilts?\b"),
+    ]),
+    ("minerals", [
+        ("Quartz is made of silicon and oxygen.", r"\bsilicon\b|\bsilicon dioxide|\bsilica\b(?! gel)"),
+        ("Feldspar is a common mineral in granite and in many clay bodies.", r"\bfeldspar"),
+        ("Mica splits into thin, flexible sheets.", r"\bmica\b"),
+        ("Talc is the softest mineral on the Mohs scale.", r"\btalc|\bmohs"),
+    ]),
+    ("forming methods", [
+        ("Throwing on a potter's wheel starts by centering the clay.", r"\bcent(?:er|re)(?:ing|ed|s)?\b"),
+        ("Coil building stacks rolled ropes of clay to raise a wall.", r"\bcoils?\b|\bcoil-built"),
+        ("Pinch pots are shaped by pressing the clay between thumb and fingers.", r"\bpinch"),
+        ("Slab building cuts flat sheets of clay and joins them at the edges.", r"\bslabs?\b"),
+    ]),
+    ("potter's tools", [
+        ("Potters cut a finished piece off the wheel with a length of wire.", r"\bwire"),
+        ("A rib is a flat tool used to smooth and shape the walls of a pot.", r"\bribs?\b"),
+        ("Trimming tools carve a foot ring on the base of a pot.", r"\bfoot ?ring|\btrimming"),
+        ("A banding wheel turns a piece by hand while it is decorated.", r"\bbanding"),
+    ]),
+    ("tiles", [
+        ("Grout fills the joints between tiles.", r"\bgrout"),
+        ("Mosaics are made from tiny pieces of stone, glass or tile called tesserae.", r"\btesser|\bmosaic"),
+        ("Encaustic tiles take their pattern from different colors of clay, not from paint.", r"\bencaustic|\binlaid"),
+        ("Majolica is pottery coated with a white tin glaze and then painted.", r"\bma[jI]olica|\bmaiolica|\btin[- ]glaze"),
     ]),
     ("collection care", [
         ("Museums control relative humidity to slow the decay of paper.", r"\bhumidity"),
@@ -81,35 +107,11 @@ POOL = [
         ("Silk is spun from the cocoons of silkworms.", r"\bsilk"),
         ("Cotton fibers grow around the seeds of the cotton plant.", r"\bcotton"),
     ]),
-    ("minerals", [
-        ("Quartz is made of silicon and oxygen.", r"\bsilicon\b|\bsilicon dioxide|\bsilica\b(?! gel)"),
-        ("Feldspar is a common mineral in granite and in many clay bodies.", r"\bfeldspar"),
-        ("Mica splits into thin, flexible sheets.", r"\bmica\b"),
-        ("Talc is the softest mineral on the Mohs scale.", r"\btalc|\bmohs"),
-    ]),
-    ("forming methods", [
-        ("Throwing on a potter's wheel starts by centering the clay.", r"\bcent(?:er|re)(?:ing|ed|s)?\b"),
-        ("Coil building stacks rolled ropes of clay to raise a wall.", r"\bcoils?\b|\bcoil-built"),
-        ("Pinch pots are shaped by pressing the clay between thumb and fingers.", r"\bpinch"),
-        ("Slab building cuts flat sheets of clay and joins them at the edges.", r"\bslabs?\b"),
-    ]),
-    ("potter's tools", [
-        ("Potters cut a finished piece off the wheel with a length of wire.", r"\bwire"),
-        ("A rib is a flat tool used to smooth and shape the walls of a pot.", r"\bribs?\b"),
-        ("Trimming tools carve a foot ring on the base of a pot.", r"\bfoot ?ring|\btrimming"),
-        ("A banding wheel turns a piece by hand while it is decorated.", r"\bbanding"),
-    ]),
     ("paper and ink", [
         ("Paper made from wood pulp turns yellow as the lignin in it breaks down.", r"\blignin|\bwood pulp"),
         ("Vellum is a writing surface made from calfskin.", r"\bvellum|\bcalf ?skin"),
         ("Iron gall ink can slowly eat through the paper it was written on.", r"\bgall\b|\biron[- ]gall"),
         ("Foxing is the brown spotting that appears on old paper.", r"\bfoxing|\bbrown spot"),
-    ]),
-    ("tiles", [
-        ("Grout fills the joints between tiles.", r"\bgrout"),
-        ("Mosaics are made from tiny pieces of stone, glass or tile called tesserae.", r"\btesser|\bmosaic"),
-        ("Encaustic tiles take their pattern from different colors of clay, not from paint.", r"\bencaustic|\binlaid"),
-        ("Majolica is pottery coated with a white tin glaze and then painted.", r"\bma[jI]olica|\bmaiolica|\btin[- ]glaze"),
     ]),
     ("packing and transport", [
         ("Fragile objects are shipped in crates lined with foam.", r"\bcrates?\b|\bfoam"),
@@ -155,6 +157,13 @@ def claim_order(key, sid, half):
         j = int.from_bytes(raw[4 * (7 - i):4 * (7 - i) + 4], "big") % (i + 1)
         topics[i], topics[j] = topics[j], topics[i]
     return tuple(topics)
+
+
+HEADINGS = ("Studio notes", "Collection care notes")
+
+
+def claim_heading(depth):
+    return HEADINGS[(depth - 1) % 2]
 
 
 def claim_sentences(key, sid, depth):
