@@ -8,7 +8,7 @@ import re
 import sys
 
 from ledger import ChainLog, EXIT, OK, atomic_write, create_key, exclusive_write, private_open, read_key, wire
-from paint import canary_fact, detect, semantic_facts, semantic_scan
+from paint import canary_fact, claims_detect, detect, semantic_facts, semantic_scan
 
 HERE = Path(__file__).resolve().parent
 MAX_TRACE = 1 << 20  # bytes of suspect text; larger input is refused, not truncated
@@ -47,14 +47,16 @@ def trace(text):
         r = detect(key, sid, text)
         r['canary_fact_found'] = canary_fact(key, sid) in text
         r['semantic'] = semantic_scan(text, semantic_facts(key, sid))
+        r['claims'] = claims_detect(key, sid, text)  # A851: which true claims, in what order (survives fact-strip)
         res.append(r)
     word = [r['session'] for r in res if r['verdict'] == 'MATCH']
     facts = [r['session'] for r in res if r['semantic']['matched']]
-    positive = set(word) | set(facts)
+    claim = [r['session'] for r in res if r['claims']['verdict'] == 'MATCH']
+    positive = set(word) | set(facts) | set(claim)
     for r in res:
-        r.update(candidates=len(sids), matching_candidates=len(positive),
-                 ambiguous=len(positive) > 1, word_matches=len(word), semantic_matches=len(facts))
-    return sorted(res, key=lambda r: (-r['semantic']['matched'], -r['z']))
+        r.update(candidates=len(sids), matching_candidates=len(positive), ambiguous=len(positive) > 1,
+                 word_matches=len(word), semantic_matches=len(facts), claim_matches=len(claim))
+    return sorted(res, key=lambda r: (-r['semantic']['matched'], -(r['claims']['verdict'] == 'MATCH'), -r['z']))
 
 
 def window_map(res):

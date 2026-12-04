@@ -5,3 +5,4 @@ lab/
 eval/out/
 results*.json
 original-backup*/
+eval/e13-outputs-*.jsonl

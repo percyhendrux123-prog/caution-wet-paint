@@ -103,13 +103,15 @@ def verdict(k, mu, checks):
 class Pool:
     """Accumulates k and mu over every null check of the run."""
 
-    def __init__(self):
+    def __init__(self, size=None):
+        """size(text): exact per-check null size; the word channel's text_size by default (A851: claims_size)."""
         self.k, self.mu, self.checks, self.parts = 0, 0.0, 0, {}
+        self.size = size or text_size
 
     def add(self, part, text, checks, false):
         if checks <= 0:
             return
-        m = checks * text_size(text)
+        m = checks * self.size(text)
         self.k += false
         self.mu += m
         self.checks += checks

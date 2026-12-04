@@ -85,6 +85,10 @@ def judge(sid, text):
             "semantic_match": mine['semantic']['matched'], "semantic_agree": mine['semantic']['agree'],
             "semantic_errors": mine['semantic']['errors'],
             "semantic_false_matches": sum(r['semantic']['matched'] and r['session'] not in present | {sid} for r in res),
+            "claims_match": mine['claims']['verdict'] == 'MATCH', "claims_p": mine['claims']['p'],
+            "claims_topics_seen": mine['claims']['topics_seen'], "claims_set_hits": mine['claims']['set_hits'],
+            "claims_false_matches": sum(r['claims']['verdict'] == 'MATCH' and r['session'] not in present | {sid}
+                                        for r in res),
             "rank": [r["session"] for r in res].index(sid) + 1, "by": mine.get("by"), "seg_p": mine.get("seg_p"),
             "other_copy_in_text": len(present), "other_copy_matched": len(other_hit)}
 
@@ -96,6 +100,8 @@ def row_stats(kind, trials):
             "match_any": sum(t["correct_match"] for t in trials),
             "semantic_clean": sum(t.get('semantic_match', False) and not t.get('semantic_false_matches') for t in trials),
             "semantic_false_matches": sum(t.get('semantic_false_matches', 0) for t in trials),
+            "claims_clean": sum(t.get('claims_match', False) and not t.get('claims_false_matches') for t in trials),
+            "claims_false_matches": sum(t.get('claims_false_matches', 0) for t in trials),
             "semantic_agree_median": sorted(t.get('semantic_agree', 0) for t in trials)[n // 2],
             "semantic_agree_hist": {k: sum(t.get('semantic_agree', 0) == k for t in trials) for k in range(9)},
             "ai_nonempty_success": sum(t.get('ai_rc') == 0 and t.get('out_chars', 0) > 0 for t in trials if 'ai_rc' in t),

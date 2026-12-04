@@ -25,6 +25,10 @@ import common as C
 import e4_mark as M
 import paint
 from paint import PAIRS, canary_fact, canary_key, detect, painted_paragraph, semantic_facts
+try:
+    import claims as CL  # A851 claim channel
+except ImportError:  # pre-A851 tree
+    CL = None
 
 try:
     from semantic import scan_plan, semantic_scan
@@ -51,6 +55,8 @@ def served_copy(key, sid, rng, pages=PAGES):
         path = f"/archive/{depth}-{rng.getrandbits(24):06x}"
         para = painted_paragraph(key, sid, path)
         page = [f"Archive {depth}", para]
+        if CL is not None:  # as beartrap.maze() composes it from A851: the claim paragraph follows the painted one
+            page.append(" ".join(CL.claim_sentences(key, sid, depth)))
         if depth % 3 == 2:
             page.append(f"API_BASE=/api/data API_KEY={canary_key(key, sid)}")
         page.append(canary_fact(key, sid))
@@ -89,10 +95,12 @@ class Cell:
         self.name, self.trials, self.word, self.sem, self.either, self.present = name, 0, 0, 0, 0, 0
         self.by, self.win_hits, self.win_wrong, self.sem_win_hits = {}, 0, 0, 0
         self.slots, self.syn = [], []
+        self.claims, self.any = 0, 0
 
     def row(self):
         return {"cell": self.name, "trials": self.trials, "sessions_present": self.present,
                 "word_traced": self.word, "semantic_traced": self.sem, "either_traced": self.either,
+                "claims_traced": self.claims, "any_channel_traced": self.any,
                 "word_by": self.by, "word_window_hits": self.win_hits, "word_window_hits_wrong_session": self.win_wrong,
                 "semantic_window_hits": self.sem_win_hits,
                 "median_slots": sorted(self.slots)[len(self.slots) // 2] if self.slots else 0,
@@ -146,7 +154,8 @@ def run(reduced=False, ai_cmd=None):
     key = hashlib.sha256(b"A846 E12 fixed fixture key").digest()
     trials = 8 if reduced else TRIALS
     null_n = 20 if reduced else NULL_PER_TRIAL
-    cells, null = {}, {"checks": 0, "false_word": 0, "false_semantic": 0, "mu_word": 0.0, "mu_semantic": 0.0}
+    cells, null = {}, {"checks": 0, "false_word": 0, "false_semantic": 0, "mu_word": 0.0, "mu_semantic": 0.0,
+                       "false_claims": 0, "mu_claims": 0.0}
     windowed = hasattr(paint, "_windows")
 
     def sid():
@@ -163,6 +172,9 @@ def run(reduced=False, ai_cmd=None):
             c.word += r["verdict"] == "MATCH"
             c.sem += sem["matched"]
             c.either += r["verdict"] == "MATCH" or sem["matched"]
+            cl = CL.claims_detect(key, s, text)["verdict"] == "MATCH" if CL is not None else False
+            c.claims += cl
+            c.any += r["verdict"] == "MATCH" or sem["matched"] or cl
             c.by[str(r.get("by"))] = c.by.get(str(r.get("by")), 0) + 1
             c.slots.append(r["unique_slots"])
             c.syn.append(r.get("syntactic_slots", 0))
@@ -178,12 +190,16 @@ def run(reduced=False, ai_cmd=None):
             u = sid()
             fw += detect(key, u, text)["verdict"] == "MATCH"
             fs += semantic_scan(text, semantic_facts(key, u))["matched"]
+            if CL is not None:
+                null["false_claims"] += CL.claims_detect(key, u, text)["verdict"] == "MATCH"
         null["checks"] += null_n
         null["false_word"] += fw
         null["false_semantic"] += fs
         null["mu_word"] += null_n * M.text_size(text)
         if scan_plan is not None:
             null["mu_semantic"] += null_n * scan_plan(text)["size"]
+        if CL is not None:
+            null["mu_claims"] += null_n * CL.claims_size(text)
 
     for _ in range(trials):
         a = sid()
@@ -214,24 +230,31 @@ def run(reduced=False, ai_cmd=None):
             paint._structure.cache_clear()
         if scan_plan is not None:
             scan_plan.cache_clear()
+        if CL is not None:
+            CL.claim_plan.cache_clear()
+            CL.claim_reading.cache_clear()
 
     ai_rows = ai_survival(ai_cmd, key, rng, 8 if reduced else TRIALS) if ai_cmd else []
     rows = [c.row() for c in cells.values()]
     nm_w = M.verdict(null["false_word"], null["mu_word"], null["checks"])
     nm_s = M.verdict(null["false_semantic"], null["mu_semantic"], null["checks"]) if scan_plan is not None else None
-    passed = nm_w["pass"] and (nm_s is None or nm_s["pass"]) and all(r["word_window_hits_wrong_session"] == 0 for r in rows)
+    nm_c = M.verdict(null["false_claims"], null["mu_claims"], null["checks"]) if CL is not None else None
+    passed = nm_w["pass"] and (nm_s is None or nm_s["pass"]) and (nm_c is None or nm_c["pass"]) and all(r["word_window_hits_wrong_session"] == 0 for r in rows)
     meas = "; ".join(f"{r['cell']}: word {r['word_traced']}/{r['sessions_present']}, semantic {r['semantic_traced']}/"
-                     f"{r['sessions_present']}" for r in rows)
+                     f"{r['sessions_present']}" + (f", claims {r['claims_traced']}/{r['sessions_present']}" if CL else "")
+                     for r in rows)
     for r in ai_rows:
         meas += (f" | {r['row']} (AI, no mark): word {r['word_traced']}/{r['trials']}, semantic {r['semantic_traced']}/"
                  f"{r['trials']}; slot agreement word {r['word_agree_rate']}, syntactic {r['syntactic_agree_rate']}")
     meas += (f" | null: {null['false_word']} word and {null['false_semantic']} semantic false MATCH in {null['checks']:,} "
-             f"random-session checks (mu word {null['mu_word']:.3g}, semantic {null['mu_semantic']:.3g})")
+             f"random-session checks (mu word {null['mu_word']:.3g}, semantic {null['mu_semantic']:.3g})"
+             + (f"; claims {null['false_claims']} (mu {null['mu_claims']:.3g})" if CL else ""))
     return C.result("E12", "Fragments and mixes", "reported per cell (no rate mark); null: P(Poisson(mu) >= k) >= 0.001 per "
                     "channel (A837-F1) and no word window naming a session whose text is outside it",
                     meas, passed, f"offline painter, fixed key, {trials} trials per cell, {round(time.time() - t0, 1)} s; "
                     f"windows={'yes' if windowed else 'no (pre-A846 tree)'}",
                     cells=rows, trials_per_cell=trials, ai_rows=ai_rows, ai_skipped=not ai_cmd, null=null, null_mark_word=nm_w, null_mark_semantic=nm_s,
+                    null_mark_claims=nm_c,
                     reduced=reduced)
 
 

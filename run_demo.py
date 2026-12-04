@@ -66,7 +66,7 @@ def main():
     unrelated = evidence('trace', lab / 'unrelated.txt')['results']
     if not origin or not any(r['session'] == origin and r['verdict'] == 'MATCH' for r in trace):
         raise RuntimeError('marked fixture did not trace')
-    if any(r['verdict'] == 'MATCH' or r['semantic']['matched'] for r in unrelated):
+    if any(r['verdict'] == 'MATCH' or r['semantic']['matched'] or r['claims']['verdict'] == 'MATCH' for r in unrelated):
         raise RuntimeError('unrelated fixture matched')
     other_labels = {ua_label(key, ua) for ua in ('Browser fixture', 'Polite fixture')}
     polite = any(r['event'] == 'maze_hit' and r['fp']['ua'] in other_labels for r in rows)

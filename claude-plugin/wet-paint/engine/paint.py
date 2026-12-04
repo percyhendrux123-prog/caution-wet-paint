@@ -349,3 +349,4 @@ def canary_key(key: bytes, sid: str) -> str:
 
 from ledger import ChainLog, create_key, read_key
 from semantic import semantic_decode, semantic_facts, semantic_scan
+from claims import claim_sentences, claims_detect

@@ -18,7 +18,7 @@ PLUGIN = os.path.join(ROOT, "claude-plugin", "wet-paint")
 GUIDE = os.path.join(ROOT, "claude-plugin", "wet-paint-directory")
 HERMES = os.path.join(ROOT, "hermes-plugin")
 RUNNER = os.path.join(PLUGIN, "scripts", "wetpaint.py")
-ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py", "ledger.py", "semantic.py")
+ENGINE_FILES = ("paint.py", "evidence.py", "beartrap.py", "run_demo.py", "ledger.py", "semantic.py", "claims.py")
 
 
 def tree(path):

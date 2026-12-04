@@ -18,7 +18,7 @@ import time
 from urllib.parse import urlsplit
 
 from ledger import ChainLog, SchemaError, private_dir, read_key
-from paint import canary_fact, canary_key, painted_paragraph, semantic_facts
+from paint import canary_fact, canary_key, claim_sentences, painted_paragraph, semantic_facts
 
 HOME = '''<html><head><title>Field Notes</title></head><body>
 <h1>Field Notes</h1><p>Public notes. Crawlers: please read /robots.txt.</p>
@@ -150,7 +150,8 @@ class Trap(BaseHTTPRequestHandler):
                 return self._send(503, ['evidence unavailable'])
             sid, fp = fingerprint(self)
             key = srv.key
-            body = [f'<html><body><h2>Archive {depth}</h2><p>{painted_paragraph(key, sid, path)}</p>']
+            body = [f'<html><body><h2>Archive {depth}</h2><p>{painted_paragraph(key, sid, path)}</p>',
+                    f'<p>{" ".join(claim_sentences(key, sid, depth))}</p>']  # A851 claim channel: true claims
             token = None
             if depth % 3 == 2:
                 k = canary_key(key, sid)
