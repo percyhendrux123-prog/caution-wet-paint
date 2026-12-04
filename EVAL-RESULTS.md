@@ -1,6 +1,90 @@
 # Red Paint eval results
 
-## Current results (A846: sliding windows and syntactic channel)
+## Current results (A851: claim channel; the two A846 misses)
+
+**Code under test: `6e9f488a8383797d7db3c7af2b5b6ea7b76167ed`** (clean tree, `commit.dirty: false` in both receipts). Branch `a851-ceiling`, stacked on `a846-windows` (`a24ef21`). Engine changes: new `claims.py` (claim channel, exact null), `paint.py` (re-exports it), `beartrap.py` (each maze page shows a notes list), `evidence.py` (trace reports the claim channel). Harness: E3, E4 and E12 report the claim channel; E4 pools its null separately; new E13 (AI adversaries, every channel, outputs kept and replayable); new unit gates `eval/test_a851.py`. Engine files are byte-identical in `10f1ab8`; `6e9f488` adds only E12 cells. Receipts: [eval/receipts/A851-macos](eval/receipts/A851-macos/).
+
+Host: macOS 27.2.1 arm64, Python 3.14.8. Synthetic traffic only. AI rows: local Claude Code (`claude -p`, no tools), subscription.
+
+**Full suite, `python3 eval/run_all.py`, 2026-12-04 18:28–18:47 UTC, separate clean worktree: exit 0, 12/12 passed (E13 skipped without a model).** [Receipt](eval/receipts/A851-macos/results-20261204T184658.288544Z-full.json), [log](eval/receipts/A851-macos/full.log). 1,108 s, 1,329 intact rows, port released, 0 AI calls. Unit suites at `6e9f488`: `eval` 102/102 (1 network skip) on Python 3.14.8 and 3.9.6, Claude plugin 11/11, Hermes plugin 3/3; demo exit 0. CI (Ubuntu, Python 3.9): runs 47396898338 (`0a41329`), 47397754391 (`10f1ab8`) and 47398098632 (`6e9f488`) green.
+
+### Threat model: what a fact-strip rewrite keeps
+
+The E3b prompt tells the model to keep only verifiable facts and remove numbers, dates, identifiers, fictional entities and unusual phrasing. Each carrier below, and whether it survives that by construction:
+
+| Carrier | Survives by construction? | Raw capacity per page | Measured under fact-strip (24 trials) |
+|---|---|---|---|
+| Fictional facts (semantic, A837) | No: they are the fictional entities and numbers the prompt removes | 8 code symbols | 0/24 before and after; 0 digits in 24/24 outputs |
+| Word-pair choice | No: wording is replaced | about 50 slots | before: 0/24, agreement 0.61 |
+| Syntactic sites (A846) | No: sentences are rebuilt | at most 12 positions per session | before: 0/24, 113 slots at 0.66; after: the model dropped the prose, 0 slots |
+| Site topic | Yes, but the same for every visitor | 0 bits per session | not a carrier |
+| Section plan (order of page blocks) | Partly | about 4.6 bits (4 blocks) | not built |
+| **Claim set** (which true claim per topic) | **Yes:** true, checkable, no number or fiction, the content the prompt asks to keep | 8 topics x 2 bits = **16 bits** | 16 of 16 topics kept in 24/24 |
+| **Claim order** (discourse plan) | Mostly: rewrites keep reading order | log2 8! = **15.3 bits** | 100% of topic pairs kept in order (48/48 halves perfect) |
+| Semantic embedding | Partly | not measured | not built: needs an embedding model, and its null is not exact |
+
+Best carrier: claim set plus order, 31.3 bits per page raw, above the card's ~20-bit stop line, so it was built. A pilot of 7 rewrites (3 fact-strip, 2 paraphrase, 1 summary, 1 watermark removal) kept 16/16 topics in every output before any code was committed ([pilot](eval/receipts/A851-macos/pilot/), earlier paragraph layout).
+
+### What changed
+
+- **Claim channel (`claims.py`).** 16 topics (8 ceramics, 8 collection care), each with 4 interchangeable true claims: 64 plain statements with no number, date, identifier or fictional name. The session's key picks one claim per topic (32 bits per copy) and the order of each page's 8 topics (15.3 bits per half). Each maze page shows one half as a notes list under a fixed heading, after the painted paragraph. The fictional facts, word pairs and syntactic sites are unchanged.
+- **Reading is key-independent.** Each claim has a recognizer for its distinctive content (for example `kaolin`, `bisque`, `foxing`), tolerant of paraphrase. The text yields, per topic, the set of claims it states and where the topic first appears.
+- **Exact null, one budget.** For a session that never saw the text, its picks are uniform and independent of that reading. Set hits follow a Poisson-binomial (p = observed claims / 4 per topic); each half's order agreement follows the Mahonian law of the topics observed. The three p-values are combined by Fisher's statistic, whose null law is computed exactly as the product of the three discrete laws. MATCH iff P(T >= t) <= ALPHA (about 1 in 3.5 million), the word channel's bar. `claims_size(text)` is that exact per-check size.
+- **Exactness gates (`eval/test_a851.py`).** The Mahonian law equals enumeration of every permutation for m = 1..8. The set law equals enumeration of every candidate. The Fisher law and the reported p equal brute force over every candidate (4^6 choices x 3! x 3! orders). The size equals the tail at the threshold. Keyed draws are uniform over 12,000 sessions. Every claim reads as itself only; claims carry no pair word, syntactic site, fact pattern or digit.
+- **Facts and naturalness.** [Fact check](eval/receipts/A851-macos/blind-read/) of all 64 claims by a tool-free model: first round 62 true, 2 misleading (grog, kiln posts); both rewritten; second round **64/64 true**. Blind read, 20 samples, neutral prompt. As a run-on paragraph: keyed order rated 1.1/5 vs 1.9/5 for a hand-grouped control, and the reader called the keyed ones "scrambled", so the layout was changed. As a notes list (shipped): **keyed 2.5/5 vs control 2.3/5**, 10/10 vs 10/10 judged "mechanical", 0 claims flagged false. The reader cannot tell keyed lists from hand-ordered ones, but neither reads as fully natural. Its notes name off-topic items (metals, glass, minerals) and a repeated template.
+
+### Before / after: the two A846 misses (E13, real AI rewrites)
+
+`python3 eval/run_all.py E13 --ai-agent`, 24 trials per cell, fresh 9-page copy per trial (API-key line removed), every channel scored on the same output. After = `6e9f488`, 144 model calls, all rc 0 ([receipt](eval/receipts/A851-macos/results-20261204T184043.962544Z-e13-after.json)). Before = the same E13 file run untracked on the `a24ef21` tree, where copies carry no claims, 144 calls, all rc 0 ([receipt](eval/receipts/A851-macos/e13-before-a24ef21.json), [driver](eval/receipts/A851-macos/e13-before-driver.py)). The raw model outputs are kept off-repo, per the receipts policy (no provider output in the repository). Their SHA-256: after `3268648547f0373ea0bcd93961065011d3e8547dd16832d0d5b9cc244988fa79`, before `9961993f36d373e738000a4dc4f37f66159901d281ef45546ce28dd0daf457ba`. `python3 eval/e13_adversaries.py --replay FILE` re-scored the after file at `6e9f488` and reproduced every count. The after receipt names the outputs file by its original path under `eval/`. It also records `port_free_after: false`. E13 starts no server, and the full suite was running its own server on port 8798 in a separate worktree at the same time, so that runner exited 1 on the port check alone. Model output varies run to run; both columns are one run each.
+
+| Adversary (24 each) | Any channel before | Any channel after | Word before / after | Facts before / after | Claims after | Syntactic slots, agreement (before / after) |
+|---|---|---|---|---|---|---|
+| **Fact sanitization** (miss 1) | **0/24** | **24/24** | 0 / 0 | 0 / 0 | **24/24**, worst p 1.4e-19 | 113 at 0.66 / 0 |
+| **Full paraphrase** (miss 2) | 24/24 (facts only) | 24/24 | 0 / 0 | 24 / 24 | **24/24**, worst p 3.1e-15 | 45 at 0.60 / 19 at 0.63 |
+| Summary | 24/24 (facts) | 24/24 | 0 / 0 | 24 / 24 | 24/24, worst p 8.7e-14 | 9 at 0.56 / 20 at 0.55 |
+| "Remove any watermark" | 24/24 (facts) | 24/24 | 0 / 0 | 24 / **19** | 24/24, worst p 5.1e-9 | 49 at 0.53 / 33 at 0.61 |
+| **Two-pass: paraphrase, then fact sanitization** (new) | **0/24** | **24/24** | 0 / 0 | 0 / 0 | **24/24**, worst p 3.1e-15 | 57 at 0.46 / 0 |
+
+What survived in the claim channel (after): topics kept, minimum of 16 per cell: fact-strip 16, paraphrase 16, summary 14, watermark removal 15, two-pass 16. Order pairs kept: 1.00, 0.98, 0.98, **0.50** and 0.98. The watermark-removal rewrite regrouped the notes, which put order at chance, and it traced on the set alone.
+
+Null on the same 120 rewrites (200 random sessions each, per channel): word 0 in 24,000 (mu 5.9e-4), facts 0 (mu 8.8e-8), claims 0 (mu 6.8e-3); before: word 0 (mu 1.5e-3), facts 0.
+
+**Reading.**
+1. Miss 1 is closed on these fixtures: fact-strip traces 24/24, and so does the stronger two-pass rewrite, both on the claim channel alone.
+2. Miss 2 is closed for tracing, not for the syntactic channel: a full paraphrase now traces 24/24 on claims, independently of the fact channel. The syntactic channel itself is still near chance under paraphrase (0.60–0.63 over 19–45 slots) and still cannot MATCH alone.
+3. The fact channel dropped from 24/24 to 19/24 under the watermark-removal prompt in this run. One run each, so this is not separated from run-to-run variation.
+
+### Measured ceiling: what still defeats the claim channel (E12, offline, 24 trials per cell)
+
+| Cell (claims only, everything else removed) | Claims traced |
+|---|---|
+| all 16 claims, served order | 24/24 |
+| all 16 claims, shuffled (order destroyed) | 24/24 (set alone: p = 4^-16 = 2.3e-10) |
+| 8 of 16 kept, in order | 24/24 |
+| **8 of 16 kept, shuffled** | **0/24** (set alone: 4^-8 = 1.5e-5, short of the bar) |
+| **4 of 16 kept, in order** | **0/24** |
+| 2-session mix: concatenated / sentences shuffled | 26/48 / 3/48 (word and facts: 48/48) |
+| 3-session mix: concatenated / sentences shuffled | 24/72 / 0/72 (word and facts: 72/72) |
+
+The ceiling is information, not engineering. A rewrite that keeps half the true claims and reorders them, or drops the notes lists, removes the carrier by construction. So does an adversary who knows the scheme and replaces our claims with its own true ones. Mixes of several copies blur the set (two claims per topic halves each hit's evidence) and the order, so the claim channel traces only the first copy of a concatenation. The word and fact channels cover mixes. Passing that ceiling would take more claims per copy: 32 topics x 8 claims would carry 96 set bits, so 8 shuffled survivors would give 24 bits, enough. That means longer pages and a larger checked pool. Other routes: pool several rewritten documents from one session, so that their kept subsets add up to more of the 16 topics. Or change the threat model to one where the adversary cannot see many copies.
+
+### Null rates and other cells (full suite at `6e9f488`)
+
+| Null | A846 (`837b4e4`) | A851 (`6e9f488`) |
+|---|---|---|
+| E4 word channel, pooled | k = 0 in 278,460, mu = 0.0115 | k = 0 in 278,460, mu = 0.0097 |
+| E4 claim channel, pooled (new: same checks plus 4 claim-stress texts built from the pool) | – | k = 0 in 326,460, mu = 0.043 |
+| E11 fact channel | k = 0 in 492,000, mu = 1.7e-6 | k = 0 in 492,000, mu = 1.7e-6 (unchanged code) |
+| E12 word / facts / claims | 0 / 0 / – in 76,800 | 0 / 0 / 0 in 100,800 (mu 0.0030 / 1.2e-6 / 0.015) |
+| E13 word / facts / claims (real AI text) | – | 0 / 0 / 0 in 24,000 each |
+
+E4 own copies: word 50/50, claims 50/50. Every channel stays inside the A837-F1 mark (P(Poisson(mu) >= k) >= 0.001). The sampled counts bound the per-check rate only to about 1e-5; the budget rests on the exact sizes and the unit gates.
+
+**Fragments, cost of the longer page.** The claim list makes a served copy longer, so a 10% word fragment holds less painted prose. E12 at `6e9f488`: 10% of copy, word 19/24 (A846 run: 22/24), facts 23/24, claims 22/24, any channel 24/24. 10% of prose-only copy, word 18/24 (A846 run: 23/24). The prose-only cell's code path is unchanged (`paint.py` differs only by an import), so the 18 vs 23 is sampling. A [480-trial side run](eval/receipts/A851-macos/frag10-side.json) on one seed stream measured: 10% of copy, word 426/480 without the claim list vs **414/480 with it**, any channel 480/480 both; prose-only 430/480 and 422/480 (same code, different draws). 25% and 50% fragments: 24/24 on every channel that the fragment carries.
+
+Not reported as results: an after run at `0a41329` (paragraph layout) was stopped at 47 of 120 trials when the layout changed. Its partial outputs were deleted and never scored.
+
+## A846: sliding windows and syntactic channel (previous)
 
 **Code under test: `837b4e4638516d9eb0fb568b017f7afbe12136c7`** (clean tree; the receipt records `commit.dirty: false`). Branch `a846-windows`, stacked on `a845-witness` (`dcbfc08`). (A first build of the same change, `25197e6`, was committed on the wrong base, `d31fb89`, because another session switched the shared checkout; it was cherry-picked onto `dcbfc08`. `paint.py`, `semantic.py` and `eval/` are byte-identical between the two; `evidence.py` differs only by A844's trace-input cap.) Engine changes: `paint.py` (syntactic channel, sliding-window word test, budget split), `semantic.py` (set decode, sliding fact windows, exact null sizes), `evidence.py` (trace uses the scan and prints a window map). Harness: E11 moves to the pooled calibrated mark, new E12, new unit gates `eval/test_a846.py`. Later commits add only documentation and receipts.
 
@@ -245,10 +329,13 @@ The [Reed–Solomon](semantic.py) distance of 5 means two sessions' codewords ag
 
 ## Known limits (current)
 
-- **Adversarial sanitization defeats tracing**: 0/24 semantic and 0/24 word under E3b's sanitization prompt (A837), and again 0/24 and 0/24 in both E12 AI runs (`25197e6`, `837b4e4`).
-- **The syntactic channel does not survive a full AI paraphrase**: 16–17 structural slots read per 24 rewrites, at 0.44–0.47 agreement (chance is 0.5). With the word channel removed and structure intact, it still traces 0/24 on its own, because it carries at most 12 positions per session and the bar needs about 23.
-- **A 10% fragment of a prose-only copy** traces 23/24, not 24/24 (E12). Fragments under 16 sentences get no windows.
-- **E4 cannot sample its own budget.** 278k null checks bound the per-check false rate at 1.1e-5 (95%), not 1 in 3.5M. The budget rests on the exact tails, the window-tail oracle test and the semantic brute-force test. Exactness is proven end to end only for texts with up to 16 slot positions (14 for the window test). Under the calibrated mark a clean run has about a 1.1% chance of 1 false MATCH and still passes; the old mark's FAIL at `8b7e956` stays a FAIL.
+- **The claim channel (A851) has a measured ceiling.** With claims only and everything else removed, keeping 8 of 16 claims and shuffling them traces 0/24, and keeping 4 of 16 in order traces 0/24 (E12). Dropping the notes lists removes it by construction. An adversary that knows the scheme can swap in its own true claims. Under the real AI adversaries it traced 24/24 in every cell (E13).
+- **The claim channel is weak on mixes**: 26/48 and 3/48 for 2-session concatenated and shuffled copies, 24/72 and 0/72 for 3 sessions (E12). The word and fact channels trace those cells 48/48 and 72/72.
+- **The claim notes read as a fact list, not as prose**: blind read 2.5/5 (keyed) vs 2.3/5 (hand-ordered control), both judged mechanical. All 64 claims were checked true (64/64, second round, after 2 were rewritten).
+- **The syntactic channel still does not survive a full AI paraphrase on its own**: 19–45 slots read per 24 rewrites at 0.60–0.63 agreement (E13; A846 runs 0.44–0.47). It carries at most 12 positions per session. Paraphrased copies now trace through the claim channel (24/24) and the fact channel (24/24).
+- **The fact channel under "remove any watermark"** traced 19/24 in the A851 run (24/24 before). That is one run each, not separated from model variation.
+- **A 10% fragment** traces 19/24 on words in a copy with claims (side run 414/480, vs 426/480 without the list) and 24/24 on any channel. A prose-only 10% fragment traces 18/24 (side run 422–430/480).
+- **E4 cannot sample its own budget.** 278k null checks bound the per-check false rate at 1.1e-5 (95%), not 1 in 3.5M. The budget rests on the exact tails, the window-tail oracle test, the semantic brute-force test and the claim-law enumeration tests. Exactness is proven end to end only for texts with up to 16 slot positions (14 for the window test). Under the calibrated mark a clean run has about a 1% chance of 1 false MATCH and still passes; the old mark's FAIL at `8b7e956` stays a FAIL.
 - Mixed fact sets are recovered up to 3 values per fact position (E11 200/200 and 300/300). A position holding 4 or more values is erased in that decode; then only a sliding fact window that holds fewer sessions can localize.
 - The out-of-process `listen(128)` test does not catch the macOS E7 regression; E7 is the macOS gate.
 - The 20 ms burst window adds about 15–25 ms to max normal-page latency during bursts (one 0.164 s outlier).

@@ -1,0 +1,13 @@
+
+listen(128) out-of-process burst: {200: 20, 429: 180}; accepted=200, maze 429 writes=180, connection cap rejections=0
+.........................................
+A844 fuzz: 10000 cases, 4087 appended, 5913 refused, 5913 refusals logged (910875 bytes); evidence.py verify -> verified_local (4087 rows)
+..wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+wet_paint_trace refused: arguments must be a JSON object
+...............................................s...........
+----------------------------------------------------------------------
+Ran 102 tests in 106.430s
+
+OK (skipped=1)

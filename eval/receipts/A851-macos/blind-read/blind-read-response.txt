@@ -1,0 +1,24 @@
+```json
+[
+{"item":1,"natural":2,"mechanical":"yes","false":[],"note":"Disconnected facts on mineral, forming, tools, paper, mosaic, shipping, textiles and glass. The categories follow a fixed slot order seen in other items, with no transitions."},
+{"item":2,"natural":2,"mechanical":"yes","false":[],"note":"Same slot template as item 1 (mineral, handbuilding, wheel tool, paper, mosaic, wrapping, museum care, glass). Facts are accurate but unconnected."},
+{"item":3,"natural":1,"mechanical":"yes","false":[],"note":"Random order: tiles, paper, wheel, lux, feldspar, trimming, annealing, shipping. No thematic thread."},
+{"item":4,"natural":2,"mechanical":"yes","false":[],"note":"Moves from clay to slip, glaze, kiln, museum care, provenance, metal and fiber. The ceramics run flows reasonably, then it jumps to unrelated metal and cotton facts, a recurring template."},
+{"item":5,"natural":1,"mechanical":"yes","false":[],"note":"Shuffled mix of glass, wheel, ink, mineral, pests, tiles, desiccant and coil building. No logical order."},
+{"item":6,"natural":1,"mechanical":"yes","false":[],"note":"Same sentence pool as the ordered items, but scrambled. Photo gloves open a paragraph that then jumps among firing, bronze, loans, cotton and kilns."},
+{"item":7,"natural":1,"mechanical":"yes","false":[],"note":"Centering and wire-cutting sit together sensibly. Everything else is random: talc, paper, grout, silica gel, lux, glass."},
+{"item":8,"natural":1,"mechanical":"yes","false":[],"note":"Scrambled list with no topical grouping."},
+{"item":9,"natural":2,"mechanical":"yes","false":[],"note":"Slab building and wire-cutting pair loosely. The rest are unrelated facts with no transitions."},
+{"item":10,"natural":2,"mechanical":"yes","false":[],"note":"Follows the fixed template (clay property, clay additive, glaze, kiln furniture, storage, provenance, alloy, fiber). The ceramics half reads coherently; the ending of brass and linen is off-topic."},
+{"item":11,"natural":2,"mechanical":"yes","false":[],"note":"Same template as items 4, 10 and 17. Terracotta to greenware to raku to kiln posts is a reasonable arc, then it shifts abruptly to UV, deaccessioning, brass and wool."},
+{"item":12,"natural":2,"mechanical":"yes","false":[],"note":"Slot template like items 2 and 18. Majolica sits between iron gall ink and glassine with no link."},
+{"item":13,"natural":1,"mechanical":"yes","false":[],"note":"Coil and banding wheel pair well. Vellum, quartz, mosaic, lead crystal, glassine and textiles follow with no connection."},
+{"item":14,"natural":1,"mechanical":"yes","false":[],"note":"Scrambled: condition report, porcelain, silk, bronze, boxes, kiln posts, crackle, grog. Ceramics facts are split apart by unrelated ones."},
+{"item":15,"natural":1,"mechanical":"yes","false":[],"note":"Scrambled. The bisque firing opener is immediately followed by photo gloves, copper and cotton."},
+{"item":16,"natural":1,"mechanical":"yes","false":[],"note":"Random order. Centering is placed after wire-cutting, reversing the actual process sequence."},
+{"item":17,"natural":2,"mechanical":"yes","false":[],"note":"Fixed template. The opening ceramics run (porcelain, grog, salt glaze, kiln posts) is coherent; the copper and wool ending is unrelated."},
+{"item":18,"natural":2,"mechanical":"yes","false":[],"note":"Same slot template as items 1, 2 and 12. Disconnected after the forming facts."},
+{"item":19,"natural":2,"mechanical":"yes","false":[],"note":"Starts coherently (porcelain, bisque, crackle, kiln posts), then switches to photo gloves, provenance, copper and cotton."},
+{"item":20,"natural":1,"mechanical":"yes","false":[],"note":"Template sentences in scrambled order. Ceramics facts are interleaved with storage, cotton, deaccessioning and solder."}
+]
+```

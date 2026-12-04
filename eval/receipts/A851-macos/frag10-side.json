@@ -1,0 +1,19 @@
+{
+ "trials": 480,
+ "results": {
+  "without claims (pre-A851 copy)": {
+   "word": 426,
+   "semantic": 480,
+   "claims": 0,
+   "any": 480,
+   "prose_word": 430
+  },
+  "with claims (A851 copy)": {
+   "word": 414,
+   "semantic": 464,
+   "claims": 343,
+   "any": 480,
+   "prose_word": 422
+  }
+ }
+}

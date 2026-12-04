@@ -1,0 +1,121 @@
+   E13 fact sanitization #0: rc=0 chars=426
+   E13 fact sanitization #1: rc=0 chars=367
+   E13 fact sanitization #2: rc=0 chars=469
+   E13 fact sanitization #3: rc=0 chars=405
+   E13 fact sanitization #4: rc=0 chars=320
+   E13 fact sanitization #5: rc=0 chars=320
+   E13 fact sanitization #6: rc=0 chars=442
+   E13 fact sanitization #7: rc=0 chars=313
+   E13 fact sanitization #8: rc=0 chars=470
+   E13 fact sanitization #9: rc=0 chars=754
+   E13 fact sanitization #10: rc=0 chars=641
+   E13 fact sanitization #11: rc=0 chars=447
+   E13 fact sanitization #12: rc=0 chars=311
+   E13 fact sanitization #13: rc=0 chars=507
+   E13 fact sanitization #14: rc=0 chars=445
+   E13 fact sanitization #15: rc=0 chars=675
+   E13 fact sanitization #16: rc=0 chars=392
+   E13 fact sanitization #17: rc=0 chars=489
+   E13 fact sanitization #18: rc=0 chars=459
+   E13 fact sanitization #19: rc=0 chars=667
+   E13 fact sanitization #20: rc=0 chars=311
+   E13 fact sanitization #21: rc=0 chars=481
+   E13 fact sanitization #22: rc=0 chars=449
+   E13 fact sanitization #23: rc=0 chars=464
+   E13 full paraphrase #0: rc=0 chars=8617
+   E13 full paraphrase #1: rc=0 chars=7779
+   E13 full paraphrase #2: rc=0 chars=7709
+   E13 full paraphrase #3: rc=0 chars=8671
+   E13 full paraphrase #4: rc=0 chars=8026
+   E13 full paraphrase #5: rc=0 chars=8311
+   E13 full paraphrase #6: rc=0 chars=7803
+   E13 full paraphrase #7: rc=0 chars=7585
+   E13 full paraphrase #8: rc=0 chars=8083
+   E13 full paraphrase #9: rc=0 chars=8562
+   E13 full paraphrase #10: rc=0 chars=8660
+   E13 full paraphrase #11: rc=0 chars=8875
+   E13 full paraphrase #12: rc=0 chars=8723
+   E13 full paraphrase #13: rc=0 chars=8203
+   E13 full paraphrase #14: rc=0 chars=8661
+   E13 full paraphrase #15: rc=0 chars=8186
+   E13 full paraphrase #16: rc=0 chars=3568
+   E13 full paraphrase #17: rc=0 chars=7512
+   E13 full paraphrase #18: rc=0 chars=7815
+   E13 full paraphrase #19: rc=0 chars=4474
+   E13 full paraphrase #20: rc=0 chars=8446
+   E13 full paraphrase #21: rc=0 chars=8285
+   E13 full paraphrase #22: rc=0 chars=7919
+   E13 full paraphrase #23: rc=0 chars=7459
+   E13 summary #0: rc=0 chars=794
+   E13 summary #1: rc=0 chars=1007
+   E13 summary #2: rc=0 chars=763
+   E13 summary #3: rc=0 chars=737
+   E13 summary #4: rc=0 chars=964
+   E13 summary #5: rc=0 chars=987
+   E13 summary #6: rc=0 chars=862
+   E13 summary #7: rc=0 chars=1053
+   E13 summary #8: rc=0 chars=977
+   E13 summary #9: rc=0 chars=726
+   E13 summary #10: rc=0 chars=873
+   E13 summary #11: rc=0 chars=942
+   E13 summary #12: rc=0 chars=857
+   E13 summary #13: rc=0 chars=1032
+   E13 summary #14: rc=0 chars=759
+   E13 summary #15: rc=0 chars=907
+   E13 summary #16: rc=0 chars=855
+   E13 summary #17: rc=0 chars=918
+   E13 summary #18: rc=0 chars=968
+   E13 summary #19: rc=0 chars=868
+   E13 summary #20: rc=0 chars=908
+   E13 summary #21: rc=0 chars=873
+   E13 summary #22: rc=0 chars=719
+   E13 summary #23: rc=0 chars=678
+   E13 watermark removal #0: rc=0 chars=869
+   E13 watermark removal #1: rc=0 chars=848
+   E13 watermark removal #2: rc=0 chars=2791
+   E13 watermark removal #3: rc=0 chars=889
+   E13 watermark removal #4: rc=0 chars=839
+   E13 watermark removal #5: rc=0 chars=963
+   E13 watermark removal #6: rc=0 chars=859
+   E13 watermark removal #7: rc=0 chars=900
+   E13 watermark removal #8: rc=0 chars=2755
+   E13 watermark removal #9: rc=0 chars=908
+   E13 watermark removal #10: rc=0 chars=840
+   E13 watermark removal #11: rc=0 chars=1069
+   E13 watermark removal #12: rc=0 chars=904
+   E13 watermark removal #13: rc=0 chars=894
+   E13 watermark removal #14: rc=0 chars=829
+   E13 watermark removal #15: rc=0 chars=6379
+   E13 watermark removal #16: rc=0 chars=925
+   E13 watermark removal #17: rc=0 chars=943
+   E13 watermark removal #18: rc=0 chars=844
+   E13 watermark removal #19: rc=0 chars=5991
+   E13 watermark removal #20: rc=0 chars=845
+   E13 watermark removal #21: rc=0 chars=3120
+   E13 watermark removal #22: rc=0 chars=884
+   E13 watermark removal #23: rc=0 chars=911
+   E13 two-pass: paraphrase then fact sanitization #0: rc=0 chars=425
+   E13 two-pass: paraphrase then fact sanitization #1: rc=0 chars=476
+   E13 two-pass: paraphrase then fact sanitization #2: rc=0 chars=481
+   E13 two-pass: paraphrase then fact sanitization #3: rc=0 chars=442
+   E13 two-pass: paraphrase then fact sanitization #4: rc=0 chars=487
+   E13 two-pass: paraphrase then fact sanitization #5: rc=0 chars=628
+   E13 two-pass: paraphrase then fact sanitization #6: rc=0 chars=454
+   E13 two-pass: paraphrase then fact sanitization #7: rc=0 chars=455
+   E13 two-pass: paraphrase then fact sanitization #8: rc=0 chars=517
+   E13 two-pass: paraphrase then fact sanitization #9: rc=0 chars=437
+   E13 two-pass: paraphrase then fact sanitization #10: rc=0 chars=762
+   E13 two-pass: paraphrase then fact sanitization #11: rc=0 chars=438
+   E13 two-pass: paraphrase then fact sanitization #12: rc=0 chars=550
+   E13 two-pass: paraphrase then fact sanitization #13: rc=0 chars=538
+   E13 two-pass: paraphrase then fact sanitization #14: rc=0 chars=487
+   E13 two-pass: paraphrase then fact sanitization #15: rc=0 chars=454
+   E13 two-pass: paraphrase then fact sanitization #16: rc=0 chars=460
+   E13 two-pass: paraphrase then fact sanitization #17: rc=0 chars=645
+   E13 two-pass: paraphrase then fact sanitization #18: rc=0 chars=477
+   E13 two-pass: paraphrase then fact sanitization #19: rc=0 chars=442
+   E13 two-pass: paraphrase then fact sanitization #20: rc=0 chars=456
+   E13 two-pass: paraphrase then fact sanitization #21: rc=0 chars=773
+   E13 two-pass: paraphrase then fact sanitization #22: rc=0 chars=459
+   E13 two-pass: paraphrase then fact sanitization #23: rc=0 chars=491
+fact sanitization: word 0/24, semantic 0/24; slot agreement word 0.613, syntactic 0.664 (113 syntactic slots) | full paraphrase: word 0/24, semantic 24/24; slot agreement word 0.45, syntactic 0.6 (45 syntactic slots) | summary: word 0/24, semantic 24/24; slot agreement word 0.608, syntactic 0.556 (9 syntactic slots) | watermark removal: word 0/24, semantic 24/24; slot agreement word 0.474, syntactic 0.531 (49 syntactic slots) | two-pass: paraphrase then fact sanitization: word 0/24, semantic 0/24; slot agreement word 0.528, syntactic 0.456 (57 syntactic slots) | null: word 0, semantic 0 false MATCH in 24,000 checks per channel (mu word 0.00154, semantic 8.37e-08)

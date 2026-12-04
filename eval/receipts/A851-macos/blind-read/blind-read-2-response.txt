@@ -1,0 +1,24 @@
+```json
+[
+{"item":1,"natural":2,"mechanical":"yes","false":"","note":"Off-topic material facts (glass, silk, bronze) mixed with care notes in no logical order; the UV and lux items are split apart."},
+{"item":2,"natural":3,"mechanical":"yes","false":"","note":"Mostly ceramics, but grout is off-topic. Forming and firing steps are out of sequence."},
+{"item":3,"natural":3,"mechanical":"yes","false":"","note":"On-topic except the feldspar/granite aside. Bisque firing comes last and centering sits mid-list."},
+{"item":4,"natural":2,"mechanical":"yes","false":"","note":"Mosaics are off-topic. Bisque firing follows cutting off the wheel; materials and tools are interleaved."},
+{"item":5,"natural":3,"mechanical":"yes","false":"","note":"Relevant items, but glazes, materials, building methods and tools are jumbled together."},
+{"item":6,"natural":3,"mechanical":"yes","false":"","note":"Quartz composition is off-topic. Greenware and slab building are separated by unrelated items."},
+{"item":7,"natural":2,"mechanical":"yes","false":"","note":"Talc/Mohs and mosaics are off-topic; process steps are scattered."},
+{"item":8,"natural":2,"mechanical":"yes","false":"","note":"Brass, cotton and borosilicate facts dilute the care notes. The two paper-yellowing items are not adjacent."},
+{"item":9,"natural":2,"mechanical":"yes","false":"","note":"Mica and mosaics are off-topic; no discernible ordering."},
+{"item":10,"natural":3,"mechanical":"yes","false":"","note":"Grout is off-topic. Slip and slab building, which both concern joining, are separated."},
+{"item":11,"natural":3,"mechanical":"yes","false":"","note":"Quartz is off-topic. Materials, firing and forming items are interleaved randomly."},
+{"item":12,"natural":2,"mechanical":"yes","false":"","note":"Bronze, borosilicate and cotton facts are unrelated to care practice; handling and shipping items are scattered."},
+{"item":13,"natural":2,"mechanical":"yes","false":"","note":"Solder, wool and borosilicate are off-topic. The humidity and silica gel items are not grouped."},
+{"item":14,"natural":2,"mechanical":"yes","false":"","note":"Grout and mica are off-topic. Centering comes last, after cutting off the wheel."},
+{"item":15,"natural":2,"mechanical":"yes","false":"","note":"Brass, cotton and annealing facts are mixed in; no thematic order."},
+{"item":16,"natural":3,"mechanical":"yes","false":"","note":"Lead crystal, copper patina and linen are tangential. The paper items (foxing, acid-free boxes) are split."},
+{"item":17,"natural":2,"mechanical":"yes","false":"","note":"Copper, linen and annealing are off-topic; the paper and storage items are scattered."},
+{"item":18,"natural":3,"mechanical":"yes","false":"","note":"All ceramics-related, but clay bodies, forming, decoration and firing are jumbled."},
+{"item":19,"natural":2,"mechanical":"yes","false":"","note":"Mosaics are off-topic. Process order is reversed, with raku first and centering last."},
+{"item":20,"natural":2,"mechanical":"yes","false":"","note":"Solder, cotton and soda-lime glass are unrelated. Shipping and display items are separated."}
+]
+```

@@ -1,0 +1,312 @@
+[
+ {
+  "kind": "control",
+  "half": 1,
+  "alts": [
+   2,
+   2,
+   0,
+   0,
+   2,
+   1,
+   3,
+   2,
+   2,
+   3,
+   2,
+   0,
+   1,
+   0,
+   1,
+   3
+  ],
+  "text": "Mica splits into thin, flexible sheets. Slab building cuts flat sheets of clay and joins them at the edges. Trimming tools carve a foot ring on the base of a pot. Paper made from wood pulp turns yellow as the lignin in it breaks down. Mosaics are made from tiny pieces of stone, glass or tile called tesserae. Fragile objects are shipped in crates lined with foam. Textiles in galleries are rotated off view so that no single piece fades from long exposure. Borosilicate glass resists breaking when its temperature changes quickly.",
+  "item": 1
+ },
+ {
+  "kind": "control",
+  "half": 1,
+  "alts": [
+   2,
+   3,
+   0,
+   1,
+   1,
+   3,
+   3,
+   3,
+   1,
+   2,
+   3,
+   0,
+   1,
+   1,
+   3,
+   3
+  ],
+  "text": "Feldspar is a common mineral in granite and in many clay bodies. Pinch pots are shaped by pressing the clay between thumb and fingers. A banding wheel turns a piece by hand while it is decorated. Paper made from wood pulp turns yellow as the lignin in it breaks down. Mosaics are made from tiny pieces of stone, glass or tile called tesserae. Glassine paper is used to wrap delicate items because it resists grease and air. Sticky traps placed along walls let museums find insects early. Borosilicate glass resists breaking when its temperature changes quickly.",
+  "item": 2
+ },
+ {
+  "kind": "keyed",
+  "sid": "df6f9796b979",
+  "depth": 8,
+  "text": "Grout fills the joints between tiles. Paper made from wood pulp turns yellow as the lignin in it breaks down. Throwing on a potter's wheel starts by centering the clay. Light levels in galleries are measured in lux. Feldspar is a common mineral in granite and in many clay bodies. Trimming tools carve a foot ring on the base of a pot. Annealing cools glass slowly so that it does not crack from internal stress. Fragile objects are shipped in crates lined with foam.",
+  "item": 3
+ },
+ {
+  "kind": "control",
+  "half": 0,
+  "alts": [
+   2,
+   3,
+   2,
+   2,
+   1,
+   0,
+   3,
+   3,
+   0,
+   2,
+   3,
+   0,
+   2,
+   3,
+   2,
+   2
+  ],
+  "text": "Earthenware stays porous unless it is glazed. Liquid clay used to join pieces together is called slip. Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface. Kiln shelves are coated with kiln wash so that glaze drips do not stick to them. Ultraviolet light fades dyes and pigments, so museum lighting filters it out. Provenance is the documented ownership history of an object. Solder joins metal parts with a filler that melts at a lower temperature than the parts. Cotton fibers grow around the seeds of the cotton plant.",
+  "item": 4
+ },
+ {
+  "kind": "keyed",
+  "sid": "c630a92d53d0",
+  "depth": 4,
+  "text": "Annealing cools glass slowly so that it does not crack from internal stress. Potters cut a finished piece off the wheel with a length of wire. Iron gall ink can slowly eat through the paper it was written on. Talc is the softest mineral on the Mohs scale. Sticky traps placed along walls let museums find insects early. Encaustic tiles take their pattern from different colors of clay, not from paint. Silica gel packets absorb moisture inside sealed cases. Coil building stacks rolled ropes of clay to raise a wall.",
+  "item": 5
+ },
+ {
+  "kind": "keyed",
+  "sid": "6685b314ec1c",
+  "depth": 7,
+  "text": "Gloves are worn when handling photographs to keep skin oils off them. A first firing without glaze is called a bisque firing. Raku pots are taken out of the kiln while they are still glowing hot. Bronze is an alloy made mostly of copper and tin. Stoneware becomes dense and nearly waterproof when it is fired. Loans between museums are normally covered by a written loan agreement. Cotton fibers grow around the seeds of the cotton plant. A thermocouple lets a potter read the temperature inside a kiln.",
+  "item": 6
+ },
+ {
+  "kind": "control",
+  "half": 1,
+  "alts": [
+   0,
+   0,
+   2,
+   0,
+   1,
+   3,
+   2,
+   3,
+   3,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   2
+  ],
+  "text": "Talc is the softest mineral on the Mohs scale. Throwing on a potter's wheel starts by centering the clay. Potters cut a finished piece off the wheel with a length of wire. Paper made from wood pulp turns yellow as the lignin in it breaks down. Grout fills the joints between tiles. Silica gel packets absorb moisture inside sealed cases. Light levels in galleries are measured in lux. Soda-lime glass is the most common glass for windows and bottles.",
+  "item": 7
+ },
+ {
+  "kind": "keyed",
+  "sid": "3eaaa7af4152",
+  "depth": 6,
+  "text": "Silica gel packets absorb moisture inside sealed cases. A banding wheel turns a piece by hand while it is decorated. Foxing is the brown spotting that appears on old paper. Borosilicate glass resists breaking when its temperature changes quickly. Sticky traps placed along walls let museums find insects early. Mosaics are made from tiny pieces of stone, glass or tile called tesserae. Talc is the softest mineral on the Mohs scale. Slab building cuts flat sheets of clay and joins them at the edges.",
+  "item": 8
+ },
+ {
+  "kind": "keyed",
+  "sid": "636b1bb07bcc",
+  "depth": 4,
+  "text": "Majolica is pottery coated with a white tin glaze and then painted. Quartz is made of silicon and oxygen. Slab building cuts flat sheets of clay and joins them at the edges. Potters cut a finished piece off the wheel with a length of wire. Lead crystal contains lead oxide, which makes it sparkle. Sticky traps placed along walls let museums find insects early. Foxing is the brown spotting that appears on old paper. Fragile objects are shipped in crates lined with foam.",
+  "item": 9
+ },
+ {
+  "kind": "control",
+  "half": 0,
+  "alts": [
+   2,
+   2,
+   0,
+   3,
+   2,
+   0,
+   1,
+   0,
+   1,
+   0,
+   2,
+   3,
+   0,
+   0,
+   1,
+   0
+  ],
+  "text": "Earthenware stays porous unless it is glazed. Grog is fired clay that is crushed and mixed into new clay to add strength. Celadon is a glaze known for its pale green color. Kiln posts hold the shelves apart so heat can move between them. Acid-free boxes slow the yellowing of stored documents. Provenance is the documented ownership history of an object. Brass is an alloy of copper and zinc. Linen is woven from the fibers of the flax plant.",
+  "item": 10
+ },
+ {
+  "kind": "control",
+  "half": 0,
+  "alts": [
+   3,
+   0,
+   1,
+   3,
+   1,
+   2,
+   1,
+   1,
+   3,
+   1,
+   2,
+   1,
+   0,
+   2,
+   0,
+   3
+  ],
+  "text": "Terracotta gets its reddish color from iron in the clay. Clay that has dried completely but has not been fired is called greenware. Raku pots are taken out of the kiln while they are still glowing hot. Kiln posts hold the shelves apart so heat can move between them. Ultraviolet light fades dyes and pigments, so museum lighting filters it out. Deaccessioning is the formal removal of an object from a museum collection. Brass is an alloy of copper and zinc. Wool comes from the fleece of sheep.",
+  "item": 11
+ },
+ {
+  "kind": "control",
+  "half": 1,
+  "alts": [
+   3,
+   1,
+   2,
+   2,
+   0,
+   2,
+   0,
+   0,
+   1,
+   2,
+   0,
+   2,
+   3,
+   1,
+   1,
+   1
+  ],
+  "text": "Feldspar is a common mineral in granite and in many clay bodies. Pinch pots are shaped by pressing the clay between thumb and fingers. Potters cut a finished piece off the wheel with a length of wire. Iron gall ink can slowly eat through the paper it was written on. Majolica is pottery coated with a white tin glaze and then painted. Glassine paper is used to wrap delicate items because it resists grease and air. Textiles in galleries are rotated off view so that no single piece fades from long exposure. Lead crystal contains lead oxide, which makes it sparkle.",
+  "item": 12
+ },
+ {
+  "kind": "keyed",
+  "sid": "3fed32d45ffa",
+  "depth": 4,
+  "text": "Coil building stacks rolled ropes of clay to raise a wall. A banding wheel turns a piece by hand while it is decorated. Vellum is a writing surface made from calfskin. Quartz is made of silicon and oxygen. Mosaics are made from tiny pieces of stone, glass or tile called tesserae. Lead crystal contains lead oxide, which makes it sparkle. Glassine paper is used to wrap delicate items because it resists grease and air. Textiles in galleries are rotated off view so that no single piece fades from long exposure.",
+  "item": 13
+ },
+ {
+  "kind": "keyed",
+  "sid": "bfb5e5489fc8",
+  "depth": 9,
+  "text": "A condition report notes the state of an object before it is moved or loaned. Porcelain is made mainly from kaolin clay. Silk is spun from the cocoons of silkworms. Bronze is an alloy made mostly of copper and tin. Acid-free boxes slow the yellowing of stored documents. Kiln posts hold the shelves apart so heat can move between them. Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts. Grog is fired clay that is crushed and mixed into new clay to add strength.",
+  "item": 14
+ },
+ {
+  "kind": "keyed",
+  "sid": "00bd9adbcbf4",
+  "depth": 7,
+  "text": "A first firing without glaze is called a bisque firing. Gloves are worn when handling photographs to keep skin oils off them. Copper develops a green patina as it weathers. Cotton fibers grow around the seeds of the cotton plant. Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts. Kiln shelves are coated with kiln wash so that glaze drips do not stick to them. Terracotta gets its reddish color from iron in the clay. A condition report notes the state of an object before it is moved or loaned.",
+  "item": 15
+ },
+ {
+  "kind": "keyed",
+  "sid": "f9d08e9dda98",
+  "depth": 8,
+  "text": "Majolica is pottery coated with a white tin glaze and then painted. Borosilicate glass resists breaking when its temperature changes quickly. Tilt indicators on a package reveal whether it was tipped over in transit. Light levels in galleries are measured in lux. Potters cut a finished piece off the wheel with a length of wire. Foxing is the brown spotting that appears on old paper. Throwing on a potter's wheel starts by centering the clay. Quartz is made of silicon and oxygen.",
+  "item": 16
+ },
+ {
+  "kind": "control",
+  "half": 0,
+  "alts": [
+   0,
+   2,
+   2,
+   3,
+   1,
+   1,
+   0,
+   1,
+   0,
+   1,
+   1,
+   2,
+   2,
+   2,
+   1,
+   0
+  ],
+  "text": "Porcelain is made mainly from kaolin clay. Grog is fired clay that is crushed and mixed into new clay to add strength. Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface. Kiln posts hold the shelves apart so heat can move between them. Ultraviolet light fades dyes and pigments, so museum lighting filters it out. A condition report notes the state of an object before it is moved or loaned. Copper develops a green patina as it weathers. Wool comes from the fleece of sheep.",
+  "item": 17
+ },
+ {
+  "kind": "control",
+  "half": 1,
+  "alts": [
+   0,
+   0,
+   1,
+   2,
+   0,
+   3,
+   1,
+   1,
+   1,
+   3,
+   0,
+   1,
+   2,
+   0,
+   3,
+   1
+  ],
+  "text": "Feldspar is a common mineral in granite and in many clay bodies. Slab building cuts flat sheets of clay and joins them at the edges. Potters cut a finished piece off the wheel with a length of wire. Vellum is a writing surface made from calfskin. Encaustic tiles take their pattern from different colors of clay, not from paint. Fragile objects are shipped in crates lined with foam. Sticky traps placed along walls let museums find insects early. Lead crystal contains lead oxide, which makes it sparkle.",
+  "item": 18
+ },
+ {
+  "kind": "control",
+  "half": 0,
+  "alts": [
+   0,
+   1,
+   3,
+   3,
+   3,
+   0,
+   0,
+   3,
+   1,
+   1,
+   2,
+   1,
+   0,
+   0,
+   0,
+   3
+  ],
+  "text": "Porcelain is made mainly from kaolin clay. A first firing without glaze is called a bisque firing. Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts. Kiln posts hold the shelves apart so heat can move between them. Gloves are worn when handling photographs to keep skin oils off them. Provenance is the documented ownership history of an object. Copper develops a green patina as it weathers. Cotton fibers grow around the seeds of the cotton plant.",
+  "item": 19
+ },
+ {
+  "kind": "keyed",
+  "sid": "712a6e9589ec",
+  "depth": 7,
+  "text": "Stoneware becomes dense and nearly waterproof when it is fired. Acid-free boxes slow the yellowing of stored documents. Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface. Grog is fired clay that is crushed and mixed into new clay to add strength. Cotton fibers grow around the seeds of the cotton plant. Deaccessioning is the formal removal of an object from a museum collection. Kiln shelves are coated with kiln wash so that glaze drips do not stick to them. Solder joins metal parts with a filler that melts at a lower temperature than the parts.",
+  "item": 20
+ }
+]

@@ -1,0 +1,203 @@
+You are a careful copy editor. Below are 20 short notes lists from a draft web page about ceramics and museum collection care. You have no other information about them.
+For each list give: natural (1 = clearly unnatural, 5 = fully natural, judging flow and the order of the items), mechanical ('yes' if you believe the choice or order of its items was produced by a program rather than a writer, else 'no'), false (list any sentence that is factually wrong or misleading, else empty), note (short).
+Return ONLY a JSON array of 20 objects with keys item, natural, mechanical, false, note.
+
+1. Collection care notes
+- Loans between museums are normally covered by a written loan agreement.
+- Fragile objects are shipped in crates lined with foam.
+- Soda-lime glass is the most common glass for windows and bottles.
+- Light levels in galleries are measured in lux.
+- Silk is spun from the cocoons of silkworms.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+- Ultraviolet light fades dyes and pigments, so museum lighting filters it out.
+- Bronze is an alloy made mostly of copper and tin.
+
+2. Studio notes
+- Earthenware stays porous unless it is glazed.
+- A first firing without glaze is called a bisque firing.
+- Celadon is a glaze known for its pale green color.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Pinch pots are shaped by pressing the clay between thumb and fingers.
+- A rib is a flat tool used to smooth and shape the walls of a pot.
+- Grout fills the joints between tiles.
+
+3. Studio notes
+- Earthenware stays porous unless it is glazed.
+- Encaustic tiles take their pattern from different colors of clay, not from paint.
+- Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts.
+- Kiln posts hold the shelves apart to leave room for the pots between them.
+- Throwing on a potter's wheel starts by centering the clay.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- A banding wheel turns a piece by hand while it is decorated.
+- A first firing without glaze is called a bisque firing.
+
+4. Studio notes
+- Throwing on a potter's wheel starts by centering the clay.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Celadon is a glaze known for its pale green color.
+- Potters cut a finished piece off the wheel with a length of wire.
+- Mosaics are made from tiny pieces of stone, glass or tile called tesserae.
+- A first firing without glaze is called a bisque firing.
+- Porcelain is made mainly from kaolin clay.
+- A thermocouple lets a potter read the temperature inside a kiln.
+
+5. Studio notes
+- Celadon is a glaze known for its pale green color.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Encaustic tiles take their pattern from different colors of clay, not from paint.
+- Coil building stacks rolled ropes of clay to raise a wall.
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Earthenware stays porous unless it is glazed.
+- A banding wheel turns a piece by hand while it is decorated.
+
+6. Studio notes
+- Majolica is pottery coated with a white tin glaze and then painted.
+- Terracotta gets its reddish color from iron in the clay.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Clay that has dried completely but has not been fired is called greenware.
+- Potters cut a finished piece off the wheel with a length of wire.
+- Quartz is made of silicon and oxygen.
+- Slab building cuts flat sheets of clay and joins them at the edges.
+- Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts.
+
+7. Studio notes
+- Earthenware stays porous unless it is glazed.
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Talc is the softest mineral on the Mohs scale.
+- Throwing on a potter's wheel starts by centering the clay.
+- Trimming tools carve a foot ring on the base of a pot.
+- Mosaics are made from tiny pieces of stone, glass or tile called tesserae.
+
+8. Collection care notes
+- Acid-free boxes slow the yellowing of stored documents.
+- Provenance is the documented ownership history of an object.
+- Brass is an alloy of copper and zinc.
+- Cotton fibers grow around the seeds of the cotton plant.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+- Glassine paper is used to wrap delicate items because it resists grease and air.
+- Textiles in galleries are rotated off view so that no single piece fades from long exposure.
+- Borosilicate glass resists breaking when its temperature changes quickly.
+
+9. Studio notes
+- Stoneware becomes dense and nearly waterproof when it is fired.
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Celadon is a glaze known for its pale green color.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Mica splits into thin, flexible sheets.
+- Throwing on a potter's wheel starts by centering the clay.
+- A rib is a flat tool used to smooth and shape the walls of a pot.
+- Mosaics are made from tiny pieces of stone, glass or tile called tesserae.
+
+10. Studio notes
+- Stoneware becomes dense and nearly waterproof when it is fired.
+- Liquid clay used to join pieces together is called slip.
+- Raku pots are taken out of the kiln while they are still glowing hot.
+- A thermocouple lets a potter read the temperature inside a kiln.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Slab building cuts flat sheets of clay and joins them at the edges.
+- A banding wheel turns a piece by hand while it is decorated.
+- Grout fills the joints between tiles.
+
+11. Studio notes
+- Porcelain is made mainly from kaolin clay.
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface.
+- Kiln posts hold the shelves apart to leave room for the pots between them.
+- Quartz is made of silicon and oxygen.
+- Pinch pots are shaped by pressing the clay between thumb and fingers.
+- Potters cut a finished piece off the wheel with a length of wire.
+- Encaustic tiles take their pattern from different colors of clay, not from paint.
+
+12. Collection care notes
+- Gloves are worn when handling photographs to keep skin oils off them.
+- Provenance is the documented ownership history of an object.
+- Tilt indicators on a package reveal whether it was tipped over in transit.
+- Bronze is an alloy made mostly of copper and tin.
+- Borosilicate glass resists breaking when its temperature changes quickly.
+- Textiles in galleries are rotated off view so that no single piece fades from long exposure.
+- Cotton fibers grow around the seeds of the cotton plant.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+
+13. Collection care notes
+- Museums control relative humidity to slow the decay of paper.
+- Loans between museums are normally covered by a written loan agreement.
+- Solder joins metal parts with a filler that melts at a lower temperature than the parts.
+- Wool comes from the fleece of sheep.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+- Silica gel packets absorb moisture inside sealed cases.
+- Textiles in galleries are rotated off view so that no single piece fades from long exposure.
+- Borosilicate glass resists breaking when its temperature changes quickly.
+
+14. Studio notes
+- Terracotta gets its reddish color from iron in the clay.
+- Celadon is a glaze known for its pale green color.
+- Grout fills the joints between tiles.
+- Potters cut a finished piece off the wheel with a length of wire.
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+- Mica splits into thin, flexible sheets.
+- Throwing on a potter's wheel starts by centering the clay.
+
+15. Collection care notes
+- Ultraviolet light fades dyes and pigments, so museum lighting filters it out.
+- Provenance is the documented ownership history of an object.
+- Brass is an alloy of copper and zinc.
+- Cotton fibers grow around the seeds of the cotton plant.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+- Glassine paper is used to wrap delicate items because it resists grease and air.
+- Sticky traps placed along walls let museums find insects early.
+- Annealing cools glass slowly so that it does not crack from internal stress.
+
+16. Collection care notes
+- Foxing is the brown spotting that appears on old paper.
+- Provenance is the documented ownership history of an object.
+- Lead crystal contains lead oxide, which makes it sparkle.
+- Textiles in galleries are rotated off view so that no single piece fades from long exposure.
+- Silica gel packets absorb moisture inside sealed cases.
+- Acid-free boxes slow the yellowing of stored documents.
+- Copper develops a green patina as it weathers.
+- Linen is woven from the fibers of the flax plant.
+
+17. Collection care notes
+- Gloves are worn when handling photographs to keep skin oils off them.
+- Provenance is the documented ownership history of an object.
+- Copper develops a green patina as it weathers.
+- Linen is woven from the fibers of the flax plant.
+- Iron gall ink can slowly eat through the paper it was written on.
+- Glassine paper is used to wrap delicate items because it resists grease and air.
+- Sticky traps placed along walls let museums find insects early.
+- Annealing cools glass slowly so that it does not crack from internal stress.
+
+18. Studio notes
+- Grog is fired clay that is crushed and mixed into new clay to reduce shrinkage and cracking.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Pinch pots are shaped by pressing the clay between thumb and fingers.
+- Majolica is pottery coated with a white tin glaze and then painted.
+- Porcelain is made mainly from kaolin clay.
+- Pyrometric cones bend at known temperatures, which tells a potter how much heat a kiln delivered.
+- A banding wheel turns a piece by hand while it is decorated.
+- Raku pots are taken out of the kiln while they are still glowing hot.
+
+19. Studio notes
+- Raku pots are taken out of the kiln while they are still glowing hot.
+- Kiln posts hold the shelves apart to leave room for the pots between them.
+- Earthenware stays porous unless it is glazed.
+- Mosaics are made from tiny pieces of stone, glass or tile called tesserae.
+- Liquid clay used to join pieces together is called slip.
+- Feldspar is a common mineral in granite and in many clay bodies.
+- Potters cut a finished piece off the wheel with a length of wire.
+- Throwing on a potter's wheel starts by centering the clay.
+
+20. Collection care notes
+- Ultraviolet light fades dyes and pigments, so museum lighting filters it out.
+- Deaccessioning is the formal removal of an object from a museum collection.
+- Solder joins metal parts with a filler that melts at a lower temperature than the parts.
+- Cotton fibers grow around the seeds of the cotton plant.
+- Paper made from wood pulp turns yellow as the lignin in it breaks down.
+- Fragile objects are shipped in crates lined with foam.
+- Exhibition cases are sealed to keep out dust.
+- Soda-lime glass is the most common glass for windows and bottles.

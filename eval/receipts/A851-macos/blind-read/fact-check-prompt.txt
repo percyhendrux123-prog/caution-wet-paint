@@ -1,0 +1,66 @@
+Fact-check each statement below as general knowledge. For each give verdict ('true', 'false' or 'misleading') and a short note. Return ONLY a JSON array of objects with keys n, verdict, note.
+
+1. Porcelain is made mainly from kaolin clay.
+2. Stoneware becomes dense and nearly waterproof when it is fired.
+3. Earthenware stays porous unless it is glazed.
+4. Terracotta gets its reddish color from iron in the clay.
+5. Clay that has dried completely but has not been fired is called greenware.
+6. A first firing without glaze is called a bisque firing.
+7. Grog is fired clay that is crushed and mixed into new clay to add strength.
+8. Liquid clay used to join pieces together is called slip.
+9. Celadon is a glaze known for its pale green color.
+10. Raku pots are taken out of the kiln while they are still glowing hot.
+11. Salt glazing happens when salt thrown into a hot kiln reacts with the clay surface.
+12. Crackle glazes form fine cracks because the glaze and the clay shrink by different amounts.
+13. Pyrometric cones bend at known temperatures, which tells a potter how much heat a kiln delivered.
+14. A thermocouple lets a potter read the temperature inside a kiln.
+15. Kiln shelves are coated with kiln wash so that glaze drips do not stick to them.
+16. Kiln posts hold the shelves apart so heat can move between them.
+17. Museums control relative humidity to slow the decay of paper.
+18. Ultraviolet light fades dyes and pigments, so museum lighting filters it out.
+19. Acid-free boxes slow the yellowing of stored documents.
+20. Gloves are worn when handling photographs to keep skin oils off them.
+21. Provenance is the documented ownership history of an object.
+22. A condition report notes the state of an object before it is moved or loaned.
+23. Deaccessioning is the formal removal of an object from a museum collection.
+24. Loans between museums are normally covered by a written loan agreement.
+25. Copper develops a green patina as it weathers.
+26. Brass is an alloy of copper and zinc.
+27. Bronze is an alloy made mostly of copper and tin.
+28. Solder joins metal parts with a filler that melts at a lower temperature than the parts.
+29. Linen is woven from the fibers of the flax plant.
+30. Wool comes from the fleece of sheep.
+31. Silk is spun from the cocoons of silkworms.
+32. Cotton fibers grow around the seeds of the cotton plant.
+33. Quartz is made of silicon and oxygen.
+34. Feldspar is a common mineral in granite and in many clay bodies.
+35. Mica splits into thin, flexible sheets.
+36. Talc is the softest mineral on the Mohs scale.
+37. Throwing on a potter's wheel starts by centering the clay.
+38. Coil building stacks rolled ropes of clay to raise a wall.
+39. Pinch pots are shaped by pressing the clay between thumb and fingers.
+40. Slab building cuts flat sheets of clay and joins them at the edges.
+41. Potters cut a finished piece off the wheel with a length of wire.
+42. A rib is a flat tool used to smooth and shape the walls of a pot.
+43. Trimming tools carve a foot ring on the base of a pot.
+44. A banding wheel turns a piece by hand while it is decorated.
+45. Paper made from wood pulp turns yellow as the lignin in it breaks down.
+46. Vellum is a writing surface made from calfskin.
+47. Iron gall ink can slowly eat through the paper it was written on.
+48. Foxing is the brown spotting that appears on old paper.
+49. Grout fills the joints between tiles.
+50. Mosaics are made from tiny pieces of stone, glass or tile called tesserae.
+51. Encaustic tiles take their pattern from different colors of clay, not from paint.
+52. Majolica is pottery coated with a white tin glaze and then painted.
+53. Fragile objects are shipped in crates lined with foam.
+54. Glassine paper is used to wrap delicate items because it resists grease and air.
+55. Silica gel packets absorb moisture inside sealed cases.
+56. Tilt indicators on a package reveal whether it was tipped over in transit.
+57. Light levels in galleries are measured in lux.
+58. Textiles in galleries are rotated off view so that no single piece fades from long exposure.
+59. Exhibition cases are sealed to keep out dust.
+60. Sticky traps placed along walls let museums find insects early.
+61. Annealing cools glass slowly so that it does not crack from internal stress.
+62. Lead crystal contains lead oxide, which makes it sparkle.
+63. Soda-lime glass is the most common glass for windows and bottles.
+64. Borosilicate glass resists breaking when its temperature changes quickly.
