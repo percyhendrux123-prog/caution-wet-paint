@@ -176,10 +176,10 @@ class Trap(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     # Explicit bounded socket backlog above the eval burst; the kernel may clamp it.
-    # This does not increase the handler or maze budgets and adds no userspace socket queue.
     request_queue_size = 512
-    daemon_threads = True
     max_pending_buckets = 16
+    max_reject_drains = 256
+    reject_drain_secs = 0.2
 
     def __init__(self, port, lab, *, drip=0.5, trusted=(), handlers=96,
                  slots=20, max_depth=40, read_secs=2, write_secs=8, interval=5,
@@ -198,6 +198,8 @@ class Server(ThreadingHTTPServer):
         self.handlers, self.read_secs, self.write_secs = handlers, read_secs, write_secs
         self.interval, self.peak_handlers = interval, 0
         self.active, self.guard = {}, threading.Lock()
+        self.requests, self.reject_drains = deque(), deque()
+        self.requests_ready = threading.Condition(self.guard)
         self.window, self.counters = math.floor(time.monotonic() / interval), {'maze': 0, 'connection': 0}
         self.storage_full = False
         self.counter_overflow = False
@@ -207,35 +209,52 @@ class Server(ThreadingHTTPServer):
         super().__init__(('127.0.0.1', port), Trap)
         self.counter_writer = threading.Thread(target=self.flush_buckets, daemon=True)
         self.watchdog = threading.Thread(target=self.maintenance, daemon=True)
-        self.counter_writer.start()
-        self.watchdog.start()
+        try:
+            self.counter_writer.start()
+            self.watchdog.start()
+            for _ in range(handlers):
+                threading.Thread(target=self.worker, daemon=True).start()
+        except BaseException:
+            self.server_close()
+            raise
 
     def process_request(self, request, addr):
-        with self.guard:
-            admitted = len(self.active) < self.handlers
-            if admitted:
+        with self.requests_ready:
+            if len(self.active) < self.handlers:
+                # Queued sockets count against the same cap and the same read deadline.
                 self.active[request] = time.monotonic() + self.read_secs
                 self.peak_handlers = max(self.peak_handlers, len(self.active))
-            else:
-                self._reject_locked('connection')
-        if not admitted:
-            try:
-                request.setblocking(False)
-                try:
-                    request.recv(8192)  # best effort only; overload does not wait for parsing
-                except BlockingIOError:
-                    pass
-                request.send(REJECT)
-            except OSError:
-                pass
-            self.shutdown_request(request)
-            return
+                self.requests.append((request, addr))
+                self.requests_ready.notify()
+                return
+            self._reject_locked('connection')
+        self.reject_connection(request)
+
+    def reject_connection(self, request):
+        # A fresh socket gets one tiny nonblocking response on the accept thread.
+        # Half-close first; a bounded grace period lets us discard unread input
+        # without waiting in accept() or assigning a worker to the rejection.
         try:
-            super().process_request(request, addr)
-        except BaseException:
+            request.setblocking(False)
+            request.sendall(REJECT)
+            request.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+        else:
             with self.guard:
-                self.active.pop(request, None)
-            raise
+                if len(self.reject_drains) < self.max_reject_drains:
+                    self.reject_drains.append((time.monotonic() + self.reject_drain_secs, request))
+                    return
+        request.close()
+
+    def worker(self):
+        while True:
+            with self.requests_ready:
+                self.requests_ready.wait_for(lambda: self.requests or self.done.is_set())
+                if self.done.is_set():
+                    return
+                request, addr = self.requests.popleft()
+            self.process_request_thread(request, addr)
 
     def process_request_thread(self, request, addr):
         try:
@@ -298,6 +317,18 @@ class Server(ThreadingHTTPServer):
                             req.shutdown(socket.SHUT_RDWR)
                         except OSError:
                             pass
+                for _ in range(len(self.reject_drains)):
+                    deadline, req = self.reject_drains.popleft()
+                    try:
+                        if deadline > now and req.recv(16384):
+                            self.reject_drains.append((deadline, req))
+                            continue
+                    except BlockingIOError:
+                        self.reject_drains.append((deadline, req))
+                        continue
+                    except OSError:
+                        pass
+                    req.close()
                 self._roll_bucket(now)
             self.canaries.size()
 
@@ -318,9 +349,19 @@ class Server(ThreadingHTTPServer):
         with self.buckets_ready:
             self._roll_bucket(time.monotonic())
             self.done.set()
+            while self.requests:
+                req, _ = self.requests.popleft()
+                self.active.pop(req, None)
+                self.shutdown_request(req)
+            while self.reject_drains:
+                _, req = self.reject_drains.popleft()
+                req.close()
+            self.requests_ready.notify_all()
             self.buckets_ready.notify_all()
-        self.watchdog.join()
-        self.counter_writer.join(timeout=1)
+        if self.watchdog.is_alive():
+            self.watchdog.join()
+        if self.counter_writer.is_alive():
+            self.counter_writer.join(timeout=1)
 
 
 def main():

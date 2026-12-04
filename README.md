@@ -45,6 +45,8 @@ Optional **RFC 3161** using a trusted TSA and OpenSSL (not required by the engin
 
 [Loopback proxy examples and operating limits](deploy/README.md) describe trusted CIDRs, streaming headers, deadlines, storage quota, rotation and rejection buckets. E5's synthetic HTTP hop is not a native-daemon test. E7 fails on connection resets; a passing run does not guarantee the same result on another OS or establish hosting capacity. The backend does not scan or contact a visitor and the decoy contains no instructions for the visitor's AI.
 
+The [archived macOS run](eval/receipts/results-20261204T031351.209845Z-host-full.json) at `587f690` failed E7; the full runner exits nonzero on that result. The follow-up removes per-request worker creation from the accept loop. To check it with a real `listen(128)` and unpaced loopback clients, run `python3 -W error -m unittest eval.test_a824.Hardening.test_200_simultaneous_connections_with_listen_128`. A passing Linux regression is not a macOS result.
+
 The bundled [Claude Code](claude-plugin/wet-paint/README.md) and [Hermes](hermes-plugin/README.md) plugins run the same local engine. The [guide-only plugin](claude-plugin/wet-paint-directory/README.md) ships no runnable demo.
 
 [MIT License](LICENSE)

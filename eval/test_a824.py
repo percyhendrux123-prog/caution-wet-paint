@@ -1,3 +1,6 @@
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import http.client
 import json
 import os
@@ -256,3 +259,120 @@ class Hardening(unittest.TestCase):
         with Server(0, self.lab) as srv:
             with self.assertRaises(OSError):
                 Server(srv.server_port, self.lab)
+
+    def test_connection_limit_returns_429_and_eof_with_buffered_request(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        with Server(0, self.lab, slots=1, handlers=2, read_secs=5) as srv:
+            addr = ('127.0.0.1', srv.server_port)
+            with socket.create_connection(addr, timeout=3) as a, \
+                 socket.create_connection(addr, timeout=3) as b, \
+                 socket.create_connection(addr, timeout=3) as rejected:
+                a.sendall(b'GET / HTTP/1.1\r\n')  # occupy both read slots
+                b.sendall(b'GET / HTTP/1.1\r\n')
+                rejected.sendall(b'GET /archive/0 HTTP/1.1\r\nHost: localhost\r\nX-Fixture: '
+                                 + b'x' * 16000 + b'\r\n\r\n')
+                rejected.shutdown(socket.SHUT_WR)
+                for _ in range(3):
+                    srv.handle_request()
+                with rejected.makefile('rb') as response:
+                    self.assertTrue(response.readline().startswith(b'HTTP/1.0 429 '))
+                    self.assertIn(b'Content-Length: 0\r\n', response.read())  # includes clean TCP EOF
+                for peer in (a, b):
+                    peer.sendall(b'Host: localhost\r\n\r\n')
+                    with peer.makefile('rb') as response:
+                        self.assertTrue(response.read().startswith(b'HTTP/1.0 200 '))
+
+    def test_rejected_sockets_have_a_fixed_drain_budget_and_expire(self):
+        from beartrap import Server
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+        instant = [10.0]
+        with patch('beartrap.time', wraps=time) as clock:
+            clock.monotonic.side_effect = lambda: instant[0]
+            with Server(0, self.lab, slots=1, handlers=2) as srv:
+                srv.max_reject_drains = 1
+                sock1, peer1 = socket.socketpair()
+                sock2, peer2 = socket.socketpair()
+                with sock1, peer1, sock2, peer2:
+                    for sender, receiver in ((sock1, peer1), (sock2, peer2)):
+                        receiver.settimeout(1)
+                        srv.reject_connection(sender)
+                        with receiver.makefile('rb') as response:
+                            self.assertTrue(response.read().startswith(b'HTTP/1.0 429 '))
+                    with srv.guard:
+                        self.assertEqual(len(srv.reject_drains), 1)
+                        self.assertNotEqual(sock1.fileno(), -1)
+                        self.assertEqual(sock2.fileno(), -1)
+                        instant[0] += 1
+                    end = time.monotonic() + 1
+                    while sock1.fileno() != -1 and time.monotonic() < end:
+                        time.sleep(0.01)
+                    self.assertEqual(sock1.fileno(), -1)
+
+    def test_200_simultaneous_connections_with_listen_128(self):
+        from beartrap import Server, Trap
+        from ledger import create_key
+        create_key(self.lab / 'paint.key')
+
+        class CappedServer(Server):
+            request_queue_size = 128  # TCPServer calls listen(128)
+            accepted = 0
+            cap_rejections = 0
+
+            def get_request(self):
+                request = super().get_request()
+                self.accepted += 1
+                return request
+
+            def reject_connection(self, request):
+                self.cap_rejections += 1
+                return super().reject_connection(request)
+
+        clients = 200
+        ready = threading.Barrier(clients + 1, timeout=10)
+        with CappedServer(0, self.lab) as srv:
+            acceptor = threading.Thread(target=srv.serve_forever, daemon=True)
+            starts_on_acceptor = []
+            maze_writes = []
+            original_start = threading.Thread.start
+            original_send = Trap._send
+
+            def observed_start(thread):
+                if threading.current_thread() is acceptor:
+                    starts_on_acceptor.append(1)
+                return original_start(thread)
+
+            def observed_send(handler, status, *args, **kwargs):
+                complete = original_send(handler, status, *args, **kwargs)
+                if status == 429 and complete:
+                    maze_writes.append(1)
+                return complete
+
+            acceptor.start()
+            try:
+                def get(i):
+                    ready.wait()
+                    with closing(http.client.HTTPConnection('127.0.0.1', srv.server_port, timeout=10)) as conn:
+                        try:
+                            conn.request('GET', f'/archive/{i % 5}')
+                            response = conn.getresponse()
+                            response.read()
+                            return response.status
+                        except (OSError, http.client.HTTPException) as exc:
+                            return type(exc).__name__
+
+                with patch.object(threading.Thread, 'start', observed_start), \
+                     patch.object(Trap, '_send', observed_send), ThreadPoolExecutor(max_workers=clients) as pool:
+                    responses = [pool.submit(get, i) for i in range(clients)]
+                    ready.wait()
+                    counts = Counter(outcome.result() for outcome in responses)
+                diagnostic = (f'{counts}; accepted={srv.accepted}, maze 429 writes={len(maze_writes)}, '
+                              f'connection cap rejections={srv.cap_rejections}')
+                self.assertEqual(srv.accepted, clients, diagnostic)
+                self.assertEqual(counts, {200: 20, 429: 180}, diagnostic)  # no resets, retries or other codes
+                self.assertEqual(len(starts_on_acceptor), 0, diagnostic)
+            finally:
+                srv.shutdown()
+                acceptor.join(2)
