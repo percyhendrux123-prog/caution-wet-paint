@@ -24,6 +24,12 @@ AI_PROMPTS = {
 AI_ROW_NAMES = dict(zip(("summary", "paraphrase", "sanitize", "unwatermark"), AI_PROMPTS))
 
 
+def selected_ai_prompts(wanted=None):
+    """(row name, prompt) pairs for the requested short names, in their fixed order; all rows when none are named."""
+    names = [AI_ROW_NAMES[w] for w in wanted] if wanted else list(AI_PROMPTS)
+    return [(k, AI_PROMPTS[k]) for k in AI_PROMPTS if k in names]
+
+
 def victim(tag, i):
     ua = f"E3-{tag}-{i}-{os.urandom(3).hex()}"
     start = C.mark()
@@ -105,7 +111,7 @@ def row_stats(kind, trials):
             "other_copy_matched": sum(t.get("other_copy_matched", 0) for t in trials)}
 
 
-def run(ai_cmd=None, ai_rows=None):
+def run(ai_cmd=None, ai_rows_wanted=None):
     rng = random.Random(3)
     filler = " ".join(t for _, t in C.corpus()[:2])
     rows, trial_detail = [], {}
@@ -128,8 +134,7 @@ def run(ai_cmd=None, ai_rows=None):
         collusion.append(judge(sid, merged))
     # Optional text rewrites; never send the decoy key or save provider output.
     ai_rows, ai_detail = [], {}
-    selected = [AI_ROW_NAMES[r] for r in ai_rows] if ai_rows else list(AI_PROMPTS)
-    for kind, prompt in ([(k, AI_PROMPTS[k]) for k in selected] if ai_cmd else []):
+    for kind, prompt in (selected_ai_prompts(ai_rows_wanted) if ai_cmd else []):
         trials = []
         for i in range(AI_TRIALS):
             sid, text, _ = victim("ai", i)

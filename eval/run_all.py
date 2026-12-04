@@ -82,7 +82,7 @@ def main(argv=None):
              e5_evasion, e6_integrity, e7_load, e8_witness, e10_semantic, e11_semantic_false_matches]
     if not args.ai_agent and {"E2", "E3"}.intersection(args.tests):
         print("AI observations skipped (no --ai-agent command supplied).", flush=True)
-    kwargs = {"E2": {"ai_cmd": args.ai_agent}, "E3": {"ai_cmd": args.ai_agent, "ai_rows": args.ai_rows},
+    kwargs = {"E2": {"ai_cmd": args.ai_agent}, "E3": {"ai_cmd": args.ai_agent, "ai_rows_wanted": args.ai_rows},
               "E4": {"reduced": args.reduced_e4}, "E11": {"reduced": args.reduced_e4}}
     t0 = time.monotonic()
     ran_at = datetime.now(timezone.utc).isoformat()

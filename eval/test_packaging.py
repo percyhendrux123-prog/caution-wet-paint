@@ -91,6 +91,15 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(proc.returncode, 2, proc.stderr)
                 self.assertIn("--ai-rows", proc.stderr)
 
+    def test_ai_rows_selection_reaches_e3(self):
+        import e3_tracing as E3
+        self.assertEqual([k for k, _ in E3.selected_ai_prompts(["unwatermark", "sanitize"])],
+                         ["E3b adversarial: fact sanitization", "E3b adversarial: watermark removal"])
+        self.assertEqual(len(E3.selected_ai_prompts(None)), 4)
+        import inspect, run_all
+        self.assertIn("ai_rows_wanted", inspect.signature(E3.run).parameters)
+        self.assertIn('"ai_rows_wanted": args.ai_rows', inspect.getsource(run_all.main))
+
     def test_receipt_records_the_commit_under_test(self):
         import run_all
         commit = run_all.git_commit(C.ROOT)
