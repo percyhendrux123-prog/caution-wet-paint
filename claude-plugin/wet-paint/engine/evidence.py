@@ -65,7 +65,7 @@ def group(rs=None, window=600):
     for r in rs:
         fp = r.get('fp')
         if fp and fp.get('ip') and r.get('sid'):
-            by_ip.setdefault(fp['ip'], []).append((datetime.fromisoformat(r['ts']).timestamp(), r))
+            by_ip.setdefault(fp['ip'], []).append((datetime.strptime(r['ts'], '%Y-%m-%dT%H:%M:%S%z').timestamp(), r))
     groups = []
     for ip, evs in by_ip.items():
         evs.sort(key=lambda x: x[0])
