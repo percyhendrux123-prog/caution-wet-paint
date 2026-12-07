@@ -38,3 +38,11 @@ A match corroborates a candidate; it does not prove a referral, receipt, copying
 ## License
 
 MIT. Not affiliated with or endorsed by Anthropic.
+
+## Grok Build (Terminal UI)
+
+**On Grok:** Requires Python 3. Use the local `demo`, `trace`, and `verify` commands or the `caution-wet-paint` skill. Demo uses loopback only with fictional data. It is never an outbound guard, and a trace does not prove copying or identity.
+
+No Claude setting/mod hooks; Grok commands and skill call the same local runner.
+
+Use `grok inspect --json` with the plugin root to verify discovery and trust before relying on this port.

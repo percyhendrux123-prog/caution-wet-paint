@@ -1,0 +1,15 @@
+{
+  "name": "axiom-wet-paint",
+  "description": "Local synthetic demo, tracing and ledger verification. Not an outbound guard.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Deploy Axiom",
+    "email": "axiom@deployaxiom.com"
+  },
+  "homepage": "https://github.com/percyhendrux123-prog/caution-wet-paint",
+  "repository": "https://github.com/percyhendrux123-prog/caution-wet-paint",
+  "license": "MIT",
+  "hooks": "./hooks/grok.json",
+  "skills": "./grok-skills",
+  "commands": "./grok-commands"
+}
